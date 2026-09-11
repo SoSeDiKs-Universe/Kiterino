@@ -1,9 +1,33 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
-@@ -703,6 +_,28 @@
-         return this.getHandle().awardRecipes(this.bukkitKeysToMinecraftRecipes(recipes));
+@@ -144,11 +_,22 @@
+ 
+     @Override
+     public void setItemOnCursor(ItemStack item) {
++        ItemStack oldStack = getItemOnCursor(); // Kiterino - Call PlayerInventorySlotChangeEvent on cursor change
+         net.minecraft.world.item.ItemStack stack = CraftItemStack.asNMSCopy(item);
+         this.getHandle().containerMenu.setCarried(stack);
+         if (this instanceof CraftPlayer) {
+             this.getHandle().containerMenu.broadcastCarriedItem(); // Send set slot for cursor
+         }
++        // Kiterino start - Call PlayerInventorySlotChangeEvent on cursor change
++        if (this instanceof CraftPlayer player) {
++            var event = new io.papermc.paper.event.player.PlayerInventorySlotChangeEvent(player, me.sosedik.kiterino.inventory.InventorySlotHelper.CURSOR, CraftItemStack.asCraftCopy(oldStack), CraftItemStack.asCraftCopy(item));
++            event.setShouldTriggerAdvancements(false);
++            event.callEvent();
++            if (event.shouldTriggerAdvancements()) {
++                net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player.getHandle(), player.getHandle().getInventory(), stack);
++            }
++        }
++        // Kiterino end - Call PlayerInventorySlotChangeEvent on cursor change
      }
  
+     @Override
+@@ -702,6 +_,28 @@
+     public int discoverRecipes(Collection<NamespacedKey> recipes) {
+         return this.getHandle().awardRecipes(this.bukkitKeysToMinecraftRecipes(recipes));
+     }
++
 +    // Kiterino start - Allow sending recipes
 +    @Override
 +    public void justSendRecipes(Collection<NamespacedKey> recipeKeys, boolean notification, boolean highlight, boolean replace) {
@@ -25,7 +49,6 @@
 +        }
 +    }
 +    // Kiterino end - Allow sending recipes
-+
+ 
      @Override
      public int undiscoverRecipes(Collection<NamespacedKey> recipes) {
-         return this.getHandle().resetRecipes(this.bukkitKeysToMinecraftRecipes(recipes));

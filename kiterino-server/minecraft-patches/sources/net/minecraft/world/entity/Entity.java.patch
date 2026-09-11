@@ -52,6 +52,31 @@
          }
          // Paper start - detailed watchdog information
          } finally {
+@@ -1715,6 +_,24 @@
+             }
+         }
+ 
++        // Kiterino start - Include vehicle's height in collision
++        if (this.level.kiterinoConfig.includePassengersForCollision) {
++            for (Entity passenger : this.getPassengers()) {
++                if (passenger.isInvisible() && passenger.isInvulnerable()) { // Mob possessing mechanic compatibility
++                    continue;
++                }
++                Vec3 blockPos = passenger.position().add(0, passenger.getBbHeight(), 0).add(movement.normalize());
++                BlockState state = this.level.getBlockState(new BlockPos((int) blockPos.x(), (int) blockPos.y(), (int) blockPos.z()));
++                if (!state.is(BlockTags.LEAVES)) {
++                    Vec3 passengerCollision = passenger.collide(movement);
++                    double x = collided.x() > 0 ? Math.min(passengerCollision.x(), collided.x()) : collided.x() < 0 ? Math.max(passengerCollision.x(), collided.x()) : collided.x();
++                    double y = collided.y() > 0 ? Math.min(passengerCollision.y(), collided.y()) : Math.max(passengerCollision.y(), collided.y());
++                    double z = collided.z() > 0 ? Math.min(passengerCollision.z(), collided.z()) : collided.z() < 0 ? Math.max(passengerCollision.z(), collided.z()) : collided.z();
++                    return new Vec3(x, y, z);
++                }
++            }
++        }
++        // Kiterino end - Include vehicle's height in collision
+         return collided;
+         // Paper end - optimise collisions
+     }
 @@ -2160,6 +_,18 @@
          return this.isInWater() || this.isInLava();
      }
@@ -99,6 +124,22 @@
      }
  
      public boolean shouldRender(final double camX, final double camY, final double camZ) {
+@@ -3046,7 +_,14 @@
+ 
+         // Paper start - optimise collisions
+         final double reducedWith = (double)(this.dimensions.width() * 0.8F);
+-        final AABB boundingBox = AABB.ofSize(this.getEyePosition(), reducedWith, 1.0E-6D, reducedWith);
++        // Kiterino start - Include vehicle's height in collision
++        AABB boundingBox = AABB.ofSize(this.getEyePosition(), reducedWith, 1.0E-6D, reducedWith);
++        if (this.level.kiterinoConfig.includePassengersForCollision && this.getVehicle() instanceof Entity vehicle) {
++            if (!this.isInvisible() && !this.isInvulnerable()) { // Mob possessing mechanic compatibility
++                boundingBox = new AABB(boundingBox.minX, vehicle.getBoundingBox().minY + 0.1, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ);
++            }
++        }
++        // Kiterino end - Include vehicle's height in collision
+         final Level world = this.level;
+ 
+         if (ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.isEmpty(boundingBox)) {
 @@ -3428,10 +_,30 @@
      }
  

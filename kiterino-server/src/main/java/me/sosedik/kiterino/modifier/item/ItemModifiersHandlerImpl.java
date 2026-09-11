@@ -74,6 +74,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableIt
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -997,7 +998,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             } else {
                 serializedItem = new byte[0];
             }
-            net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, itemStack, tag -> tag.putByteArray("kiterino_og_item", serializedItem));
+            CustomData.update(DataComponents.CUSTOM_DATA, itemStack, tag -> tag.putByteArray("kiterino_og_item", serializedItem));
             return itemStack;
         }
         // Kiterino end - Prevent creative from overriding items

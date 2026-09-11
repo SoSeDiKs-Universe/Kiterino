@@ -1,0 +1,58 @@
+--- a/net/minecraft/world/item/MapItem.java
++++ b/net/minecraft/world/item/MapItem.java
+@@ -81,7 +_,7 @@
+             int playerImgX = Mth.floor(player.getX() - centerX) / scale + 64;
+             int playerImgY = Mth.floor(player.getZ() - centerZ) / scale + 64;
+             int radius = 128 / scale;
+-            if (level.dimensionType().hasCeiling()) {
++            if (!level.kiterinoConfig.renderNetherMapsAtDynamicHeight && level.dimensionType().hasCeiling()) { // Kiterino - Render Nether (ceiling) maps at dynamic height
+                 radius /= 2;
+             }
+ 
+@@ -109,7 +_,7 @@
+                             if (chunk != null && !chunk.isEmpty()) { // Paper - Maps shouldn't load chunks
+                                 int waterDepth = 0;
+                                 double averageAreaHeight = 0.0;
+-                                if (level.dimensionType().hasCeiling()) {
++                                if (!level.kiterinoConfig.renderNetherMapsAtDynamicHeight && level.dimensionType().hasCeiling()) { // Kiterino - Render Nether (ceiling) maps at dynamic height
+                                     int ceilingNoise = averagingAreaMinX + averagingAreaMinZ * 231871;
+                                     ceilingNoise = ceilingNoise * ceilingNoise * 31287121 + ceilingNoise * 11;
+                                     if ((ceilingNoise >> 20 & 1) == 0) {
+@@ -123,7 +_,7 @@
+                                     for (int averagingAreaDeltaX = 0; averagingAreaDeltaX < scale; averagingAreaDeltaX++) {
+                                         for (int averagingAreaDeltaZ = 0; averagingAreaDeltaZ < scale; averagingAreaDeltaZ++) {
+                                             blockPos.set(averagingAreaMinX + averagingAreaDeltaX, 0, averagingAreaMinZ + averagingAreaDeltaZ);
+-                                            int columnY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) + 1;
++                                            int columnY = level.dimensionType().hasCeiling() ? getRenderHeight(player2, data) : chunk.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) + 1; // Kiterino - Render Nether (ceiling) maps at dynamic height
+                                             BlockState state;
+                                             if (columnY <= level.getMinY()) {
+                                                 state = Blocks.BEDROCK.defaultBlockState();
+@@ -189,6 +_,28 @@
+             }
+         }
+     }
++
++    // Kiterino start - Render Nether (ceiling) maps at dynamic height
++    public int getRenderHeight(Player player, MapItemSavedData state) {
++        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
++            ItemStack item = player.getInventory().getItem(slot);
++            if (item.getItem() instanceof MapItem && MapItem.getSavedData(item, player.level()) == state) {
++                net.minecraft.world.item.component.CustomData customData = item.getComponents().get(DataComponents.CUSTOM_DATA);
++                if (customData == null || !customData.contains("kiterino")) {
++                    return 100;
++                }
++
++                net.minecraft.nbt.CompoundTag tag = customData.getUnsafe().getCompound("kiterino").orElse(null);
++                if (tag == null) {
++                    return 100;
++                }
++
++                return tag.getIntOr("map_y_level", 100);
++            }
++        }
++        return 100;
++    }
++    // Kiterino end - Render Nether (ceiling) maps at dynamic height
+ 
+     private BlockState getCorrectStateForFluidBlock(final Level level, final BlockState state, final BlockPos pos) {
+         FluidState fluidState = state.getFluidState();

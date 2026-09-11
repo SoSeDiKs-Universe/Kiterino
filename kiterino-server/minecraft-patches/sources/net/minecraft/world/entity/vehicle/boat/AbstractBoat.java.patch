@@ -1,0 +1,38 @@
+--- a/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
++++ b/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
+@@ -769,12 +_,35 @@
+         this.lastYd = this.getDeltaMovement().y;
+         if (!this.isPassenger()) {
+             if (onGround) {
++                // Kiterino start - Boats break on fall
++                if (this.fallDistance > 3F && this.level().kiterinoConfig.boatsBreakOnFall && (this.status == Boat.Status.ON_LAND || this.status == Status.IN_AIR)) {
++                    this.causeFallDamage(this.fallDistance, 1F, this.damageSources().fall());
++                    return;
++                }
++                // Kiterino end - Boats break on fall
+                 this.resetFallDistance();
+             } else if (!this.level().getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && ya < 0.0) {
+                 this.fallDistance -= (float)ya;
+             }
+         }
+     }
++
++    // Kiterino start - Boats break on fall
++    @Override
++    public boolean causeFallDamage(final double fallDistance, final float damageModifier, final net.minecraft.world.damagesource.DamageSource damageSource) {
++        if (!this.level().kiterinoConfig.boatsBreakOnFall) {
++            return false;
++        }
++        if (fallDistance <= 3F) {
++            return false;
++        }
++        super.causeFallDamage(fallDistance, damageModifier, damageSource);
++        if (this.level() instanceof ServerLevel level) {
++            this.destroy(level, this.getDropItem());
++        }
++        return true;
++    }
++    // Kiterino end - Boats break on fall
+ 
+     public boolean getPaddleState(final int side) {
+         return this.entityData.get(side == 0 ? DATA_ID_PADDLE_LEFT : DATA_ID_PADDLE_RIGHT) && this.getControllingPassenger() != null;

@@ -61,11 +61,13 @@ public final class KiterinoWorldConfig {
     public boolean doorOpenAIAffectsGates = false; // Kiterino - Allow AI opening fence gates
     public boolean explosionsInFluids = false; // Kiterino - Allow explosions in fluids
     public boolean observersDetectMovingEntities = false; // Kiterino - Observers detect moving entities
+    public boolean renderNetherMapsAtDynamicHeight = false; // Kiterino - Render Nether (ceiling) maps at dynamic height
     private void gameplayMechanics() {
-        fireResistanceResetsFireTicks = getBoolean("gameplay-mechanics.fire-resistance-resets-fire-ticks", fireResistanceResetsFireTicks, "Having fire resistance potion effect will reset fire ticks");
-        doorOpenAIAffectsGates = getBoolean("gameplay-mechanics.door-open-ai-affects-gates", doorOpenAIAffectsGates, "AI for opening doors allows opening gates as well");
-        explosionsInFluids = getBoolean("gameplay-mechanics.explosions-in-fluids", explosionsInFluids, "Allow explosions in fluids (e.g., underwater)");
-        observersDetectMovingEntities = getBoolean("gameplay-mechanics.observers-detect-moving-entities", observersDetectMovingEntities, "Observers detect moving entities");
+        this.fireResistanceResetsFireTicks = getBoolean("gameplay-mechanics.fire-resistance-resets-fire-ticks", this.fireResistanceResetsFireTicks, "Having fire resistance potion effect will reset fire ticks");
+        this.doorOpenAIAffectsGates = getBoolean("gameplay-mechanics.door-open-ai-affects-gates", this.doorOpenAIAffectsGates, "AI for opening doors allows opening gates as well");
+        this.explosionsInFluids = getBoolean("gameplay-mechanics.explosions-in-fluids", this.explosionsInFluids, "Allow explosions in fluids (e.g., underwater)");
+        this.observersDetectMovingEntities = getBoolean("gameplay-mechanics.observers-detect-moving-entities", this.observersDetectMovingEntities, "Observers detect moving entities");
+        this.renderNetherMapsAtDynamicHeight = getBoolean("gameplay-mechanics.render-nether-maps-at-dynamic-height", this.renderNetherMapsAtDynamicHeight, "Render maps created in Nether with Y level dependent on player's Y level upon map creation");
     }
     // Kiterino end - Gameplay mechanics
 
@@ -75,10 +77,10 @@ public final class KiterinoWorldConfig {
     public boolean noAutoWakeUp = false;
     public boolean noWeatherSkip = false;
     private void sleepingOptions() {
-        dayDreaming = getBoolean("gameplay-mechanics.sleep.daydreaming", dayDreaming, "Allow sleeping during day without weather");
-        sleepWithNoBed = getBoolean("gameplay-mechanics.sleep.sleep-with-no-bed", sleepWithNoBed, "Don't wake up players automatically, even if the bed does not exist");
-        noAutoWakeUp = getBoolean("gameplay-mechanics.sleep.no-auto-wake-up", noAutoWakeUp, "Disable automatic wake up after sleeping");
-        noWeatherSkip = getBoolean("gameplay-mechanics.sleep.no-weather-skip", noWeatherSkip, "Disable weather skipping after sleeping");
+        this.dayDreaming = getBoolean("gameplay-mechanics.sleep.daydreaming", this.dayDreaming, "Allow sleeping during day without weather");
+        this.sleepWithNoBed = getBoolean("gameplay-mechanics.sleep.sleep-with-no-bed", this.sleepWithNoBed, "Don't wake up players automatically, even if the bed does not exist");
+        this.noAutoWakeUp = getBoolean("gameplay-mechanics.sleep.no-auto-wake-up", this.noAutoWakeUp, "Disable automatic wake up after sleeping");
+        this.noWeatherSkip = getBoolean("gameplay-mechanics.sleep.no-weather-skip", this.noWeatherSkip, "Disable weather skipping after sleeping");
     }
     // Kiterino end - Sleeping options
 
@@ -86,29 +88,29 @@ public final class KiterinoWorldConfig {
     public boolean batsIgnoreInvisiblePlayers = false; // Kiterino - Bats ignore invisible (by API) players
     public boolean extraBatsOnHalloween = false; // Kiterino - Extra bats on Halloween
     private void batsSettings() {
-        batsIgnoreInvisiblePlayers = getBoolean("entity.bat.ignore-invisible-players", batsIgnoreInvisiblePlayers, "Make resting bats ignore players that are marked invisible by API");
-        extraBatsOnHalloween = getBoolean("entity.bat.legacy-halloween-spawn-rules", extraBatsOnHalloween, "Restore legacy bat spawn rules during Halloween");
+        this.batsIgnoreInvisiblePlayers = getBoolean("entity.bat.ignore-invisible-players", this.batsIgnoreInvisiblePlayers, "Make resting bats ignore players that are marked invisible by API");
+        this. extraBatsOnHalloween = getBoolean("entity.bat.legacy-halloween-spawn-rules", this.extraBatsOnHalloween, "Restore legacy bat spawn rules during Halloween");
     }
     // Kiterino end - Bat options
 
     // Kiterino start - Silverfish options
     public boolean moreAnnoyingSilverfish = false;
     private void silverfishOptions() {
-        moreAnnoyingSilverfish = getBoolean("entity.silverfish.more-annoying", moreAnnoyingSilverfish, "Makes silverfish produce sounds more often"); // Kiterino - Make silverfishes more annoying
+        this.moreAnnoyingSilverfish = getBoolean("entity.silverfish.more-annoying", this.moreAnnoyingSilverfish, "Makes silverfish produce sounds more often"); // Kiterino - Make silverfishes more annoying
     }
     // Kiterino end - Silverfish options
 
     // Kiterino start - Ghast options
     public boolean ghastsScreamOutsideNether = false;
     private void ghastOptions() {
-        ghastsScreamOutsideNether = getBoolean("entity.ghast.scream-outside-nether", ghastsScreamOutsideNether, "Makes ghasts use scream sound when outside ultrawarm dimensions");
+        this.ghastsScreamOutsideNether = getBoolean("entity.ghast.scream-outside-nether", this.ghastsScreamOutsideNether, "Makes ghasts use scream sound when outside ultrawarm dimensions");
     }
     // Kiterino end - Ghast options
 
     // Kiterino start - Creeper options
     public boolean creepersStalkPlayers = false; // Kiterino - Creepers stalk players
     private void creeperOptions() {
-        creepersStalkPlayers = getBoolean("entity.creeper.stalk-players", creepersStalkPlayers, "Creepers require the target to see them in order to explode");
+        this.creepersStalkPlayers = getBoolean("entity.creeper.stalk-players", this.creepersStalkPlayers, "Creepers require the target to see them in order to explode");
     }
     // Kiterino end - Creeper options
 
@@ -116,8 +118,8 @@ public final class KiterinoWorldConfig {
     public float arrowWaterInertia = 0.6F;
     public boolean applyImpalingOnWetMobs = false;
     private void projectileOptions() {
-        arrowWaterInertia = (float) getDouble("entity.projectile.arrow-water-inertia", arrowWaterInertia, "The inertia applied to arrows in water");
-        applyImpalingOnWetMobs = getBoolean("entity.projectile.apply-impaling-on-wet-mobs", applyImpalingOnWetMobs, "Trident's Impaling enchantment works on wet mobs");
+        this.arrowWaterInertia = (float) getDouble("entity.projectile.arrow-water-inertia", this.arrowWaterInertia, "The inertia applied to arrows in water");
+        this.applyImpalingOnWetMobs = getBoolean("entity.projectile.apply-impaling-on-wet-mobs", this.applyImpalingOnWetMobs, "Trident's Impaling enchantment works on wet mobs");
     }
     // Kiterino end - Projectile options
 
@@ -125,9 +127,16 @@ public final class KiterinoWorldConfig {
     public boolean accuratePaintingsPickup = false; // Kiterino - Accurate paintings pickup
     public boolean preservePaintingVariants = false; // Kiterino - Preserve variant paintings
     private void hangingOptions() {
-        floatingPaintings = getBoolean("entity.hanging.floating-paintings", floatingPaintings, "Paintings can survive without a support block");
-        accuratePaintingsPickup = getBoolean("entity.hanging.acurate-paintings-pickup", accuratePaintingsPickup, "Paintings will preserve the art when picked up in creative");
-        preservePaintingVariants = getBoolean("entity.hanging.preserve-painting-variants", preservePaintingVariants, "If a painting with a variant was placed, preserve the variant when dropped");
+        this.floatingPaintings = getBoolean("entity.hanging.floating-paintings", this.floatingPaintings, "Paintings can survive without a support block");
+        this.accuratePaintingsPickup = getBoolean("entity.hanging.acurate-paintings-pickup", this.accuratePaintingsPickup, "Paintings will preserve the art when picked up in creative");
+        this.preservePaintingVariants = getBoolean("entity.hanging.preserve-painting-variants", this.preservePaintingVariants, "If a painting with a variant was placed, preserve the variant when dropped");
+    }
+
+    public boolean boatsBreakOnFall = false; // Kiterino - Boats break on fall
+    public boolean includePassengersForCollision = false; // Kiterino - Include vehicle's height in collision
+    private void vehicleOptions() {
+        this.boatsBreakOnFall = getBoolean("entity.vehicle.boats-break-on-fall", this.boatsBreakOnFall, "Boats will break on fall like in old Minecraft versions");
+        this.includePassengersForCollision = getBoolean("entity.vehicle.include-passengers-for-collision", this.includePassengersForCollision, "Include height of passengers when checking for collision");
     }
 
     public boolean iceAlwaysMeltInNether = false; // Kiterino - Always melt ice in Nether
@@ -138,15 +147,17 @@ public final class KiterinoWorldConfig {
     public boolean betterRailPlacement = false; // Kiterino - Allow placing rails on more surfaces
     public boolean noteBlockAirOnAnySide = false; // Kiterino - Note blocks require air on any side
     public boolean reverseNoteBlockPlaying = false; // Kiterino - Reverse note block playing
+    public boolean directionalDetectorRails = false; // Kiterino - Directional detector rails
     private void blockOptions() {
-        iceAlwaysMeltInNether = getBoolean("blocks.ice.always-melt-in-nether", iceAlwaysMeltInNether, "Make ice melt in ultrawarm dimensions (e.g. Nether) regardless of melting requirements");
-        meltPackedIceInNether = getBoolean("blocks.packed_ice.melt-in-nether", meltPackedIceInNether, "Ticks packed ice in ultrawarm dimensions (e.g. Nether) to allow melting it");
-        grassSpreadOnCoarseDirt = getBoolean("blocks.grass_block.spread-on-coarse-dirt", grassSpreadOnCoarseDirt, "Make grass block spread onto coarse dirt, turning it into dirt");
-        campfireAffectedByGravity = getBoolean("blocks.campfire.affected-by-gravity", campfireAffectedByGravity, "Make campfires affected by gravity (like sand/gravel)");
-        campfireBurnOutInRainChance = getDouble("blocks.campfire.burn-out-in-rain-chance", campfireBurnOutInRainChance, "Chance for lit campfires to burnout during rain");
-        betterRailPlacement = getBoolean("blocks.rails.better-placement", betterRailPlacement, "Allow placing rails on more surfaces");
-        noteBlockAirOnAnySide = getBoolean("blocks.note_block.allow-air-on-any-side", noteBlockAirOnAnySide, "Allow having air on any side to play the note block");
-        reverseNoteBlockPlaying = getBoolean("blocks.note_block.reverse-playing", reverseNoteBlockPlaying, "Reverse note block playing when sneaking");
+        this.iceAlwaysMeltInNether = getBoolean("blocks.ice.always-melt-in-nether", this.iceAlwaysMeltInNether, "Make ice melt in ultrawarm dimensions (e.g. Nether) regardless of melting requirements");
+        this.meltPackedIceInNether = getBoolean("blocks.packed_ice.melt-in-nether", this.meltPackedIceInNether, "Ticks packed ice in ultrawarm dimensions (e.g. Nether) to allow melting it");
+        this.grassSpreadOnCoarseDirt = getBoolean("blocks.grass_block.spread-on-coarse-dirt", this.grassSpreadOnCoarseDirt, "Make grass block spread onto coarse dirt, turning it into dirt");
+        this.campfireAffectedByGravity = getBoolean("blocks.campfire.affected-by-gravity", this.campfireAffectedByGravity, "Make campfires affected by gravity (like sand/gravel)");
+        this.campfireBurnOutInRainChance = getDouble("blocks.campfire.burn-out-in-rain-chance", this.campfireBurnOutInRainChance, "Chance for lit campfires to burnout during rain");
+        this.betterRailPlacement = getBoolean("blocks.rails.better-placement", this.betterRailPlacement, "Allow placing rails on more surfaces");
+        this.noteBlockAirOnAnySide = getBoolean("blocks.note_block.allow-air-on-any-side", this.noteBlockAirOnAnySide, "Allow having air on any side to play the note block");
+        this.reverseNoteBlockPlaying = getBoolean("blocks.note_block.reverse-playing", this.reverseNoteBlockPlaying, "Reverse note block playing when sneaking");
+        this.reverseNoteBlockPlaying = getBoolean("blocks.rail.directional-detector-rails", this.directionalDetectorRails, "Placing magenta glazed terracotta under a detector rail makes it only detect minecarts moving in the direction of the arrow");
     }
 
 }
