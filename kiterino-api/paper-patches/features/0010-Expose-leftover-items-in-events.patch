@@ -5,7 +5,7 @@ Subject: [PATCH] Expose leftover items in events
 
 
 diff --git a/src/main/java/org/bukkit/event/inventory/BrewEvent.java b/src/main/java/org/bukkit/event/inventory/BrewEvent.java
-index e67c074c6dea2b6b01046d5f18335941c320e70f..a3de4995f8ef18537902bf2356d6ceb8f1bf82a4 100644
+index e67c074c6dea2b6b01046d5f18335941c320e70f..fef48b7c86c1c0f6df1bea254cf528992e66337f 100644
 --- a/src/main/java/org/bukkit/event/inventory/BrewEvent.java
 +++ b/src/main/java/org/bukkit/event/inventory/BrewEvent.java
 @@ -21,6 +21,7 @@ public class BrewEvent extends BlockEvent implements Cancellable {
@@ -44,7 +44,7 @@ index e67c074c6dea2b6b01046d5f18335941c320e70f..a3de4995f8ef18537902bf2356d6ceb8
      public boolean isCancelled() {
          return this.cancelled;
 diff --git a/src/main/java/org/bukkit/event/inventory/FurnaceBurnEvent.java b/src/main/java/org/bukkit/event/inventory/FurnaceBurnEvent.java
-index aacb6ed251adcb5fab00668eebe47e60af270cb5..e3dd00f1f9c3c1b44906267df8655b7bd887e05c 100644
+index aacb6ed251adcb5fab00668eebe47e60af270cb5..fcc82bcdce17df7282fb46eb1c496de46f5a0d34 100644
 --- a/src/main/java/org/bukkit/event/inventory/FurnaceBurnEvent.java
 +++ b/src/main/java/org/bukkit/event/inventory/FurnaceBurnEvent.java
 @@ -21,6 +21,7 @@ public class FurnaceBurnEvent extends BlockEvent implements Cancellable {

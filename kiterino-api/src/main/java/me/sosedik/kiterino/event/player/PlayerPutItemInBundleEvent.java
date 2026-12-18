@@ -4,22 +4,29 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when the player tries to put an item into a bundle
+ * Called when the player tries to put an item into a bundle.
  */
 // Kiterino - Add Bundle API
-@NullMarked
 public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implements Cancellable {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final ItemStack item;
     private final int slot;
     private final boolean itemOnCursor;
     private boolean cancelled;
 
+    /**
+     * Constructs a new event for putting an item into a bundle.
+     *
+     * @param who          player putting the item
+     * @param bundle       bundle item
+     * @param item         item being put into the bundle
+     * @param slot         slot the item or bundle is placed in
+     * @param itemOnCursor whether the item is on the cursor
+     */
     public PlayerPutItemInBundleEvent(Player who, ItemStack bundle, ItemStack item, int slot, boolean itemOnCursor) {
         super(who, bundle);
         this.item = item;
@@ -28,7 +35,7 @@ public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implem
     }
 
     /**
-     * Gets the item that the player tries to put into the bundle
+     * Gets the item that the player tries to put into the bundle.
      *
      * @return the item involved in the event
      */
@@ -37,7 +44,7 @@ public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implem
     }
 
     /**
-     * Gets the slot the item or bundle is placed in
+     * Gets the slot the item or bundle is placed in.
      *
      * @return item's or bundle's slot
      */
@@ -46,7 +53,7 @@ public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implem
     }
 
     /**
-     * Checks whether the item's placed from the cursor or the slot under cursor
+     * Checks whether the item's placed from the cursor or the slot under cursor.
      *
      * @return whether the item is put on top of the bundle
      */
@@ -63,7 +70,7 @@ public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implem
     }
 
     /**
-     * Set whether to deny trying to put the item into the bundle
+     * Set whether to deny trying to put the item into the bundle.
      *
      * @param cancel true if you wish to cancel this event
      */
@@ -74,11 +81,11 @@ public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implem
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

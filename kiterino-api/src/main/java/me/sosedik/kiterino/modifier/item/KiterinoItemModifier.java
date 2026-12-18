@@ -1,17 +1,15 @@
 package me.sosedik.kiterino.modifier.item;
 
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Handles visual modification for injected items
+ * Handles visual modification for injected items.
  */
 @FunctionalInterface
-@NullMarked
 public interface KiterinoItemModifier {
 
     /**
      * Modifies an item before sending it to the client.
-     * <p><b>Implementations must override the item type to match one of the vanilla ones.
+     * <p><b>Implementations must override the item type to match one of the vanilla ones.</b>
      *
      * @param contextBox item data
      */

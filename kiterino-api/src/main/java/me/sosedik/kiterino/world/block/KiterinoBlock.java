@@ -2,7 +2,6 @@ package me.sosedik.kiterino.world.block;
 
 import it.unimi.dsi.fastutil.Pair;
 import org.bukkit.block.BlockState;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,7 +10,6 @@ import org.jspecify.annotations.Nullable;
  * Extend this class with your NMS block to use it with
  * Kiterino registry methods.
  */
-@NullMarked
 public interface KiterinoBlock {
 
     /**
@@ -30,9 +28,9 @@ public interface KiterinoBlock {
     @Nullable BlockState serializeBlockToClient(Object currentState);
 
     /**
-     * Called after the block's Material is initialized
+     * Called after the block's Material is initialized.
      */
-    default void postInit() {}
+    default void postInit() { }
 
     /**
      * Gets the block data classes for this block.

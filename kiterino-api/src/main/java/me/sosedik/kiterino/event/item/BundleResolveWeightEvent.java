@@ -4,24 +4,29 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Range;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when bundle calculates weight for an item
+ * Called when bundle calculates weight for an item.
  *
  * @deprecated not implemented yet
  */
 // Kiterino - Add Bundle API
 @Deprecated
-@NullMarked
 public class BundleResolveWeightEvent extends Event {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final ItemStack bundle;
     private final ItemStack item;
     private int itemWeight;
 
+    /**
+     * Constructs a new bundle weight resolving event.
+     *
+     * @param bundle     bundle item
+     * @param item       item whose weight is resolved
+     * @param itemWeight initial item weight
+     */
     public BundleResolveWeightEvent(ItemStack bundle, ItemStack item, int itemWeight) {
         this.bundle = bundle;
         this.item = item;
@@ -29,7 +34,7 @@ public class BundleResolveWeightEvent extends Event {
     }
 
     /**
-     * Gets the bundle item involved in the event
+     * Gets the bundle item involved in the event.
      *
      * @return bundle item
      */
@@ -72,11 +77,11 @@ public class BundleResolveWeightEvent extends Event {
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

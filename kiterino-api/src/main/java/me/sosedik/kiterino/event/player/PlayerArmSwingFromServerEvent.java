@@ -6,24 +6,22 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.inventory.EquipmentSlot;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when the server requests the player to swing their hand
+ * Called when the server requests the player to swing their hand.
  */
 // Kiterino - Add PlayerArmSwingFromServerEvent
-@NullMarked
 public class PlayerArmSwingFromServerEvent extends PlayerAnimationEvent implements Cancellable {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final EquipmentSlot equipmentSlot;
     private boolean cancelled;
 
     /***
-     * Constructs player arm swing from server event
+     * Constructs player arm swing from server event.
      *
-     * @param player player
+     * @param player        player
      * @param equipmentSlot hand
      */
     public PlayerArmSwingFromServerEvent(Player player, EquipmentSlot equipmentSlot) {
@@ -33,7 +31,7 @@ public class PlayerArmSwingFromServerEvent extends PlayerAnimationEvent implemen
     }
 
     /**
-     * Returns the hand of the arm swing
+     * Returns the hand of the arm swing.
      *
      * @return the hand
      */
@@ -62,11 +60,11 @@ public class PlayerArmSwingFromServerEvent extends PlayerAnimationEvent implemen
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

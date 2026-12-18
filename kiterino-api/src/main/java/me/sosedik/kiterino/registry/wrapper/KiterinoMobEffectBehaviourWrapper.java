@@ -4,17 +4,15 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.Range;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Wrapper for mob effect behaviors
+ * Wrapper for mob effect behaviors.
  */
-@NullMarked
 public interface KiterinoMobEffectBehaviourWrapper {
 
     /**
-     * Gets the effect's blend in duration ticks
+     * Gets the effect's blend in duration ticks.
      *
      * @return effect's blend in duration ticks
      */
@@ -23,7 +21,7 @@ public interface KiterinoMobEffectBehaviourWrapper {
     }
 
     /**
-     * Gets the effect's blend out duration ticks
+     * Gets the effect's blend out duration ticks.
      *
      * @return effect's blend out duration ticks
      */
@@ -32,7 +30,7 @@ public interface KiterinoMobEffectBehaviourWrapper {
     }
 
     /**
-     * Gets the effect's blend advance duration ticks
+     * Gets the effect's blend advance duration ticks.
      *
      * @return effect's blend advance duration ticks
      */
@@ -44,7 +42,7 @@ public interface KiterinoMobEffectBehaviourWrapper {
      * Called when the effect is ticked.
      * If {@code false} is returned, the effect will be removed from the entity.
      *
-     * @param entity entity that has the effect
+     * @param entity    entity that has the effect
      * @param amplifier effect amplifier
      * @return whether the effect was ticked
      */
@@ -53,11 +51,11 @@ public interface KiterinoMobEffectBehaviourWrapper {
     }
 
     /**
-     * Called when the effect is applied if this effect is {@link #isInstantaneous()}
+     * Called when the effect is applied if this effect is {@link #isInstantaneous()}.
      *
-     * @param source effect source (e.g., thrown potion)
-     * @param attacker attacker entity (e.g., thrown potion's owner)
-     * @param target an entity the effect is applied to
+     * @param source    effect source (e.g., thrown potion)
+     * @param attacker  attacker entity (e.g., thrown potion's owner)
+     * @param target    an entity the effect is applied to
      * @param amplifier effect amplifier
      * @param proximity intensity relative to maximum effect; 0.0: not affected; 1.0: fully hit by potion effects
      */
@@ -66,9 +64,9 @@ public interface KiterinoMobEffectBehaviourWrapper {
     }
 
     /**
-     * Checks whether the effect's tick method ({@link #applyEffectTick(LivingEntity, int)}) should be fired this tick
+     * Checks whether the effect's tick method ({@link #applyEffectTick(LivingEntity, int)}) should be fired this tick.
      *
-     * @param duration effect duration
+     * @param duration  effect duration
      * @param amplifier effect amplifier
      * @return whether to call tick method
      */
@@ -77,57 +75,57 @@ public interface KiterinoMobEffectBehaviourWrapper {
     }
 
     /**
-     * Called when the effect was added or updated to the entity
+     * Called when the effect was added or updated to the entity.
      *
-     * @param entity entity
+     * @param entity    entity
      * @param amplifier effect amplifier
      */
-    default void onEffectStarted(LivingEntity entity, int amplifier) {}
+    default void onEffectStarted(LivingEntity entity, int amplifier) { }
 
     /**
-     * Called when the effect is being freshly added to the entity
+     * Called when the effect is being freshly added to the entity.
      *
-     * @param entity entity
+     * @param entity    entity
      * @param amplifier effect amplifier
      */
-    default void onEffectAdded(LivingEntity entity, int amplifier) {}
+    default void onEffectAdded(LivingEntity entity, int amplifier) { }
 
     /**
-     * Called when the effect is expired
+     * Called when the effect is expired.
      *
-     * @param entity entity
+     * @param entity    entity
      * @param amplifier effect amplifier
      */
-    default void onEffectExpired(LivingEntity entity, int amplifier) {}
+    default void onEffectExpired(LivingEntity entity, int amplifier) { }
 
     /**
-     * Called when the effect is removed
+     * Called when the effect is removed.
      *
-     * @param entity entity
+     * @param entity    entity
      * @param amplifier effect amplifier
      */
-    default void onEffectRemoved(LivingEntity entity, int amplifier) {}
+    default void onEffectRemoved(LivingEntity entity, int amplifier) { }
 
     /**
-     * Called when the entity having this effect dies
+     * Called when the entity having this effect dies.
      *
-     * @param entity entity
+     * @param entity    entity
      * @param amplifier effect amplifier
      */
-    default void onMobKilled(LivingEntity entity, int amplifier) {}
+    default void onMobKilled(LivingEntity entity, int amplifier) { }
 
     /**
-     * Called when the entity having this effect is hurt
+     * Called when the entity having this effect is hurt.
      *
-     * @param entity entity
+     * @param entity    entity
      * @param amplifier effect amplifier
-     * @param source damage source
-     * @param amount damage amount
+     * @param source    damage source
+     * @param amount    damage amount
      */
-    default void onMobHurt(LivingEntity entity, int amplifier, DamageSource source, float amount) {}
+    default void onMobHurt(LivingEntity entity, int amplifier, DamageSource source, float amount) { }
 
     /**
-     * Checks whether this effect is instantaneous
+     * Checks whether this effect is instantaneous.
      *
      * @return whether this effect is instantaneous
      */

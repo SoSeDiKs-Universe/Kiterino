@@ -4,45 +4,49 @@ import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Called when {@link DamageSource} for entity damage is constructed
+ * Called when {@link DamageSource} for entity damage is constructed.
  */
-@NullMarked
 public class EntityDamageSourcePick extends Event {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private @Nullable Entity directEntity;
     private @Nullable Entity causingEntity;
 
+    /**
+     * Constructs a new damage source pick event.
+     *
+     * @param directEntity  direct entity
+     * @param causingEntity causing entity
+     */
     public EntityDamageSourcePick(@Nullable Entity directEntity, @Nullable Entity causingEntity) {
         this.directEntity = directEntity;
         this.causingEntity = causingEntity;
     }
 
     /**
-     * Gets the direct entity
+     * Gets the direct entity.
      *
      * @return the direct entity
      */
     public @Nullable Entity getDirectEntity() {
-        return directEntity;
+        return this.directEntity;
     }
 
     /**
-     * Gets the causing entity
+     * Gets the causing entity.
      *
      * @return the causing entity
      */
     public @Nullable Entity getCausingEntity() {
-        return causingEntity;
+        return this.causingEntity;
     }
 
     /**
-     * Sets the direct entity
+     * Sets the direct entity.
      *
      * @param directEntity the direct entity
      */
@@ -51,7 +55,7 @@ public class EntityDamageSourcePick extends Event {
     }
 
     /**
-     * Sets the causing entity
+     * Sets the causing entity.
      *
      * @param causingEntity the causing entity
      */
@@ -61,11 +65,11 @@ public class EntityDamageSourcePick extends Event {
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

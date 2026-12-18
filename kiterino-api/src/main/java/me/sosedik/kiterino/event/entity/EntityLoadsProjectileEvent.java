@@ -1,27 +1,32 @@
 package me.sosedik.kiterino.event.entity;
 
+import java.util.function.Predicate;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.entity.EntityEvent;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Predicate;
-
 /**
- * Called when some item needs a projectile for further actions
+ * Called when some item needs a projectile for further actions.
  */
-@NullMarked
 // Kiterino - Add EntityLoadsProjectileEvent
 public class EntityLoadsProjectileEvent extends EntityEvent {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final ItemStack weapon;
     private final Predicate<ItemStack> projectileValidator;
     private ItemStack projectile;
 
+    /**
+     * Constructs a new projectile loading event.
+     *
+     * @param entity              entity firing the weapon
+     * @param weapon              weapon requesting the projectile
+     * @param projectile          initial projectile, or null for none
+     * @param projectileValidator checks whether an item is a valid projectile for the weapon
+     */
     public EntityLoadsProjectileEvent(LivingEntity entity, ItemStack weapon, @Nullable ItemStack projectile, Predicate<ItemStack> projectileValidator) {
         super(entity);
         this.weapon = weapon;
@@ -30,7 +35,7 @@ public class EntityLoadsProjectileEvent extends EntityEvent {
     }
 
     /**
-     * Returns the entity firing the weapon
+     * Returns the entity firing the weapon.
      *
      * @return the entity firing the weapon
      */
@@ -40,12 +45,12 @@ public class EntityLoadsProjectileEvent extends EntityEvent {
     }
 
     /**
-     * Returns the weapon requesting the projectile
+     * Returns the weapon requesting the projectile.
      *
      * @return weapon
      */
     public ItemStack getWeapon() {
-        return weapon;
+        return this.weapon;
     }
 
     /**
@@ -55,11 +60,11 @@ public class EntityLoadsProjectileEvent extends EntityEvent {
      * @return projectile
      */
     public ItemStack getProjectile() {
-        return projectile;
+        return this.projectile;
     }
 
     /**
-     * Sets the projectile that will be used by the weapon
+     * Sets the projectile that will be used by the weapon.
      *
      * @param projectile projectile
      */
@@ -81,11 +86,11 @@ public class EntityLoadsProjectileEvent extends EntityEvent {
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

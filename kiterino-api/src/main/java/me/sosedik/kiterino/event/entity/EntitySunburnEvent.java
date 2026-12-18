@@ -7,13 +7,11 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.entity.EntityEvent;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when an entity combusts due to sun
+ * Called when an entity combusts due to sun.
  */
 // Kiterino - Add EntitySunburnEvent
-@NullMarked
 public class EntitySunburnEvent extends EntityEvent implements Cancellable {
 
     private static final HandlerList HANDLER_LIST = new HandlerList();
@@ -28,7 +26,7 @@ public class EntitySunburnEvent extends EntityEvent implements Cancellable {
     }
 
     /**
-     * Gets the burn duration in seconds
+     * Gets the burn duration in seconds.
      *
      * @return the burn duration
      */
@@ -37,7 +35,7 @@ public class EntitySunburnEvent extends EntityEvent implements Cancellable {
     }
 
     /**
-     * Sets the burn duration in seconds
+     * Sets the burn duration in seconds.
      * 
      * @param burnDuration burn duration
      * @throws IllegalArgumentException if burn duration is below zero

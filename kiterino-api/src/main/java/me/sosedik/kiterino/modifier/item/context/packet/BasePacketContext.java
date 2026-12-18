@@ -3,20 +3,21 @@ package me.sosedik.kiterino.modifier.item.context.packet;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContext;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContextType;
 import me.sosedik.kiterino.modifier.item.context.PacketItemModifierContext;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-@NullMarked
+/**
+ * Basic packet-based item modifier context.
+ */
 public class BasePacketContext extends BaseItemContext implements PacketItemModifierContext {
 
     private final Object packet;
 
     /**
-     * Base packet context
+     * Base packet context.
      *
      * @param contextType   context type
      * @param parentContext parent context
-     * @param packet packet
+     * @param packet        packet
      */
     public BasePacketContext(ItemModifierContextType contextType, @Nullable ItemModifierContext parentContext, Object packet) {
         super(contextType, parentContext);

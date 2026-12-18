@@ -5,21 +5,26 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.entity.EntityEvent;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when an entity starts using an item
+ * Called when an entity starts using an item.
  */
-@NullMarked
 // Kiterino - Add EntityStartUsingItemEvent
 public class EntityStartUsingItemEvent extends EntityEvent implements Cancellable {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final ItemStack item;
     private int useDuration;
     private boolean cancelled;
 
+    /**
+     * Constructs a new item use start event.
+     *
+     * @param entity      entity starting to use the item
+     * @param item        item being used
+     * @param useDuration use duration in ticks
+     */
     public EntityStartUsingItemEvent(LivingEntity entity, ItemStack item, int useDuration) {
         super(entity);
         this.item = item;
@@ -32,7 +37,7 @@ public class EntityStartUsingItemEvent extends EntityEvent implements Cancellabl
     }
 
     /**
-     * Gets the item that's being used
+     * Gets the item that's being used.
      *
      * @return the item that's being used
      */
@@ -41,7 +46,7 @@ public class EntityStartUsingItemEvent extends EntityEvent implements Cancellabl
     }
 
     /**
-     * Gets for how long in ticks the item should be used until it's ready
+     * Gets for how long in ticks the item should be used until it's ready.
      *
      * @return item use duration
      */
@@ -50,7 +55,7 @@ public class EntityStartUsingItemEvent extends EntityEvent implements Cancellabl
     }
 
     /**
-     * Sets for how long in ticks the item should be used until it's ready
+     * Sets for how long in ticks the item should be used until it's ready.
      *
      * @param useDuration item use duration in ticks
      */
@@ -80,11 +85,11 @@ public class EntityStartUsingItemEvent extends EntityEvent implements Cancellabl
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

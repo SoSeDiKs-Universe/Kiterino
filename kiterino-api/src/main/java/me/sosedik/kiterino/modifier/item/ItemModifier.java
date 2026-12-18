@@ -1,20 +1,17 @@
 package me.sosedik.kiterino.modifier.item;
 
+import java.util.Locale;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContext;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContextType;
 import me.sosedik.kiterino.modifier.item.context.packet.BaseItemContext;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Locale;
-
 /**
- * Makes modifications to an item
+ * Makes modifications to an item.
  */
-@NullMarked
 public abstract class ItemModifier {
 
     private final NamespacedKey modifierId;
@@ -24,23 +21,23 @@ public abstract class ItemModifier {
     }
 
     /**
-     * Unique ID of this modifier
+     * Unique ID of this modifier.
      *
      * @return modifier id
      */
     public NamespacedKey getModifierId() {
-        return modifierId;
+        return this.modifierId;
     }
 
     /**
-     * Registers this modifier
+     * Registers this modifier.
      */
     public void register() {
         ItemModifiersHandler.itemModifiersHandler().registerModifier(this);
     }
 
     /**
-     * Unregisters this modifier
+     * Unregisters this modifier.
      */
     public void unregister() {
         ItemModifiersHandler.itemModifiersHandler().unregisterModifier(this);
@@ -48,7 +45,7 @@ public abstract class ItemModifier {
 
     /**
      * Whether this modifier should automatically
-     * skip air items
+     * skip air items.
      *
      * @return whether to skip air items
      */
@@ -58,7 +55,7 @@ public abstract class ItemModifier {
 
     /**
      * Whether this modifier should automatically
-     * skip the provided context
+     * skip the provided context.
      *
      * @param context context
      * @return whether to skip context
@@ -68,7 +65,7 @@ public abstract class ItemModifier {
     }
 
     /**
-     * Modifies an item given the context
+     * Modifies an item given the context.
      *
      * @param contextBox item data
      * @return modification result
@@ -80,7 +77,7 @@ public abstract class ItemModifier {
      * Will return {@code null} if no modifications were made.
      *
      * @param viewer player viewing the item
-     * @param item item
+     * @param item   item
      * @return modified item or {@code null}
      */
     public static @Nullable ItemStack modifyItem(Player viewer, ItemStack item) {
@@ -92,8 +89,8 @@ public abstract class ItemModifier {
      * Will return {@code null} if no modifications were made.
      *
      * @param parentContext parent context
-     * @param viewer player viewing the item
-     * @param item item
+     * @param viewer        player viewing the item
+     * @param item          item
      * @return modified item or {@code null}
      */
     public static @Nullable ItemStack modifyItem(@Nullable ItemModifierContext parentContext, Player viewer, ItemStack item) {
@@ -101,11 +98,11 @@ public abstract class ItemModifier {
     }
 
     /**
-     * Modify item with empty context, lore and slot 0
+     * Modify item with empty context, lore and slot 0.
      *
      * @param viewer player viewing the item
      * @param locale locale
-     * @param item item
+     * @param item   item
      * @return modified item or {@code null}
      */
     public static @Nullable ItemStack modifyItem(@Nullable Player viewer, Locale locale, ItemStack item) {
@@ -113,12 +110,12 @@ public abstract class ItemModifier {
     }
 
     /**
-     * Modify item with empty context, lore and slot 0
+     * Modify item with empty context, lore and slot 0.
      *
      * @param parentContext parent context
-     * @param viewer player viewing the item
-     * @param locale locale
-     * @param item item
+     * @param viewer        player viewing the item
+     * @param locale        locale
+     * @param item          item
      * @return modified item or {@code null}
      */
     public static @Nullable ItemStack modifyItem(@Nullable ItemModifierContext parentContext, @Nullable Player viewer, Locale locale, ItemStack item) {

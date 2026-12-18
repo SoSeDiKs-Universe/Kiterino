@@ -2,14 +2,12 @@ package me.sosedik.kiterino.event.entity;
 
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.entity.EntityEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,7 +23,6 @@ import org.jspecify.annotations.Nullable;
  * For a player-related event, see {@link PlayerItemConsumeEvent}.
  */
 // Kiterino - Add EntityItemConsumeEvent
-@NullMarked
 public class EntityItemConsumeEvent extends EntityEvent implements ItemConsumeEvent {
 
     private static final HandlerList HANDLER_LIST = new HandlerList();
@@ -60,7 +57,7 @@ public class EntityItemConsumeEvent extends EntityEvent implements ItemConsumeEv
     }
 
     /**
-     * Set the item being consumed
+     * Set the item being consumed.
      *
      * @param item the item being consumed
      */
@@ -95,7 +92,7 @@ public class EntityItemConsumeEvent extends EntityEvent implements ItemConsumeEv
      * Set a custom item stack to replace the consumed item. Pass {@code null} to clear any custom
      * stack that has been set and use the default replacement.
      *
-     * @param replacement Replacement item to set, {@code null} to clear any custom stack and use default
+     * @param replacement Replacement item to set, null to clear any custom stack and use default
      */
     public void setReplacement(@Nullable ItemStack replacement) {
         this.replacement = replacement;

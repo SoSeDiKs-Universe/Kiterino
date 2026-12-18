@@ -4,20 +4,24 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Ageable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.entity.EntityEvent;
-import org.jspecify.annotations.NullMarked;
 
 /**
  * Called when en entity turns into a baby or an adult.
  * <p>May be async during chunk generation.
  */
 // Kiterino - Add EntityChangeAgeEvent
-@NullMarked
 public class MaybeAsyncEntityChangeAgeEvent extends EntityEvent {
 
     private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final boolean toAdult;
 
+    /**
+     * Constructs a new age change event.
+     * Is async if not called from the main thread.
+     *
+     * @param entity entity whose age has changed
+     */
     public MaybeAsyncEntityChangeAgeEvent(Ageable entity) {
         super(entity, !Bukkit.isPrimaryThread());
         this.toAdult = entity.isAdult();
@@ -29,16 +33,16 @@ public class MaybeAsyncEntityChangeAgeEvent extends EntityEvent {
     }
 
     /**
-     * Checks whether this entity has turned into a baby
+     * Checks whether this entity has turned into a baby.
      *
      * @return whether this entity has turned into a baby
      */
     public boolean isBaby() {
-        return !isAdult();
+        return !this.isAdult();
     }
 
     /**
-     * Checks whether this entity has turned into an adult
+     * Checks whether this entity has turned into an adult.
      *
      * @return whether this entity has turned into an adult
      */

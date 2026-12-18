@@ -2,24 +2,22 @@ package me.sosedik.kiterino.modifier.item;
 
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @ApiStatus.Internal
-@NullMarked
 abstract class ItemModifiersHandler {
 
     static @Nullable ItemModifiersHandler itemModifiersHandler;
 
     /**
-     * Registers item modifier
+     * Registers item modifier.
      *
      * @param itemModifier item modifier
      */
     public abstract void registerModifier(ItemModifier itemModifier);
 
     /**
-     * Unregisters item modifier
+     * Unregisters item modifier.
      *
      * @param itemModifier item modifier
      */
@@ -35,7 +33,7 @@ abstract class ItemModifiersHandler {
     public abstract @Nullable ItemStack modifyItem(ItemContextBox contextBox);
 
     /**
-     * Gets the item modifiers applier
+     * Gets the item modifiers applier.
      *
      * @return item modifiers handler
      */

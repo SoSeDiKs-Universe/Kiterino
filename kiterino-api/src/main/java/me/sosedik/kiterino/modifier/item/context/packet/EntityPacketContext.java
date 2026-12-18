@@ -1,34 +1,31 @@
 package me.sosedik.kiterino.modifier.item.context.packet;
 
+import java.util.function.Supplier;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContext;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContextType;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Supplier;
-
 /**
- * Wrapper around packet containing an entity
+ * Wrapper around packet containing an entity.
  */
-@NullMarked
 public abstract class EntityPacketContext extends BasePacketContext {
 
+    protected @Nullable Entity entity;
+    protected boolean fetchedEntity;
     private final @Nullable World world;
     private final int entityId;
-    protected @Nullable Entity entity;
     private final @Nullable Supplier<@Nullable Entity> entityFetcher;
-    protected boolean fetchedEntity;
 
     /**
-     * Constructs wrapper around a packet that contains an entity
+     * Constructs wrapper around a packet that contains an entity.
      *
-     * @param contextType context type
+     * @param contextType   context type
      * @param parentContext parent context
-     * @param packet nms packet
-     * @param world world instance
-     * @param entityId internal entity id
+     * @param packet        nms packet
+     * @param world         world instance
+     * @param entityId      internal entity id
      * @param entityFetcher entity supplier
      */
     protected EntityPacketContext(ItemModifierContextType contextType, @Nullable ItemModifierContext parentContext, Object packet, @Nullable World world, int entityId, @Nullable Supplier<@Nullable Entity> entityFetcher) {
@@ -40,7 +37,7 @@ public abstract class EntityPacketContext extends BasePacketContext {
     }
 
     /**
-     * Gets the internal entity id
+     * Gets the internal entity id.
      *
      * @return the entity id
      */
@@ -49,7 +46,7 @@ public abstract class EntityPacketContext extends BasePacketContext {
     }
 
     /**
-     * Get the world the entity's in
+     * Get the world the entity's in.
      *
      * @return world
      */
@@ -58,7 +55,7 @@ public abstract class EntityPacketContext extends BasePacketContext {
     }
 
     /**
-     * Fetches the Bukkit entity by its internal id
+     * Fetches the Bukkit entity by its internal id.
      *
      * @return bukkit entity
      */
@@ -70,7 +67,7 @@ public abstract class EntityPacketContext extends BasePacketContext {
     }
 
     /**
-     * Checks whether the entity was fetched
+     * Checks whether the entity was fetched.
      *
      * @return whether the entity was fetched
      */

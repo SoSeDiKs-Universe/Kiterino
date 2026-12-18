@@ -5,7 +5,6 @@ import me.sosedik.kiterino.world.block.KiterinoBlock;
 import org.bukkit.block.BlockType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -13,18 +12,17 @@ import org.jspecify.annotations.Nullable;
  */
 @ApiStatus.Experimental
 @ApiStatus.NonExtendable
-@NullMarked
 public interface BlockRegistryEntity {
 
     /**
-     * Provides the block's nms implementation
+     * Provides the block's nms implementation.
      *
      * @return the block's nms implementation
      */
     @Nullable KiterinoBlock nmsBlock();
 
     /**
-     * Constructs block properties with block id already set
+     * Constructs block properties with block id already set.
      *
      * @return block properties
      */
@@ -38,7 +36,7 @@ public interface BlockRegistryEntity {
     interface Builder extends BlockRegistryEntity, RegistryBuilder<BlockType> {
 
         /**
-         * Configures the block's nms implementation
+         * Configures the block's nms implementation.
          *
          * @param nmsBlock the block's nms implementation
          * @return this builder

@@ -5,10 +5,10 @@ Subject: [PATCH] Rework some deprecations/javadocs
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index f874b714be2c77cb002de029535a3a1c2f3e8c6d..e7285a912117505332425ffe98e170929b283926 100644
+index 19d3704fa4e703886f0ebb9190ccdb149f6de9b2..b74a2e737a0615df7b8f62363fecbbe30b7d9704 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2647,7 +2647,7 @@ public final class Bukkit {
+@@ -2646,7 +2646,7 @@ public final class Bukkit {
       * @return the unsafe values instance
       * @see UnsafeValues
       */
@@ -36,10 +36,10 @@ index 31ce15fa8cc6b4c79f6be4cbb4be5d9e6a9d7536..8806f151ade9f5ab7633ec7e32f19853
  
      /**
 diff --git a/src/main/java/org/bukkit/UnsafeValues.java b/src/main/java/org/bukkit/UnsafeValues.java
-index bb29c4c7237542e343db28c1a2f7d0fda12a7dc9..fceb471c5f0f923ab7cdce4db96259375c3ffd18 100644
+index 39cc2b9dd517dee19f09b7839a92b1119077369a..ee0efaa5ce2663ea4b0e90548e089d91616749fe 100644
 --- a/src/main/java/org/bukkit/UnsafeValues.java
 +++ b/src/main/java/org/bukkit/UnsafeValues.java
-@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
+@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
   * may be poorly named, throw exceptions, have misleading parameters, or any
   * other bad programming practice.
   */
@@ -49,10 +49,10 @@ index bb29c4c7237542e343db28c1a2f7d0fda12a7dc9..fceb471c5f0f923ab7cdce4db9625937
  
      Material toLegacy(Material material);
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
-index a16438b1b04fe44c39cb8e8882c8a3dd370adb51..b89a7fd90477a16f7a0eef5ddb36aa0ea1f3a819 100644
+index f8d82ee4c61e35b687814de28083cd18628279f1..2d37cd7e47dc64246f7bb83eb7b7d72dfee973cc 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -3389,9 +3389,9 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+@@ -3409,9 +3409,9 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
       * they wish.
       *
       * @return the player's locale
@@ -83,7 +83,7 @@ index b3c8ba52eb9cc707e626fc88d5cde34e739f5f1e..b170f76e8b457e32caf2996d42d7046c
          if (this.clickedPosition == null) {
              return null;
 diff --git a/src/main/java/org/bukkit/inventory/ShapedRecipe.java b/src/main/java/org/bukkit/inventory/ShapedRecipe.java
-index 56c2820aa18dcbe6583a177eff357db06d2af7c5..873fb03633470b4eda1373c566eaf05e70cfcbdb 100644
+index a7c322cf7c2a7120206ace281a11f6702b5f1b6d..25097a90f5c557d7b7a8593189d70988c2484b75 100644
 --- a/src/main/java/org/bukkit/inventory/ShapedRecipe.java
 +++ b/src/main/java/org/bukkit/inventory/ShapedRecipe.java
 @@ -191,7 +191,7 @@ public class ShapedRecipe extends CraftingRecipe {

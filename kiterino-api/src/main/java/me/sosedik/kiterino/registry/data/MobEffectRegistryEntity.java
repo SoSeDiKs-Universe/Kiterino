@@ -5,7 +5,6 @@ import me.sosedik.kiterino.registry.wrapper.KiterinoMobEffectBehaviourWrapper;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
-import org.jspecify.annotations.NullMarked;
 
 /**
  * A data-centric version-specific registry entry for the {@link PotionEffectType} type.
@@ -13,25 +12,24 @@ import org.jspecify.annotations.NullMarked;
 // TODO Vanilla /effect tab completion support
 @ApiStatus.Experimental
 @ApiStatus.NonExtendable
-@NullMarked
 public interface MobEffectRegistryEntity {
 
     /**
-     * Provides wrapper around the effect's behavior
+     * Provides wrapper around the effect's behavior.
      *
      * @return the wrapper around the effect's behavior
      */
     KiterinoMobEffectBehaviourWrapper wrapper();
 
     /**
-     * Provides the effect's category
+     * Provides the effect's category.
      *
      * @return the effect's category
      */
     PotionEffectType.Category category();
 
     /**
-     * Provides the effect's color
+     * Provides the effect's color.
      *
      * @return the effect's color
      */
@@ -51,7 +49,7 @@ public interface MobEffectRegistryEntity {
     interface Builder extends MobEffectRegistryEntity, RegistryBuilder<PotionEffectType> {
 
         /**
-         * Configures the effect's wrapper
+         * Configures the effect's wrapper.
          *
          * @param wrapper the effect's wrapper
          * @return this builder
@@ -60,7 +58,7 @@ public interface MobEffectRegistryEntity {
         Builder wrapper(KiterinoMobEffectBehaviourWrapper wrapper);
 
         /**
-         * Configures the effect's category
+         * Configures the effect's category.
          *
          * @param category the effect's category
          * @return this builder
@@ -69,7 +67,7 @@ public interface MobEffectRegistryEntity {
         Builder category(PotionEffectType.Category category);
 
         /**
-         * Configures the effect's color
+         * Configures the effect's color.
          *
          * @param color the effect's color
          * @return this builder

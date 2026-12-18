@@ -4,21 +4,18 @@ import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import java.util.List;
+import java.util.Locale;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContext;
 import net.kyori.adventure.text.ComponentLike;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-import java.util.Locale;
-
 /**
- * Contains data required for modifying items
+ * Contains data required for modifying items.
  */
-@NullMarked
 public class ItemContextBox {
 
     private final @Nullable Player viewer;
@@ -28,23 +25,23 @@ public class ItemContextBox {
     private ItemStack item;
 
     /**
-     * Creates a new context box with viewer's locale
+     * Creates a new context box with viewer's locale.
      *
-     * @param viewer player viewing the item
+     * @param viewer  player viewing the item
      * @param context modification context
-     * @param item item
+     * @param item    item
      */
     public ItemContextBox(@Nullable Player viewer, ItemModifierContext context, ItemStack item) {
         this(viewer, viewer == null ? Locale.US : viewer.locale(), context, item);
     }
 
     /**
-     * Creates a new context box
+     * Creates a new context box.
      *
-     * @param viewer player viewing the item
-     * @param locale locale for modifications
+     * @param viewer  player viewing the item
+     * @param locale  locale for modifications
      * @param context modification context
-     * @param item item
+     * @param item    item
      */
     public ItemContextBox(@Nullable Player viewer, Locale locale, ItemModifierContext context, ItemStack item) {
         this.viewer = viewer;
@@ -55,7 +52,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Gets the player receiving this item
+     * Gets the player receiving this item.
      *
      * @return player viewer
      */
@@ -64,7 +61,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Locale that should be used for modification
+     * Locale that should be used for modification.
      *
      * @return locale
      */
@@ -73,7 +70,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Gets the modification context
+     * Gets the modification context.
      *
      * @return modification context
      */
@@ -82,7 +79,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Gets the original item's type
+     * Gets the original item's type.
      *
      * @return item
      */
@@ -91,14 +88,16 @@ public class ItemContextBox {
     }
 
     /**
-     * Sets the item's new type
+     * Sets the item's new type.
+     *
+     * @param type new item type
      */
     public void setType(Material type) {
         this.item = this.item.withType(type);
     }
 
     /**
-     * Gets the modifying item
+     * Gets the modifying item.
      *
      * @return item
      */
@@ -107,7 +106,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Completely replaces the item
+     * Completely replaces the item.
      *
      * @param item item
      */
@@ -116,7 +115,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Helper for adding a line to the item's lore
+     * Helper for adding a line to the item's lore.
      *
      * @param line component
      */
@@ -131,14 +130,14 @@ public class ItemContextBox {
                 lore = ItemLore.lore().addLine(line).build();
             }
             this.item.setData(DataComponentTypes.LORE, lore);
-        } catch (IllegalArgumentException ignored) { }
+        } catch (IllegalArgumentException _) { }
     }
 
     /**
-     * Helper for adding a line to the item's lore
+     * Helper for adding a line to the item's lore.
      *
      * @param index line index
-     * @param line component
+     * @param line  component
      */
     public void addLore(int index, ComponentLike line) {
         try {
@@ -151,20 +150,20 @@ public class ItemContextBox {
                 lore = ItemLore.lore().addLine(line).build();
             }
             this.item.setData(DataComponentTypes.LORE, lore);
-        } catch (IllegalArgumentException ignored) { }
+        } catch (IllegalArgumentException _) { }
     }
 
     /**
-     * Helper for adding lines to the item's lore
+     * Helper for adding lines to the item's lore.
      *
      * @param lines components
      */
     public void addLore(ComponentLike... lines) {
-        addLore(List.of(lines));
+        this.addLore(List.of(lines));
     }
 
     /**
-     * Helper for adding lines to the item's lore
+     * Helper for adding lines to the item's lore.
      *
      * @param lines components
      */
@@ -179,11 +178,11 @@ public class ItemContextBox {
                 lore = ItemLore.lore().addLines(lines).build();
             }
             this.item.setData(DataComponentTypes.LORE, lore);
-        } catch (IllegalArgumentException ignored) { }
+        } catch (IllegalArgumentException _) { }
     }
 
     /**
-     * Gets the size of the lore
+     * Gets the size of the lore.
      *
      * @return lore size
      */
@@ -193,7 +192,7 @@ public class ItemContextBox {
     }
 
     /**
-     * Adds hidden components from tooltip display
+     * Adds hidden components from tooltip display.
      *
      * @param components component types
      */

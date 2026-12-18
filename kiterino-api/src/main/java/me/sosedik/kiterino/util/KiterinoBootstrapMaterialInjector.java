@@ -2,28 +2,26 @@ package me.sosedik.kiterino.util;
 
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Used for injecting custom Materials.
  * <br>
- * <b>Can be used only during the bootstrap phase.
+ * <b>Can be used only during the bootstrap phase.</b>
  */
-@NullMarked
-public class KiterinoBootstrapMaterialInjector {
+public final class KiterinoBootstrapMaterialInjector {
+
+    static @Nullable IKiterinoBootstrapEnumInjector injector;
 
     private KiterinoBootstrapMaterialInjector() {
         throw new IllegalStateException("Utility class");
     }
 
-    static @Nullable IKiterinoBootstrapEnumInjector injector;
-
     /**
      * Inject materials in the class using the plugin's name as namespace.
      * Keys will be fetched from Material field names.
      * <br>
-     * <b>Can be used only during the bootstrap phase.
+     * <b>Can be used only during the bootstrap phase.</b>
      *
      * @param materialsClass class with public static final Material instances
      * @throws IllegalStateException if not in bootstrap phase
@@ -38,7 +36,7 @@ public class KiterinoBootstrapMaterialInjector {
      * If the key is null, it will be calculated from Plugin's provided namespace
      * and Material field's name as a key.
      * <br>
-     * <b>Can be used only during the bootstrap phase.
+     * <b>Can be used only during the bootstrap phase.</b>
      *
      * @param key material key
      * @return injected Material

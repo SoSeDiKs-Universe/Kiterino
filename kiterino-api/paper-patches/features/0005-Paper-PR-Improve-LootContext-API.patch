@@ -89,11 +89,6 @@ index bdc21b3dd890330f038f21f5fdd083a63530b5ed..2f9ed774a47350acb84a79043fa3fe7c
 -    private final int lootingModifier;
 -    private final Entity lootedEntity;
 -    private final HumanEntity killer;
--
--    private LootContext(@NotNull Location location, float luck, int lootingModifier, @Nullable Entity lootedEntity, @Nullable HumanEntity killer) {
--        Preconditions.checkArgument(location != null, "LootContext location cannot be null");
--        Preconditions.checkArgument(location.getWorld() != null, "LootContext World cannot be null");
--        this.location = location.clone();
 +    private final java.util.Random random;
 +    private final java.util.Map<io.papermc.paper.loot.LootContextKey<?>, Object> contextMap;
 +    // TODO dynamic drops API
@@ -102,7 +97,11 @@ index bdc21b3dd890330f038f21f5fdd083a63530b5ed..2f9ed774a47350acb84a79043fa3fe7c
 +    @Deprecated // has no functionality
 +    private int lootingModifier;
 +    private final boolean isLegacy;
-+
+ 
+-    private LootContext(@NotNull Location location, float luck, int lootingModifier, @Nullable Entity lootedEntity, @Nullable HumanEntity killer) {
+-        Preconditions.checkArgument(location != null, "LootContext location cannot be null");
+-        Preconditions.checkArgument(location.getWorld() != null, "LootContext World cannot be null");
+-        this.location = location.clone();
 +    private LootContext(@NotNull org.bukkit.World world, float luck, @NotNull java.util.Random random, @NotNull java.util.Map<io.papermc.paper.loot.LootContextKey<?>, Object> contextMap, boolean isLegacy, @Deprecated int lootingModifier) {
 +        this.world = world;
          this.luck = luck;
@@ -112,8 +111,8 @@ index bdc21b3dd890330f038f21f5fdd083a63530b5ed..2f9ed774a47350acb84a79043fa3fe7c
          this.lootingModifier = lootingModifier;
 -        this.lootedEntity = lootedEntity;
 -        this.killer = killer;
-+    }
-+
+     }
+ 
 +    @org.jetbrains.annotations.ApiStatus.Internal
 +    public boolean isLegacy() {
 +        return this.isLegacy;
@@ -176,8 +175,8 @@ index bdc21b3dd890330f038f21f5fdd083a63530b5ed..2f9ed774a47350acb84a79043fa3fe7c
 +     */
 +    public org.bukkit.@NotNull World getWorld() {
 +        return this.world;
-     }
- 
++    }
++
 +    /**
 +     * Gets the context map for this loot context.
 +     *
@@ -275,8 +274,8 @@ index bdc21b3dd890330f038f21f5fdd083a63530b5ed..2f9ed774a47350acb84a79043fa3fe7c
 +            this.contextMap.put(io.papermc.paper.loot.LootContextKey.ORIGIN, io.papermc.paper.math.Position.fine(location));
 +            this.isLegacy = true;
 +            // Paper end
-+        }
-+
+         }
+ 
 +        // Paper start
 +        public Builder(@NotNull org.bukkit.World world) {
 +            this.world = world;
@@ -293,8 +292,8 @@ index bdc21b3dd890330f038f21f5fdd083a63530b5ed..2f9ed774a47350acb84a79043fa3fe7c
 +        public @NotNull Builder withRandom(@NotNull java.util.Random random) {
 +            this.random = random;
 +            return this;
-         }
- 
++        }
++
 +        /**
 +         * Sets or clears context values.
 +         *

@@ -1,16 +1,16 @@
 package me.sosedik.kiterino.modifier.item;
 
 /**
- * Represents the result of modifying an item
+ * Represents the result of modifying an item.
  */
 public enum ModificationResult {
 
     /**
-     * Modified item
+     * Modified item.
      */
     OK,
     /**
-     * Skipped item
+     * Skipped item.
      */
     PASS,
     /**

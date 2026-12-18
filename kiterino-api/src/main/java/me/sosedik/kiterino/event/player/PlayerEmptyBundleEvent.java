@@ -6,20 +6,25 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.HandlerList;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when the player tries to empty the bundle's contents
+ * Called when the player tries to empty the bundle's contents.
  */
 // Kiterino - Add Bundle API
-@NullMarked
 public class PlayerEmptyBundleEvent extends PlayerInteractBundleEvent implements Cancellable {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final EquipmentSlot hand;
     private boolean cancelled;
 
+    /**
+     * Constructs a new bundle emptying event.
+     *
+     * @param who    player emptying the bundle
+     * @param bundle bundle item
+     * @param hand   hand in which the bundle is
+     */
     public PlayerEmptyBundleEvent(Player who, ItemStack bundle, EquipmentSlot hand) {
         super(who, bundle);
         Preconditions.checkArgument(hand.isHand(), "EquipmentSlot must be a hand");
@@ -27,7 +32,7 @@ public class PlayerEmptyBundleEvent extends PlayerInteractBundleEvent implements
     }
 
     /**
-     * Gets the hand in which the bundle is
+     * Gets the hand in which the bundle is.
      *
      * @return the hand in which the bundle is
      */
@@ -44,7 +49,7 @@ public class PlayerEmptyBundleEvent extends PlayerInteractBundleEvent implements
     }
 
     /**
-     * Set whether to deny emptying bundle's contents
+     * Set whether to deny emptying bundle's contents.
      *
      * @param cancel true if you wish to cancel this event
      */
@@ -55,11 +60,11 @@ public class PlayerEmptyBundleEvent extends PlayerInteractBundleEvent implements
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

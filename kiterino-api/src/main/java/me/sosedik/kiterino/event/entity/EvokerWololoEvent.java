@@ -4,19 +4,23 @@ import org.bukkit.entity.Evoker;
 import org.bukkit.entity.Sheep;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.entity.EntityEvent;
-import org.jspecify.annotations.NullMarked;
 
 /**
- * Called when {@link Evoker} finishes wololo spell
+ * Called when {@link Evoker} finishes wololo spell.
  */
-@NullMarked
 // Kiterino - Add EvokerWololoEvent
 public class EvokerWololoEvent extends EntityEvent {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final Sheep wololoTarget;
 
+    /**
+     * Constructs a new wololo event.
+     *
+     * @param entity       evoker casting the spell
+     * @param wololoTarget sheep targeted by the spell
+     */
     public EvokerWololoEvent(Evoker entity, Sheep wololoTarget) {
         super(entity);
         this.wololoTarget = wololoTarget;
@@ -28,7 +32,7 @@ public class EvokerWololoEvent extends EntityEvent {
     }
 
     /**
-     * Gets the wololo spell target
+     * Gets the wololo spell target.
      *
      * @return wololo target
      */
@@ -38,11 +42,11 @@ public class EvokerWololoEvent extends EntityEvent {
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }

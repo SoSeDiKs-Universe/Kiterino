@@ -7,7 +7,6 @@ import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Range;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,64 +15,64 @@ import org.jspecify.annotations.Nullable;
 // TODO Vanilla /give tab completion support
 @ApiStatus.Experimental
 @ApiStatus.NonExtendable
-@NullMarked
 public interface ItemRegistryEntity {
 
     /**
-     * Provides the item's visual modifier
+     * Provides the item's visual modifier.
      *
      * @return the item's visual modifier
      */
-    @Nullable
-    KiterinoItemModifier modifier();
+    @Nullable KiterinoItemModifier modifier();
 
     /**
-     * Gets the item's component data
+     * Checks whether the item has the component data.
      *
-     * @return component data or null
+     * @param type component type
+     * @return whether the item has the component data
      */
     boolean hasData(DataComponentType type);
 
     /**
-     * Gets the item's component data
+     * Gets the item's component data.
      *
+     * @param type component type
+     * @param <T>  component data type
      * @return component data or null
-     * @param <T> component data type
      * @deprecated not implemented yet
      */
     @Deprecated
     <T> @Nullable T getData(DataComponentType.Valued<T> type);
 
     /**
-     * Provides the item's compost chance
+     * Provides the item's compost chance.
      *
      * @return the item's compost chance
      */
     @Nullable Float compostChance();
 
     /**
-     * Provides the item's nms implementation
+     * Provides the item's nms implementation.
      *
      * @return the item's nms implementation
      */
     @Nullable Object nmsItem();
 
     /**
-     * Constructs item properties with item id already set
+     * Constructs item properties with item id already set.
      *
      * @return item properties
      */
     Object constructItemProperties();
 
     /**
-     * Checks whether this item has a block with the same id
+     * Checks whether this item has a block with the same id.
      *
      * @return whether this item has a block variant
      */
     boolean hasAttachedBlock();
 
     /**
-     * Tries to find the matching block with the same id
+     * Tries to find the matching block with the same id.
      *
      * @return matching block
      * @throws IllegalArgumentException if block does not exist
@@ -88,7 +87,7 @@ public interface ItemRegistryEntity {
     interface Builder extends ItemRegistryEntity, RegistryBuilder<ItemType> {
 
         /**
-         * Configures the item's visual modifier
+         * Configures the item's visual modifier.
          *
          * @param modifier the item's visual modifier
          * @return this builder
@@ -97,11 +96,12 @@ public interface ItemRegistryEntity {
         Builder modifier(@Nullable KiterinoItemModifier modifier);
 
         /**
-         * Sets item's component data
+         * Sets item's component data.
          *
-         * @param type component type
+         * @param type  component type
          * @param value component value
-         * @param <T> component data type
+         * @param <T>   component data type
+         * @return this builder
          * @deprecated not implemented yet
          */
         @Contract(value = "_, _ -> this", mutates = "this")
@@ -109,9 +109,10 @@ public interface ItemRegistryEntity {
         <T> Builder setData(DataComponentType.Valued<T> type, @Nullable T value);
 
         /**
-         * Sets item's component data
+         * Sets item's component data.
          *
          * @param type component type
+         * @return this builder
          * @deprecated not implemented yet
          */
         @Contract(value = "_ -> this", mutates = "this")
@@ -119,7 +120,7 @@ public interface ItemRegistryEntity {
         Builder setData(DataComponentType.NonValued type);
 
         /**
-         * Configures the item's compost chance
+         * Configures the item's compost chance.
          *
          * @param levelIncreaseChance the item's compost chance
          * @return this builder
@@ -128,7 +129,7 @@ public interface ItemRegistryEntity {
         Builder compostChance(@Range(from = 0L, to = 1L) @Nullable Float levelIncreaseChance);
 
         /**
-         * Configures the item's nms implementation
+         * Configures the item's nms implementation.
          *
          * @param nmsItem the item's nms implementation
          * @return this builder

@@ -5,17 +5,15 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Represents item consume event
+ * Represents item consume event.
  */
-@NullMarked
 public interface ItemConsumeEvent extends Cancellable {
 
     /**
-     * Gets the entity involved in event
+     * Gets the entity involved in event.
      *
      * @return entity
      */
@@ -31,7 +29,7 @@ public interface ItemConsumeEvent extends Cancellable {
     ItemStack getItem();
 
     /**
-     * Set the item being consumed
+     * Set the item being consumed.
      *
      * @param item the item being consumed
      */
@@ -56,7 +54,7 @@ public interface ItemConsumeEvent extends Cancellable {
      * Set a custom item stack to replace the consumed item. Pass {@code null} to clear any custom
      * stack that has been set and use the default replacement.
      *
-     * @param replacement Replacement item to set, {@code null} to clear any custom stack and use default
+     * @param replacement Replacement item to set, null to clear any custom stack and use default
      */
     void setReplacement(@Nullable ItemStack replacement);
 

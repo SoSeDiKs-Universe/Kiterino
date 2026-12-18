@@ -6,27 +6,25 @@ import org.bukkit.event.player.PlayerEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.view.CrafterView;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Called when previewing a result in a crafter
+ * Called when previewing a result in a crafter.
  */
 // Kiterino - Add CrafterCraftPreviewEvent
-@NullMarked
 public class CrafterCraftPreviewEvent extends PlayerEvent {
 
-    private static final HandlerList handlers = new HandlerList();
+    private static final HandlerList HANDLER_LIST = new HandlerList();
 
     private final CrafterView view;
     private final Recipe recipe;
     private ItemStack result;
 
     /**
-     * Crafter craft preview event
+     * Crafter craft preview event.
      *
      * @param player player
-     * @param view crafter view
+     * @param view   crafter view
      * @param recipe recipe
      * @param result preview result
      */
@@ -38,7 +36,7 @@ public class CrafterCraftPreviewEvent extends PlayerEvent {
     }
 
     /**
-     * Gets the crafter view
+     * Gets the crafter view.
      *
      * @return the crafter view
      */
@@ -47,7 +45,7 @@ public class CrafterCraftPreviewEvent extends PlayerEvent {
     }
 
     /**
-     * Gets the recipe
+     * Gets the recipe.
      *
      * @return recipe
      */
@@ -56,7 +54,7 @@ public class CrafterCraftPreviewEvent extends PlayerEvent {
     }
 
     /**
-     * Gets the preview result
+     * Gets the preview result.
      *
      * @return the preview result
      */
@@ -65,7 +63,7 @@ public class CrafterCraftPreviewEvent extends PlayerEvent {
     }
 
     /**
-     * Sets the preview result
+     * Sets the preview result.
      *
      * @param result the preview result
      */
@@ -75,11 +73,11 @@ public class CrafterCraftPreviewEvent extends PlayerEvent {
 
     @Override
     public HandlerList getHandlers() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
     public static HandlerList getHandlerList() {
-        return handlers;
+        return HANDLER_LIST;
     }
 
 }
