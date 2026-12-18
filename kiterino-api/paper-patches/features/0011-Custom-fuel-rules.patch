@@ -5,10 +5,10 @@ Subject: [PATCH] Custom fuel rules
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index b74a2e737a0615df7b8f62363fecbbe30b7d9704..c739154d3ad9b13e9ac6110429d985bd702a322a 100644
+index 22fb213856657bc0e4028d48f4962b4bf16610f1..3fb5c00dadc375b6eb843270b2e94deb08a154ff 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -3053,6 +3053,17 @@ public final class Bukkit {
+@@ -3049,6 +3049,17 @@ public final class Bukkit {
      }
      // Purpur end - Added the ability to add combustible items
  
