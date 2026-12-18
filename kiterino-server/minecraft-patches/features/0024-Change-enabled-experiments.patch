@@ -5,10 +5,10 @@ Subject: [PATCH] Change enabled experiments
 
 
 diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
-index d59ccfab91841dc328c2bab587b3e2c16c228f24..eabc05d6ee64475f26ec175efff687ec7b583a38 100644
+index 4c59c55a5c715f07e18ce914eef1d8d4eef570a3..953dab641c4a799e28290fc41cb5fafa6895bedb 100644
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
-@@ -440,6 +440,7 @@ public class Main {
+@@ -431,6 +431,7 @@ public class Main {
              initMode = true;
              dataConfigToUse = new WorldDataConfiguration(properties.initialDataPackConfiguration, FeatureFlags.DEFAULT_FLAGS);
          }

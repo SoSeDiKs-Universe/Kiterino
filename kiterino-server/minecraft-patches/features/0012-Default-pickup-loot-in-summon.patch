@@ -5,7 +5,7 @@ Subject: [PATCH] Default pickup loot in summon
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 79cecd8a00198fa5d04d4535d0800fcd727aa0fe..62dd7bc180dfc2faf6c98a84be6463d22db0ed52 100644
+index 33af597bc96cc3a7712c03445e827fa1bb43f0d2..937ca14a1d58688d8113e552f78d1e57b0285604 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -4844,6 +4844,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
@@ -22,10 +22,10 @@ index 79cecd8a00198fa5d04d4535d0800fcd727aa0fe..62dd7bc180dfc2faf6c98a84be6463d2
      public final EntityDimensions getDimensions(final Pose pose) {
          return pose == Pose.SLEEPING ? SLEEPING_DIMENSIONS : this.getDefaultDimensions(pose).scale(this.getScale());
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 9335166a301493f9e2470b0c0d6eb8d26ece79c6..15611bbd35b1ce319fa90ee64151a2cc9f58c026 100644
+index f86ca765c9dc2f14d3791c2f2fba8f1079c9bdef..741ec150e6dbfa8fc6c1bd303e049f2dec82802e 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -479,7 +479,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -480,7 +480,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
      protected void readAdditionalSaveData(final ValueInput input) {
          super.readAdditionalSaveData(input);
          // CraftBukkit start - If looting or persistence is false only use it if it was set after we started using it
@@ -71,7 +71,7 @@ index d363e9da76a292c5d388f4b8a81e54f1322f5bd7..6d46b5b85a5699ff3f71a86680dbd3a1
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/animal/fox/Fox.java b/net/minecraft/world/entity/animal/fox/Fox.java
-index cc2b5316cf1aa06fc5586e0032a8f8e069a982fe..15928824469ce86be1f65227aba89dc1416ff610 100644
+index 3e8d585b4b2bb57ec6ec5943594670601ba644cd..e245596e6dc577949bbe3063f58770d5ec4d12d9 100644
 --- a/net/minecraft/world/entity/animal/fox/Fox.java
 +++ b/net/minecraft/world/entity/animal/fox/Fox.java
 @@ -161,6 +161,13 @@ public class Fox extends Animal {
@@ -89,7 +89,7 @@ index cc2b5316cf1aa06fc5586e0032a8f8e069a982fe..15928824469ce86be1f65227aba89dc1
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/animal/panda/Panda.java b/net/minecraft/world/entity/animal/panda/Panda.java
-index b1f680ffb815d57e717c59b0c44a2e0b27f5a94e..865ff642cd5cbb563e0effbc218aacfd22e232a9 100644
+index c84d6d8ebaa046c45b30d0bd1c22e053fb2af8ab..54f110c4a069a8b31b3488717ad44119d9817528 100644
 --- a/net/minecraft/world/entity/animal/panda/Panda.java
 +++ b/net/minecraft/world/entity/animal/panda/Panda.java
 @@ -112,6 +112,13 @@ public class Panda extends Animal {
@@ -188,7 +188,7 @@ index 6335b03c39452c2e8e46084e61cefcf8185d2580..32db74cde95c79d3c9095a401cf15220
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/npc/villager/Villager.java b/net/minecraft/world/entity/npc/villager/Villager.java
-index a1ff5e589516bb46236ef1408f0f4f2f1387e72a..af1f025b21b0b084a78ea4936e64c4843750f167 100644
+index 4f48dfcc8c83aca621f926b0fea4c058a2d2241b..40ad2af4e01ce78cf917874659ec237f8ab411c8 100644
 --- a/net/minecraft/world/entity/npc/villager/Villager.java
 +++ b/net/minecraft/world/entity/npc/villager/Villager.java
 @@ -192,6 +192,13 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re

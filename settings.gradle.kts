@@ -29,7 +29,7 @@ if (!file(".git").exists()) {
 }
 
 rootProject.name = "kiterino"
-for (name in listOf("kiterino-api", "kiterino-server")) {
+for (name in listOf("kiterino-api", "kiterino-server", "kiterino-checkstyle")) {
     val projName = name.lowercase(Locale.ENGLISH)
     include(projName)
     findProject(":$projName")!!.projectDir = file(name)

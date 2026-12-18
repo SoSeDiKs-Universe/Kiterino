@@ -16,6 +16,10 @@ build
 /kiterino-api/build.gradle.kts
 /paper-api
 /purpur-api
+/paper-checkstyle
+/purpur-checkstyle
+/kiterino-checkstyle/build.gradle.kts
+/.checkstyle
 *.jar
 test-plugin.settings.gradle.kts
 

@@ -23,7 +23,7 @@
      }
  
      @Override
-@@ -702,6 +_,28 @@
+@@ -703,6 +_,28 @@
      public int discoverRecipes(Collection<NamespacedKey> recipes) {
          return this.getHandle().awardRecipes(this.bukkitKeysToMinecraftRecipes(recipes));
      }

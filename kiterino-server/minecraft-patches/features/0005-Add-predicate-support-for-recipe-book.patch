@@ -51,62 +51,68 @@ index 9e621873454cc2edc2e59e6c7554d8116cd32bc1..b714135f51c6b1df77a5abe05eb3f5bb
      }
  }
 diff --git a/io/papermc/paper/inventory/recipe/StackedContentsExtrasMap.java b/io/papermc/paper/inventory/recipe/StackedContentsExtrasMap.java
-index f47c12e9dd6cfa857ca07a764edc22de372e25b6..487d3b3f25aa4c73d7e5d957b06a90c7df200ae5 100644
+index a9dcccefb19e6610076e1153547d2f9156042313..783447d70affea8a1162e1fc2e8eb4aed43c0058 100644
 --- a/io/papermc/paper/inventory/recipe/StackedContentsExtrasMap.java
 +++ b/io/papermc/paper/inventory/recipe/StackedContentsExtrasMap.java
-@@ -16,6 +16,7 @@ public final class StackedContentsExtrasMap {
-     private final StackedContents<ItemOrExact> contents;
+@@ -20,6 +20,7 @@ public final class StackedContentsExtrasMap {
      public Object2IntMap<ItemOrExact.Item> regularRemoved = new Object2IntOpenHashMap<>(); // needed for re-using the regular contents (for ShapelessRecipe)
      public final ObjectSet<ItemStack> exactIngredients = new ObjectOpenCustomHashSet<>(ItemStackLinkedSet.TYPE_AND_TAG);
-+    public final java.util.Map<ItemStack, java.util.function.Predicate<org.bukkit.inventory.ItemStack>> predicateIngredients = new java.util.HashMap<>(); // Kiterino - Add predicate support for the recipe book
+     public final List<Predicate<ItemStack>> predicateIngredients = new ArrayList<>();
++    public final java.util.Map<ItemStack, java.util.function.Predicate<org.bukkit.inventory.ItemStack>> predicateIngredientsK = new java.util.HashMap<>(); // Kiterino - Add predicate support for the recipe book
  
      public StackedContentsExtrasMap(final StackedContents<ItemOrExact> contents) {
          this.contents = contents;
-@@ -23,7 +24,13 @@ public final class StackedContentsExtrasMap {
- 
+@@ -28,7 +29,13 @@ public final class StackedContentsExtrasMap {
      public void initialize(final Recipe<?> recipe) {
          this.exactIngredients.clear();
-+        this.predicateIngredients.clear(); // Kiterino - Add predicate support for the recipe book
+         this.predicateIngredients.clear();
++        this.predicateIngredientsK.clear(); // Kiterino - Add predicate support for the recipe book
          for (final Ingredient ingredient : recipe.placementInfo().ingredients()) {
 +            // Kiterino start - Add predicate support for the recipe book
 +            if (ingredient.predicate != null) {
-+                ingredient.itemStacks().forEach(item -> this.predicateIngredients.put(item, ingredient.predicate));
++                ingredient.itemStacks().forEach(item -> this.predicateIngredientsK.put(item, ingredient.predicate));
 +            }
 +            // Kiterino end - Add predicate support for the recipe book
-             if (ingredient.isExact()) {
-                 this.exactIngredients.addAll(ingredient.itemStacks());
-             }
-@@ -49,18 +56,33 @@ public final class StackedContentsExtrasMap {
+             if (ingredient.stackPredicate != null) {
+                 this.predicateIngredients.add(ingredient.stackPredicate);
+             } else if (ingredient.isExact()) {
+@@ -56,24 +63,39 @@ public final class StackedContentsExtrasMap {
      public void resetExtras() {
          // clear previous extra ids
          for (final ItemStack extra : this.exactIngredients) {
 -            this.contents.amounts.removeInt(new ItemOrExact.Exact(extra));
-+            this.contents.amounts.removeInt(new ItemOrExact.Exact(extra, this.predicateIngredients.get(extra))); // Kiterino - Add predicate support for the recipe book
++            this.contents.amounts.removeInt(new ItemOrExact.Exact(extra, this.predicateIngredientsK.get(extra))); // Kiterino - Add predicate support for the recipe book
          }
          for (final Object2IntMap.Entry<ItemOrExact.Item> entry : this.regularRemoved.object2IntEntrySet()) {
              this.contents.amounts.addTo(entry.getKey(), entry.getIntValue());
          }
+         this.predicateIngredients.clear();
++        this.predicateIngredientsK.clear(); // Kiterino - Add predicate support for the recipe book
          this.exactIngredients.clear();
-+        this.predicateIngredients.clear(); // Kiterino - Add predicate support for the recipe book
          this.regularRemoved.clear();
      }
  
      public boolean accountStack(final ItemStack stack, final int count) {
--        if (this.exactIngredients.contains(stack)) {
--            this.contents.account(new ItemOrExact.Exact(stack), count);
 +        // Kiterino start - Add predicate support for the recipe book
-+        java.util.function.Predicate<org.bukkit.inventory.ItemStack> predicate = this.predicateIngredients.get(stack);
++        java.util.function.Predicate<org.bukkit.inventory.ItemStack> predicate = this.predicateIngredientsK.get(stack);
 +        if (predicate != null && !predicate.test(stack.asBukkitMirror())) {
 +            return false;
 +        }
 +        if (predicate == null) {
-+            for (java.util.function.Predicate<org.bukkit.inventory.ItemStack> p : this.predicateIngredients.values()) {
++            for (java.util.function.Predicate<org.bukkit.inventory.ItemStack> p : this.predicateIngredientsK.values()) {
 +                if (p.test(stack.asBukkitMirror())) {
 +                    predicate = p;
 +                    break;
 +                }
 +            }
 +        }
+         for (Predicate<ItemStack> stackPredicate : this.predicateIngredients) {
+             if (!stackPredicate.test(stack)) continue;
+             this.contents.account(new ItemOrExact.Exact(stack), count);
+             return true;
+         }
+-        if (this.exactIngredients.contains(stack)) {
+-            this.contents.account(new ItemOrExact.Exact(stack), count);
 +        if (predicate != null || this.exactIngredients.contains(stack)) {
 +            this.contents.account(new ItemOrExact.Exact(stack, predicate), count);
 +            // Kiterino end - Add predicate support for the recipe book
@@ -127,11 +133,11 @@ index 1ace17d8fc7e7b8b4722a1889d49233c0ec55e20..90b3514f16d1e4555a5ffd79493a10e7
          }
      }
 diff --git a/net/minecraft/world/item/crafting/Ingredient.java b/net/minecraft/world/item/crafting/Ingredient.java
-index bea563449db499c938e84023d605f0ea28b70d18..d8a06017ec194edcd9cf1e382bfdd4b57625ca74 100644
+index f5628614bb8035a49356933a43a4fa5f5ce804a6..620c9c0b08a2fbaa72cc0bbe2244dec4a00240d2 100644
 --- a/net/minecraft/world/item/crafting/Ingredient.java
 +++ b/net/minecraft/world/item/crafting/Ingredient.java
-@@ -35,7 +35,7 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
-     public HolderSet<Item> values;
+@@ -36,7 +36,7 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
+     public java.util.function.@org.jspecify.annotations.Nullable Predicate<ItemStack> stackPredicate; // Paper - add PredicateChoice
      // CraftBukkit start
      public java.util.@org.jspecify.annotations.Nullable Set<ItemStack> itemStacks; // Paper - Improve exact choice recipe ingredients
 -    public Predicate<org.bukkit.inventory.ItemStack> predicate; // Purpur - Add predicate to recipe's ExactChoice ingredient
@@ -139,26 +145,33 @@ index bea563449db499c938e84023d605f0ea28b70d18..d8a06017ec194edcd9cf1e382bfdd4b5
  
      public boolean isExact() {
          return this.itemStacks != null;
-@@ -85,7 +85,7 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
-     @Override
-     public boolean test(final ItemStack input) {
+@@ -91,7 +91,7 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
+         }
+         // Paper end - add PredicateChoice
          // CraftBukkit start
 -        if (this.isExact()) {
 +        if (this.predicate == null && this.isExact()) { // Kiterino - Add predicate support for the recipe book
              return this.itemStacks.contains(input); // Paper - Improve exact choice recipe ingredients (hashing FTW!)
          }
          // CraftBukkit end
-@@ -103,15 +103,15 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
+@@ -109,10 +109,15 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
          return switch (itemOrExact) {
              case io.papermc.paper.inventory.recipe.ItemOrExact.Item(final Holder<Item> item) ->
                  !this.isExact() && this.values.contains(item);
--            case io.papermc.paper.inventory.recipe.ItemOrExact.Exact(final ItemStack exact) ->
--                this.isExact() && this.itemStacks.contains(exact);
-+            case io.papermc.paper.inventory.recipe.ItemOrExact.Exact(final ItemStack exact, java.util.function.@org.jspecify.annotations.Nullable Predicate<org.bukkit.inventory.ItemStack> p) -> // Kiterino - Add predicate support for the recipe book
-+                this.predicate == null ? (this.isExact() && this.itemStacks.contains(exact)) : this.predicate.test(exact.asBukkitMirror()); // Kiterino - Add predicate support for the recipe book
-         };
-         // Paper end - Improve exact choice recipe ingredients
-     }
+-            case io.papermc.paper.inventory.recipe.ItemOrExact.Exact(final ItemStack exact) -> {
++            case io.papermc.paper.inventory.recipe.ItemOrExact.Exact(final ItemStack exact, java.util.function.@org.jspecify.annotations.Nullable Predicate<org.bukkit.inventory.ItemStack> predicate) -> { // Kiterino - Add predicate support for the recipe book
+                 if (this.stackPredicate != null) {
+                     yield this.stackPredicate.test(exact);
+                 }
++                // Kiterino start - Add predicate support for the recipe book
++                if (this.predicate != null) {
++                    yield this.predicate.test(exact.asBukkitMirror());
++                }
++                // Kiterino end - Add predicate support for the recipe book
+                 if (this.isExact()) {
+                     yield this.itemStacks.contains(exact);
+                 }
+@@ -127,7 +132,7 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
  
      @Override
      public boolean equals(final Object o) {

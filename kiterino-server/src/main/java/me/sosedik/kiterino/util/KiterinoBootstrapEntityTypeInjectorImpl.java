@@ -38,16 +38,16 @@ public class KiterinoBootstrapEntityTypeInjectorImpl extends KiterinoEnumExtende
 
     @Override
     public void addEntityTypes(Class<?> entityTypesClass, Class<?> nmsEntityTypesClass, Function<Key, Object> entityTypeDataProvider, Consumer<Key> attributeProvider) {
-        injectBundles.add(new InjectBundle(entityTypesClass, nmsEntityTypesClass, entityTypeDataProvider, attributeProvider));
+        this.injectBundles.add(new InjectBundle(entityTypesClass, nmsEntityTypesClass, entityTypeDataProvider, attributeProvider));
     }
 
     @Override
     public void injectEnum(EntityType value) throws Exception {
-        CraftEntityTypes.EntityTypeData entityTypeData = (CraftEntityTypes.EntityTypeData) currentInjectBundle.entityTypeDataProvider.apply(value.key());
-        clazzField.set(value, entityTypeData.entityClass());
-        livingField.set(value, LivingEntity.class.isAssignableFrom(entityTypeData.entityClass()));
+        CraftEntityTypes.EntityTypeData entityTypeData = (CraftEntityTypes.EntityTypeData) this.currentInjectBundle.entityTypeDataProvider.apply(value.key());
+        this.clazzField.set(value, entityTypeData.entityClass());
+        this.livingField.set(value, LivingEntity.class.isAssignableFrom(entityTypeData.entityClass()));
         CraftEntityTypes.register(entityTypeData);
-        attributesToRegister.add(new AttributeBundle(value.key(), currentInjectBundle.attributeProvider()));
+        this.attributesToRegister.add(new AttributeBundle(value.key(), this.currentInjectBundle.attributeProvider()));
     }
 
     @SuppressWarnings({"unchecked", "java:S3011"})
@@ -55,14 +55,14 @@ public class KiterinoBootstrapEntityTypeInjectorImpl extends KiterinoEnumExtende
     public EntityType allocateEnum(Key key) {
         try {
             EntityType entityType = super.allocateEnum(key);
-            independentField.set(entityType, true);
-            typeIdField.set(entityType, (short) -1);
-            nameField.set(entityType, key.value());
-            keyField.set(entityType, new NamespacedKey(key.namespace(), key.value()));
+            this.independentField.set(entityType, true);
+            this.typeIdField.set(entityType, (short) -1);
+            this.nameField.set(entityType, key.value());
+            this.keyField.set(entityType, new NamespacedKey(key.namespace(), key.value()));
 
             String enumName = entityType.name();
-            enumNameField.set(entityType, enumName);
-            ((Map<String, EntityType>) nameMapField.get(null)).put(enumName.toLowerCase(Locale.US), entityType);
+            this.enumNameField.set(entityType, enumName);
+            ((Map<String, EntityType>) this.nameMapField.get(null)).put(enumName.toLowerCase(Locale.US), entityType);
 
             return entityType;
         } catch (Exception e) {
@@ -71,16 +71,16 @@ public class KiterinoBootstrapEntityTypeInjectorImpl extends KiterinoEnumExtende
     }
 
     private void startInject() {
-        for (InjectBundle injectBundle : injectBundles) {
-            currentInjectBundle = injectBundle;
+        for (InjectBundle injectBundle : this.injectBundles) {
+            this.currentInjectBundle = injectBundle;
             injectEnums(injectBundle.entityTypesClass);
         }
         injectAllocated();
-        currentInjectBundle = null;
+        this.currentInjectBundle = null;
     }
 
     private void registerAttributes() {
-        attributesToRegister.forEach(bundle -> bundle.attributeProvider().accept(bundle.key()));
+        this.attributesToRegister.forEach(bundle -> bundle.attributeProvider().accept(bundle.key()));
     }
 
     public static void init() {

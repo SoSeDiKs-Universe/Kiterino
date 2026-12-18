@@ -1,12 +1,12 @@
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftRecipe.java
-@@ -70,7 +_,11 @@
+@@ -81,7 +_,11 @@
                  choices.add(CraftItemStack.asBukkitCopy(i));
              }
  
--            return new RecipeChoice.ExactChoice(choices);
+-            return RecipeChoice.exactChoice(choices);
 +            // Kiterino start - Add predicate support for the recipe book
-+            var recipeChoice = new RecipeChoice.ExactChoice(choices);
++            var recipeChoice = RecipeChoice.exactChoice(choices);
 +            if (ingredient.predicate != null) recipeChoice.setPredicate(ingredient.predicate);
 +            return recipeChoice;
 +            // Kiterino end - Add predicate support for the recipe book

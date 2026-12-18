@@ -4,6 +4,7 @@ import me.sosedik.kiterino.testplugin.data.TestMaterials;
 import me.sosedik.kiterino.testplugin.data.TestMobEffects;
 import me.sosedik.kiterino.testplugin.data.TestEntityTypes;
 import org.bukkit.Bukkit;
+import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
@@ -18,9 +19,10 @@ public final class TestPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onLoad() {
-        getLogger().info("MobEffect Test1: " + TestMobEffects.EFFECT_1);
-        getLogger().info("Item Test1: " + TestMaterials.TEST_ITEM_1 + " | " + TestMaterials.TEST_ITEM_1.asItemType() + " | " + TestMaterials.TEST_ITEM_1.asItemType().asMaterial());
-        getLogger().info("Entity Test1: " + TestEntityTypes.ENTITY_1);
+        getLogger().info("MobEffect Test 1: " + TestMobEffects.EFFECT_1);
+        getLogger().info("Item Test 1: " + TestMaterials.TEST_ITEM_1 + " | " + TestMaterials.TEST_ITEM_1.asItemType() + " | " + TestMaterials.TEST_ITEM_1.asItemType().asMaterial());
+        getLogger().info("Item Test 2: " + !Tag.ITEMS_WOLF_FOOD.isTagged(TestMaterials.TEST_ITEM_2));
+        getLogger().info("Entity Test 1: " + TestEntityTypes.ENTITY_1);
     }
 
     @Override

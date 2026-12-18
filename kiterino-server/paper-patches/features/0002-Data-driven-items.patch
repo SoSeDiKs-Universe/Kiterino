@@ -5,10 +5,10 @@ Subject: [PATCH] Data-driven items
 
 
 diff --git a/src/main/java/io/papermc/paper/registry/PaperRegistries.java b/src/main/java/io/papermc/paper/registry/PaperRegistries.java
-index 4b3fd7f893368f264a3d4a30b1940a9b4d033c1e..2e06895915b4cb4798de073628ae4bce837062cd 100644
+index 17cf4ecbd97bf655a61a476119b7a1a00996aafd..35e60cdb22251b857c0f9c3cfab3f60c48b2c17c 100644
 --- a/src/main/java/io/papermc/paper/registry/PaperRegistries.java
 +++ b/src/main/java/io/papermc/paper/registry/PaperRegistries.java
-@@ -116,7 +116,7 @@ public final class PaperRegistries {
+@@ -118,7 +118,7 @@ public final class PaperRegistries {
              start(Registries.STRUCTURE_TYPE, RegistryKey.STRUCTURE_TYPE).craft(StructureType.class, CraftStructureType::new).build(),
              start(Registries.MOB_EFFECT, RegistryKey.MOB_EFFECT).craft(PotionEffectType.class, CraftPotionEffectType::new).build(),
              start(Registries.BLOCK, RegistryKey.BLOCK).craft(BlockType.class, CraftBlockType::new).build(),

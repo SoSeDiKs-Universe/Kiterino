@@ -11,7 +11,7 @@
      }
  
      @Override
-@@ -1149,4 +_,40 @@
+@@ -1167,4 +_,40 @@
          this.getHandle().setShouldBurnInDay(shouldBurnInDay);
      }
      // Purpur end - API for any mob to burn daylight

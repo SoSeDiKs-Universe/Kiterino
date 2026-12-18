@@ -33,10 +33,10 @@
      );
      public static final Block LEAF_LITTER = register(
          BlockItemIds.LEAF_LITTER,
-@@ -6004,5 +_,6 @@
-                 state.initCache();
-             }
-         }
+@@ -6016,5 +_,6 @@
+         // Make sure this stays as a method reference, else the synthetic lambda method makes this blow up
+         statesToInit.parallelStream().forEach(BlockBehaviour.BlockStateBase::initCache);
+         // Paper end - Perf: Optimize block state cache initialization
 +        me.sosedik.kiterino.world.block.KiterinoBlockStateIdMapper.lastVanillaBlockStateId = Block.BLOCK_STATE_REGISTRY.size() - 1; // Kiterino - Data-driven blocks
      }
  }

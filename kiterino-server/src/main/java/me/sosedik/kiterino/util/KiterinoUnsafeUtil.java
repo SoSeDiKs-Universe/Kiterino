@@ -50,4 +50,20 @@ public final class KiterinoUnsafeUtil {
         }
     }
 
+    public static long objectFieldOffset(Class<?> clazz, String name) {
+        try {
+            return unsafe.objectFieldOffset(clazz.getDeclaredField(name));
+        } catch (NoSuchFieldException e) {
+            throw new KiterinoDataInjectorRuntimeException("Couldn't get field offset", e);
+        }
+    }
+
+    public static Object getObject(Object o, long offset) {
+        return unsafe.getObject(o, offset);
+    }
+
+    public static void putObject(Object o, long offset, Object v) {
+        unsafe.putObject(o, offset, v);
+    }
+
 }

@@ -1,6 +1,6 @@
 --- a/src/main/java/io/papermc/paper/datacomponent/item/ItemLore.java
 +++ b/src/main/java/io/papermc/paper/datacomponent/item/ItemLore.java
-@@ -71,6 +_,26 @@
+@@ -69,6 +_,26 @@
          @Contract(value = "_ -> this", mutates = "this")
          Builder addLine(ComponentLike line);
  

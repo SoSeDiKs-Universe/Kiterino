@@ -1,6 +1,15 @@
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
-@@ -1045,17 +_,18 @@
+@@ -1039,7 +_,7 @@
+     @Override
+     public boolean damage(int amount, boolean ignoreUnbreaking) {
+         org.bukkit.inventory.meta.Damageable damageable = (org.bukkit.inventory.meta.Damageable) getItemMeta();
+-        if (amount > 0) {
++        if (amount > 0 && !ignoreUnbreaking) { // Kiterino - Fix ItemStack#damage
+             int unbreaking = getEnchantLevel(Enchantment.UNBREAKING);
+             int reduce = 0;
+             for (int i = 0; unbreaking > 0 && i < amount; ++i) {
+@@ -1049,17 +_,18 @@
              }
              amount -= reduce;
              if (amount <= 0) {
@@ -20,7 +29,7 @@
 -    private boolean isBroke(int damage) {
 -        if (damage > getType().getMaxDurability()) {
 +    private boolean isBroke(int damage, int maxDamage) { // Kiterino - Fix ItemStacl#damage
-+        if (damage > maxDamage) { // Kiterino - Fix ItemStacl#damage
++        if (damage >= maxDamage) { // Kiterino - Fix ItemStacl#damage
              if (getAmount() > 0) {
                  // ensure it "breaks"
                  setAmount(0);

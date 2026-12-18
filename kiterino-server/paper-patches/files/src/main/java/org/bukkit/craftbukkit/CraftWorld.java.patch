@@ -29,7 +29,7 @@
      @Override
      public Collection<Player> getPlayersSeeingChunk(Chunk chunk) {
          Preconditions.checkArgument(chunk != null, "chunk cannot be null");
-@@ -2090,4 +_,11 @@
+@@ -2095,4 +_,11 @@
          return POINTERS_SUPPLIER.view(this);
      }
      // Paper end

@@ -7,10 +7,10 @@ Lazy hardcoded value until it supports MiniMessage:
 https://github.com/PaperMC/Paper/issues/11208
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index a7012912a3fc7a7537cbc7705b4ab2e7391f8508..21eb354141cbe1daec03cec19938e9516f81bd30 100644
+index f71deb913ea2555db1dbad1f2558156eb61564d1..e260deeac95f2d6cf26d3e3118aa935660dac5d5 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -1767,6 +1767,7 @@ public final class CraftServer implements Server {
+@@ -1766,6 +1766,7 @@ public final class CraftServer implements Server {
  
      @Override
      public net.kyori.adventure.text.Component shutdownMessage() {

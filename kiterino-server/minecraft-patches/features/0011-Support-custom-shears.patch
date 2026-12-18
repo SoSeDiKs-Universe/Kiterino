@@ -5,10 +5,10 @@ Subject: [PATCH] Support custom shears
 
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 2615c83dd2b04bae19e14d99f9624f98753f9ec6..0c8f5eb0388deddf9ecf43042f0245fa8db64107 100644
+index 7eeea799b3caca7ba54a711b5e0078f5b199e4c2..e57f2ab56ed7bdb348b2994ba9baec389df2e03c 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -1831,7 +1831,7 @@ public class ServerGamePacketListenerImpl
+@@ -1832,7 +1832,7 @@ public class ServerGamePacketListenerImpl
  
      // Purpur start - Dont run with scissors!
      public boolean isScissors(ItemStack stack) {
@@ -18,10 +18,10 @@ index 2615c83dd2b04bae19e14d99f9624f98753f9ec6..0c8f5eb0388deddf9ecf43042f0245fa
          Identifier itemModelReference = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
          if (itemModelReference != null && itemModelReference.equals(this.player.level().purpurConfig.dontRunWithScissorsItemModelReference)) return true;
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index b66f4183723584ea7e9dfebb439bad7ceafe1fd6..be7f97fb989872f7f3591f8ad291c474f4d993c2 100644
+index 6df8fb49c2996e4b4ffb454dc8b16ff5216782cc..e30f7dc87489a4fb58cb03b20d2e0eaca8cc640f 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -3237,11 +3237,11 @@ public abstract class Entity
+@@ -3264,11 +3264,11 @@ public abstract class Entity
          }
  
          ItemStack heldItem = player.getItemInHand(hand);
@@ -36,10 +36,10 @@ index b66f4183723584ea7e9dfebb439bad7ceafe1fd6..be7f97fb989872f7f3591f8ad291c474
              && !player.isSecondaryUseActive()
              && target.attemptToShearEquipment(player, hand, heldItem)) {
 diff --git a/net/minecraft/world/entity/animal/cow/MushroomCow.java b/net/minecraft/world/entity/animal/cow/MushroomCow.java
-index b95e6f21b1cfaeae1ca4340c7fe0d6cb2a0804c7..66ce2dd3509161eb88207746fa9ed030359339ff 100644
+index cfc66658b496185c729ebf6bc16f6c38aee9aca8..be764ede88e048867b6f54b786a28b7506f2e897 100644
 --- a/net/minecraft/world/entity/animal/cow/MushroomCow.java
 +++ b/net/minecraft/world/entity/animal/cow/MushroomCow.java
-@@ -167,7 +167,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
+@@ -184,7 +184,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
  
              this.playSound(milkSound, 1.0F, 1.0F);
              return InteractionResult.SUCCESS;
@@ -75,10 +75,10 @@ index 11a89fe92567c9c7074ee53ecbd58e66530401f8..e268cacf2aac77f84b642aecaa81fe1d
                  // Paper start - call PlayerShearEntityEvent
                  java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
 diff --git a/net/minecraft/world/entity/animal/sheep/Sheep.java b/net/minecraft/world/entity/animal/sheep/Sheep.java
-index 146003f7429be6668366e85955fff259b06781b3..c0097c028b1a39f051b41c3086c1cc2cf5efe5f3 100644
+index 2479183f1adcaccedb106276a02a689a3b700dcd..b85c4edb9930e9be19536007ca20a0868518a05f 100644
 --- a/net/minecraft/world/entity/animal/sheep/Sheep.java
 +++ b/net/minecraft/world/entity/animal/sheep/Sheep.java
-@@ -193,7 +193,7 @@ public class Sheep extends Animal implements Shearable {
+@@ -210,7 +210,7 @@ public class Sheep extends Animal implements Shearable {
      @Override
      public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
          ItemStack itemStack = player.getItemInHand(hand);

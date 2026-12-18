@@ -21,6 +21,7 @@ import org.jspecify.annotations.NullMarked;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -55,29 +56,33 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
         NamespacedKey materialKey = value.getKey();
         Item item = BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, PaperAdventure.asVanilla(materialKey)));
 
-        idField.set(value, 1);
-        legacyField.set(value, false);
-        ctorField.set(value, org.bukkit.material.MaterialData.class.getConstructor(Material.class, byte.class));
+        int ord = value.ordinal();
+        growEnumMap((EnumMap<?, ?>) this.materialItemField.get(null),  ord);
+        growEnumMap((EnumMap<?, ?>) this.materialBlockField.get(null), ord);
+
+        this.idField.set(value, 1);
+        this.legacyField.set(value, false);
+        this.ctorField.set(value, org.bukkit.material.MaterialData.class.getConstructor(Material.class, byte.class));
         if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof KiterinoBlock kiterinoBlock && kiterinoBlock.getBlockDataClasses() != null) {
-            dataField.set(value, kiterinoBlock.getBlockDataClasses().first());
+            this.dataField.set(value, kiterinoBlock.getBlockDataClasses().first());
         } else {
-            dataField.set(value, org.bukkit.material.MaterialData.class);
+            this.dataField.set(value, org.bukkit.material.MaterialData.class);
         }
 
-        itemTypeField.set(value, Suppliers.memoize(() -> Registry.ITEM.get(materialKey)));
-        blockTypeField.set(value, Suppliers.memoize(() -> Registry.BLOCK.get(materialKey)));
+        this.itemTypeField.set(value, Suppliers.memoize(() -> Registry.ITEM.get(materialKey)));
+        this.blockTypeField.set(value, Suppliers.memoize(() -> Registry.BLOCK.get(materialKey)));
 
-        ((Map<Material, Item>) materialItemField.get(null)).put(value, item);
-        ((Map<Item, Material>) itemMaterialField.get(null)).put(item, value);
+        ((Map<Material, Item>) this.materialItemField.get(null)).put(value, item);
+        ((Map<Item, Material>) this.itemMaterialField.get(null)).put(item, value);
         if (item instanceof BlockItem blockItem) {
-            ((Map<Material, Block>) materialBlockField.get(null)).put(value, blockItem.getBlock());
-            ((Map<Block, Material>) blockMaterialField.get(null)).put(blockItem.getBlock(), value);
+            ((Map<Material, Block>) this.materialBlockField.get(null)).put(value, blockItem.getBlock());
+            ((Map<Block, Material>) this.blockMaterialField.get(null)).put(blockItem.getBlock(), value);
 
             if (blockItem.getBlock() instanceof KiterinoBlock kiterinoBlock)
-                blocks.add(kiterinoBlock);
+                this.blocks.add(kiterinoBlock);
         }
 
-        ((Map<NamespacedKey, Material>) materialRegistryMap.get(Registry.MATERIAL)).put(materialKey, value);
+        ((Map<NamespacedKey, Material>) this.materialRegistryMap.get(Registry.MATERIAL)).put(materialKey, value);
     }
 
     @SuppressWarnings({"unchecked", "java:S3011"})
@@ -85,11 +90,11 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
     public Material allocateEnum(Key key) {
         try {
             Material material = super.allocateEnum(key);
-            keyField.set(material, new NamespacedKey(key.namespace(), key.value()));
+            this.keyField.set(material, new NamespacedKey(key.namespace(), key.value()));
 
             String enumName = material.name();
-            enumNameField.set(material, enumName);
-            ((Map<String, Material>) byNameField.get(null)).put(enumName, material);
+            this.enumNameField.set(material, enumName);
+            ((Map<String, Material>) this.byNameField.get(null)).put(enumName, material);
 
             return material;
         } catch (Exception e) {
@@ -98,11 +103,11 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
     }
 
     private void finalizeInject() {
-        if (allocated.isEmpty()) return;
+        if (this.allocated.isEmpty()) return;
 
         injectAllocated();
 
-        blocks.forEach(KiterinoBlock::postInit);
+        this.blocks.forEach(KiterinoBlock::postInit);
 
         // Kiterino start - Implement packet item faker for injected items
         var modifier = KiterinoItemModifierImpl.MODIFIER_IMPL;
