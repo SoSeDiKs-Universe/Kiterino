@@ -5,10 +5,40 @@ Subject: [PATCH] Automatically provide registry ids
 
 
 diff --git a/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java b/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
-index 9e53774c3cb6156effeab451068f1a6ce8838b55..c07fe769e80cc60bed865c1e1ec09ee4cdfe3f7f 100644
+index 2bb5c64bc1ff88651ba68bc5bb4f7bc65e9d5892..55781d8a88fc9179f015ae55ec5a253fdeb0aeed 100644
 --- a/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
 +++ b/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
-@@ -56,6 +56,26 @@ public class WritableCraftRegistry<M, T extends Keyed, B extends PaperRegistryBu
+@@ -39,6 +39,7 @@ public class WritableCraftRegistry<M, T extends Keyed, B extends PaperRegistryBu
+         this.registry.validateWrite(resourceKey);
+         final PaperRegistryBuilderFactory<M, T, B> builderFactory = new PaperRegistryBuilderFactory<>(this.registry.key(), conversions, this.meta.builderFiller(), this.registry::getValueForCopying);
+         value.accept(builderFactory);
++        provideRegistryId(builderFactory.requireBuilder(), resourceKey); // Kiterino - Automatically provide registry ids - also cover registerWith
+         PaperRegistryListenerManager.INSTANCE.registerWithListeners(
+             this.registry,
+             this.meta,
+@@ -49,6 +50,21 @@ public class WritableCraftRegistry<M, T extends Keyed, B extends PaperRegistryBu
+         );
+     }
+ 
++    // Kiterino start - Automatically provide registry ids
++    private static void provideRegistryId(final Object builder, final ResourceKey<?> resourceKey) {
++        // Kiterino start - Data-driven items
++        if (builder instanceof me.sosedik.kiterino.registry.data.KiterinoItemRegistryEntity.KiterinoBuilder b) {
++            b.itemKey = resourceKey.identifier();
++        }
++        // Kiterino end - Data-driven items
++        // Kiterino start - Data-driven blocks
++        if (builder instanceof me.sosedik.kiterino.registry.data.KiterinoBlockRegistryEntity.KiterinoBuilder b) {
++            b.blockKey = resourceKey.identifier();
++        }
++        // Kiterino end - Data-driven blocks
++    }
++    // Kiterino end - Automatically provide registry ids
++
+     public WritableRegistry<T, B> createApiWritableRegistry(final Conversions conversions) {
+         return new ApiWritableRegistry(conversions);
+     }
+@@ -61,6 +77,17 @@ public class WritableCraftRegistry<M, T extends Keyed, B extends PaperRegistryBu
              this.conversions = conversions;
          }
  
@@ -17,16 +47,7 @@ index 9e53774c3cb6156effeab451068f1a6ce8838b55..c07fe769e80cc60bed865c1e1ec09ee4
 +        public void register(final TypedKey<T> key, final Consumer<? super B> value) {
 +            this.registerWith(key, factory -> {
 +                var builder = factory.empty();
-+                // Kiterino start - Data-driven items
-+                if (builder instanceof me.sosedik.kiterino.registry.data.KiterinoItemRegistryEntity.KiterinoBuilder b) {
-+                    b.itemKey = io.papermc.paper.adventure.PaperAdventure.asVanilla(key.key());
-+                }
-+                // Kiterino end - Data-driven items
-+                // Kiterino start - Data-driven blocks
-+                if (builder instanceof me.sosedik.kiterino.registry.data.KiterinoBlockRegistryEntity.KiterinoBuilder b) {
-+                    b.blockKey = io.papermc.paper.adventure.PaperAdventure.asVanilla(key.key());
-+                }
-+                // Kiterino end - Data-driven blocks
++                provideRegistryId(builder, PaperRegistries.toNms(key)); // ids may be needed while the builder is being filled
 +                value.accept(builder);
 +            });
 +        }

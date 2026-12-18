@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/Material.java
 +++ b/src/main/java/org/bukkit/Material.java
-@@ -3116,6 +_,11 @@
+@@ -3116,8 +_,19 @@
          if (filtered.startsWith(NamespacedKey.MINECRAFT + ":")) {
              filtered = filtered.substring((NamespacedKey.MINECRAFT + ":").length());
          }
@@ -11,7 +11,15 @@
 +        // Kiterino end - Injecting custom Materials
  
          filtered = filtered.toUpperCase(Locale.ROOT);
++        // Kiterino start - Injecting custom Materials
++        Material exact = getMaterial(filtered, legacyName); // injected names may contain non-word characters (e.g., '/', '.', '-')
++        if (exact != null) {
++            return exact;
++        }
++        // Kiterino end - Injecting custom Materials
  
+         filtered = filtered.replaceAll("\\s+", "_").replaceAll("\\W", "");
+         return getMaterial(filtered, legacyName);
 @@ -3774,4 +_,16 @@
          }
      }

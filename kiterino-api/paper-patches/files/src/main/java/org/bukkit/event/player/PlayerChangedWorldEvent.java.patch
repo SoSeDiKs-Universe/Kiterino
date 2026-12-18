@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/event/player/PlayerChangedWorldEvent.java
 +++ b/src/main/java/org/bukkit/event/player/PlayerChangedWorldEvent.java
-@@ -14,11 +_,18 @@
+@@ -14,11 +_,20 @@
      private static final HandlerList HANDLER_LIST = new HandlerList();
  
      private final World from;
@@ -11,6 +11,8 @@
 +    // Kiterino start - Pass old location to PlayerChangedWorldEvent
 +        this(player, from, null);
 +    }
++
++    @ApiStatus.Internal
 +    public PlayerChangedWorldEvent(@NotNull final Player player, @NotNull final World from, @org.jetbrains.annotations.Nullable org.bukkit.Location fromLoc) {
 +    // Kiterino end - Pass old location to PlayerChangedWorldEvent
          super(player);
@@ -26,9 +28,9 @@
 +
 +    // Kiterino start - Pass old location to PlayerChangedWorldEvent
 +    /**
-+     * Gets the world the player is switching from.
++     * Gets the location the player is switching from.
 +     *
-+     * @return player's previous world
++     * @return player's previous location, or {@code null} if unknown
 +     */
 +    public @org.jetbrains.annotations.Nullable org.bukkit.Location getFromLoc() {
 +        return this.fromLoc;

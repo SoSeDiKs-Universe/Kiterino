@@ -14,11 +14,14 @@
      public boolean isLocked() {
          return this.locked;
      }
-@@ -166,6 +_,7 @@
+@@ -166,7 +_,9 @@
  
      @NotNull
      public C ensureSize(@NotNull String label, int size) {
-+        if (true) return (C) this; // Kiterino - Disable tag size checks (already done by Paper for vanilla and breaks for custom additions)
-         long actual = this.tagged.stream().filter(globalPredicates.stream().reduce(Predicate::or).orElse(t -> true)).count();
+-        long actual = this.tagged.stream().filter(globalPredicates.stream().reduce(Predicate::or).orElse(t -> true)).count();
++        long actual = this.tagged.stream().filter(globalPredicates.stream().reduce(Predicate::or).orElse(t -> true))
++            .filter(t -> !(t instanceof org.bukkit.Material material && material.isInjected())) // Kiterino - Ignore injected materials in tag size checks
++            .count();
          if (size != actual) {
              throw new IllegalStateException(key.toString() + ": " + label + " - Expected " + size + " values, got " + actual);
+         }

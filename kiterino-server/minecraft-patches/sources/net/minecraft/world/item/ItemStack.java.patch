@@ -34,9 +34,9 @@
 +                net.minecraft.nbt.CompoundTag compound;
 +                try {
 +                    compound = net.minecraft.nbt.NbtIo.readCompressed(
-+                        new java.io.ByteArrayInputStream(serializedItem), net.minecraft.nbt.NbtAccounter.unlimitedHeap()
++                        new java.io.ByteArrayInputStream(serializedItem), net.minecraft.nbt.NbtAccounter.defaultQuota() // Client data, so bounded
 +                    );
-+                } catch (java.io.IOException _) {
++                } catch (java.io.IOException | net.minecraft.nbt.NbtException _) {
 +                    return ItemStack.EMPTY;
 +                }
 +                if (compound.getStringOr("id", "minecraft:air").equals("minecraft:air")) {
@@ -56,15 +56,15 @@
  
              @Override
              public void encode(final RegistryFriendlyByteBuf output, final ItemStack itemStack) {
-@@ -191,6 +_,32 @@
+@@ -191,11 +_,32 @@
                  } else {
                      output.writeVarInt(io.papermc.paper.util.sanitizer.ItemComponentSanitizer.sanitizeCount(io.papermc.paper.util.sanitizer.ItemObfuscationSession.currentSession(), itemStack, itemStack.getCount())); // Paper - potentially sanitize count
                      Item.STREAM_CODEC.encode(output, itemStack.typeHolder());
 +                    // Kiterino start - Prevent creative from overriding items
-+                    net.minecraft.world.item.component.CustomData customData = null;
++                    // The stack may be the live server item, encoded by several connections at once, so the original goes onto a copy
++                    ItemStack encodedStack = itemStack;
 +                    if (me.sosedik.kiterino.KiterinoConfig.preventCreativeItemOverride && !itemStack.isEmpty() && me.sosedik.kiterino.modifier.item.ItemModifiersHandlerImpl.modifiers.isEmpty()) {
 +                        try {
-+                            customData = itemStack.get(DataComponents.CUSTOM_DATA);
 +                            net.minecraft.nbt.CompoundTag itemData = (net.minecraft.nbt.CompoundTag) net.minecraft.world.item.ItemStack.CODEC.encodeStart(
 +                                me.sosedik.kiterino.modifier.item.ItemModifiersHandlerImpl.SERIALIZATION_CONTEXT,
 +                                itemStack
@@ -75,13 +75,8 @@
 +                                outputStream
 +                            );
 +                            byte[] serializedItem = outputStream.toByteArray();
-+                            if (customData == null) {
-+                                customData = net.minecraft.world.item.component.CustomData.of(new net.minecraft.nbt.CompoundTag());
-+                                customData.getUnsafe().putByteArray("kiterino_og_item", serializedItem);
-+                                itemStack.set(DataComponents.CUSTOM_DATA, customData);
-+                            } else {
-+                                customData.getUnsafe().putByteArray("kiterino_og_item", serializedItem);
-+                            }
++                            encodedStack = itemStack.copy();
++                            net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, encodedStack, tag -> tag.putByteArray("kiterino_og_item", serializedItem)); // Copies the tag
 +                        } catch (java.lang.IllegalStateException | java.io.IOException _) {
 +                        }
 +                    }
@@ -89,22 +84,12 @@
                      // Paper start - adventure; conditionally render translatable components
                      boolean prev = net.minecraft.network.chat.ComponentSerialization.DONT_RENDER_TRANSLATABLES.get();
                      try (final io.papermc.paper.util.SafeAutoClosable ignored = io.papermc.paper.util.sanitizer.ItemObfuscationSession.withContext(c -> c.itemStack(itemStack))) { // pass the itemstack as context to the obfuscation session
-@@ -198,6 +_,15 @@
-                     patchCodec.encode(output, itemStack.components.asPatch());
+                         net.minecraft.network.chat.ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(true);
+-                    patchCodec.encode(output, itemStack.components.asPatch());
++                    patchCodec.encode(output, encodedStack.components.asPatch()); // Kiterino - Prevent creative from overriding items
                      } finally {
                          net.minecraft.network.chat.ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
-+                        // Kiterino start - Prevent creative from overriding items
-+                        if (customData != null) {
-+                            if (customData.getUnsafe().size() == 1) {
-+                                itemStack.remove(DataComponents.CUSTOM_DATA);
-+                            } else {
-+                                customData.getUnsafe().remove("kiterino_og_item");
-+                            }
-+                        }
-+                        // Kiterino end - Prevent creative from overriding items
                      }
-                     // Paper end - adventure; conditionally render translatable components
-                 }
 @@ -282,7 +_,7 @@
      }
  

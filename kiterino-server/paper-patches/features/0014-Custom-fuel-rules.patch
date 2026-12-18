@@ -5,17 +5,22 @@ Subject: [PATCH] Custom fuel rules
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index e7a13f00a8b52b98b31ed42000ff426aa5f72f72..f71deb913ea2555db1dbad1f2558156eb61564d1 100644
+index 6a54a87acb3e5eca9efe8fdcd37682ffbce1ff90..977332523900974cff90d7dc13fc1dc067f93839 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -1515,6 +1515,13 @@ public final class CraftServer implements Server {
+@@ -1515,6 +1515,18 @@ public final class CraftServer implements Server {
      }
      // Purpur end - Added the ability to add combustible items
  
 +    // Kiterino start - Custom fuel rules
 +    @Override
-+    public void addFuel(java.util.function.Function<ItemStack, Integer> rule) {
++    public void addFuel(java.util.function.Function<ItemStack, @org.jspecify.annotations.Nullable Integer> rule) {
 +        MinecraftServer.getServer().fuelValues().extraRules.add(rule);
++    }
++
++    @Override
++    public boolean removeFuel(java.util.function.Function<ItemStack, @org.jspecify.annotations.Nullable Integer> rule) {
++        return MinecraftServer.getServer().fuelValues().extraRules.remove(rule);
 +    }
 +    // Kiterino end - Custom fuel rules
 +

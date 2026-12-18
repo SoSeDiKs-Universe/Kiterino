@@ -16,28 +16,32 @@ public record OmittingUniformGenerator(UniformGenerator source, Set<Float> omitt
         this(source, Set.of(omitted));
     }
 
+    private static final int MAX_ATTEMPTS = 32;
+
     @Override
     public float getFloat(LootContext lootContext) {
-        float result;
-
-        do {
+        float result = this.source.getFloat(lootContext);
+        for (int i = 0; i < MAX_ATTEMPTS && this.omitted.contains(result); i++) { // Don't loop forever if everything is omitted
             result = this.source.getFloat(lootContext);
-        } while (this.omitted.contains(result));
-
+        }
         return result;
     }
 
     @Override
     public int getInt(LootContext lootContext) {
-        int result;
-
-        do {
+        int result = this.source.getInt(lootContext);
+        for (int i = 0; i < MAX_ATTEMPTS && this.omitted.contains((float) result); i++) { // Don't loop forever if everything is omitted
             result = this.source.getInt(lootContext);
-        } while (this.omitted.contains((float) result));
-
+        }
         return result;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Note: this provider isn't registered, so it can't be encoded
+     * (the source's codec is only returned for type lookups).
+     */
     @Override
     public MapCodec<? extends NumberProvider> codec() {
         return this.source().codec();

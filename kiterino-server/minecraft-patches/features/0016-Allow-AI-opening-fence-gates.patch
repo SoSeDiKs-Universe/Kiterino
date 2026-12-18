@@ -73,11 +73,31 @@ index 3d7026568c6ab3ae090f0f3fc4bc03fe8c883470..9a25862be99ee089338668ddab0264f7
                      if (!state.is(BlockTags.MOB_INTERACTABLE_DOORS, s -> s.getBlock() instanceof DoorBlock) || DoorBlock.requiresRedstone(body.level(), state, doorPos)) { // Purpur - Option to make doors require redstone
                          iterator.remove();
                      } else {
+diff --git a/net/minecraft/world/entity/ai/goal/BreakDoorGoal.java b/net/minecraft/world/entity/ai/goal/BreakDoorGoal.java
+index 80a42d030969e264a93108ca3f2c296dd295ad1d..5d1b2c741cede5fa13aeddf1b15381677894066f 100644
+--- a/net/minecraft/world/entity/ai/goal/BreakDoorGoal.java
++++ b/net/minecraft/world/entity/ai/goal/BreakDoorGoal.java
+@@ -33,6 +33,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
+         return super.canUse()
+             && getServerLevel(this.mob).getGameRules().get(GameRules.MOB_GRIEFING, this.mob.level().purpurConfig.zombieMobGriefingOverride) // Purpur - Add mobGriefing override to everything affected
+             && this.isValidDifficulty(this.mob.level().getDifficulty())
++            && !this.isFenceGate // Kiterino - Allow AI opening fence gates - Gates are opened, not broken
+             && !this.isOpen();
+     }
+ 
 diff --git a/net/minecraft/world/entity/ai/goal/DoorInteractGoal.java b/net/minecraft/world/entity/ai/goal/DoorInteractGoal.java
-index 0b383b16145d44e5dc29b8de123546656b4793dd..2ebf75064a2b1fb088e0f358e4833ccf968ed9f4 100644
+index 0b383b16145d44e5dc29b8de123546656b4793dd..23d6f41dc69d3699068a4a6f29d0af338fbb99cd 100644
 --- a/net/minecraft/world/entity/ai/goal/DoorInteractGoal.java
 +++ b/net/minecraft/world/entity/ai/goal/DoorInteractGoal.java
-@@ -29,6 +29,11 @@ public abstract class DoorInteractGoal extends Goal {
+@@ -12,6 +12,7 @@ public abstract class DoorInteractGoal extends Goal {
+     protected Mob mob;
+     protected BlockPos doorPos = BlockPos.ZERO;
+     protected boolean hasDoor;
++    protected boolean isFenceGate; // Kiterino - Allow AI opening fence gates
+     private boolean passed;
+     private float doorOpenDirX;
+     private float doorOpenDirZ;
+@@ -29,6 +30,11 @@ public abstract class DoorInteractGoal extends Goal {
          } else {
              BlockState blockState = this.mob.level().getBlockState(this.doorPos);
              if (!(blockState.getBlock() instanceof DoorBlock)) {
@@ -89,7 +109,7 @@ index 0b383b16145d44e5dc29b8de123546656b4793dd..2ebf75064a2b1fb088e0f358e4833ccf
                  this.hasDoor = false;
                  return false;
              } else {
-@@ -43,6 +48,11 @@ public abstract class DoorInteractGoal extends Goal {
+@@ -43,6 +49,11 @@ public abstract class DoorInteractGoal extends Goal {
              if (blockState.getBlock() instanceof DoorBlock) {
                  ((DoorBlock)blockState.getBlock()).setOpen(this.mob, this.mob.level(), blockState, this.doorPos, open);
              }
@@ -101,30 +121,49 @@ index 0b383b16145d44e5dc29b8de123546656b4793dd..2ebf75064a2b1fb088e0f358e4833ccf
          }
      }
  
-@@ -63,6 +73,11 @@ public abstract class DoorInteractGoal extends Goal {
+@@ -63,6 +74,12 @@ public abstract class DoorInteractGoal extends Goal {
                  this.doorPos = new BlockPos(node.x, node.y + 1, node.z);
                  if (!(this.mob.distanceToSqr(this.doorPos.getX(), this.mob.getY(), this.doorPos.getZ()) > 2.25)) {
                      this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level(), this.doorPos);
 +                    // Kiterino start - Allow AI opening fence gates
-+                    if (this.mob.level().kiterinoConfig.doorOpenAIAffectsGates && !this.hasDoor) {
-+                        this.hasDoor = this.mob.level().getBlockState(this.doorPos).getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock;
++                    this.isFenceGate = this.mob.level().kiterinoConfig.doorOpenAIAffectsGates && !this.hasDoor && this.mob.level().getBlockState(this.doorPos).getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock;
++                    if (this.isFenceGate) {
++                        this.hasDoor = true;
 +                    }
 +                    // Kiterino end - Allow AI opening fence gates
                      if (this.hasDoor) {
                          return true;
                      }
-@@ -71,6 +86,11 @@ public abstract class DoorInteractGoal extends Goal {
+@@ -71,6 +88,12 @@ public abstract class DoorInteractGoal extends Goal {
  
              this.doorPos = this.mob.blockPosition().above();
              this.hasDoor = DoorBlock.isWoodenDoor(this.mob.level(), this.doorPos);
 +            // Kiterino start - Allow AI opening fence gates
-+            if (this.mob.level().kiterinoConfig.doorOpenAIAffectsGates && !this.hasDoor) {
-+                this.hasDoor = this.mob.level().getBlockState(this.doorPos).getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock;
++            this.isFenceGate = this.mob.level().kiterinoConfig.doorOpenAIAffectsGates && !this.hasDoor && this.mob.level().getBlockState(this.doorPos).getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock;
++            if (this.isFenceGate) {
++                this.hasDoor = true;
 +            }
 +            // Kiterino end - Allow AI opening fence gates
              return this.hasDoor;
          } else {
              return false;
+diff --git a/net/minecraft/world/level/PathNavigationRegion.java b/net/minecraft/world/level/PathNavigationRegion.java
+index 24e82cff2bc2908852bcd4f1367b54690a65e2da..ba29b762d35d3fea9960d6249733e17ede91ac5b 100644
+--- a/net/minecraft/world/level/PathNavigationRegion.java
++++ b/net/minecraft/world/level/PathNavigationRegion.java
+@@ -59,6 +59,12 @@ public class PathNavigationRegion implements CollisionGetter {
+         }
+     }
+ 
++    // Kiterino start - Allow AI opening fence gates
++    public Level getLevel() {
++        return this.level;
++    }
++    // Kiterino end - Allow AI opening fence gates
++
+     private ChunkAccess getChunk(final BlockPos pos) {
+         return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
+     }
 diff --git a/net/minecraft/world/level/block/FenceGateBlock.java b/net/minecraft/world/level/block/FenceGateBlock.java
 index 9ca0a8ae74a0a6a1c52d8ce70fd28a01ffe6cffb..f3635f74d3457bbf7b6a5bbce17c4106a9462667 100644
 --- a/net/minecraft/world/level/block/FenceGateBlock.java
@@ -152,15 +191,16 @@ index 9ca0a8ae74a0a6a1c52d8ce70fd28a01ffe6cffb..f3635f74d3457bbf7b6a5bbce17c4106
 +    // Kiterino end - Allow AI opening fence gates
  }
 diff --git a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-index 29da2af5d4a09f3ff21fa2d0653c05d45c475aa6..13dcc4a503872ff8b5d8f4c4f6ab258e9e713ecc 100644
+index 29da2af5d4a09f3ff21fa2d0653c05d45c475aa6..ae341d7fbebee4cabcde737188afc2a8728c66ca 100644
 --- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
 +++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-@@ -562,6 +562,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+@@ -562,6 +562,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                      return door.type().canOpenByHand() ? PathType.DOOR_WOOD_CLOSED : PathType.DOOR_IRON_CLOSED;
                  }
              } else {
 +                // Kiterino start - Allow AI opening fence gates
-+                if (level instanceof net.minecraft.server.level.ServerLevel serverLevel && serverLevel.kiterinoConfig.doorOpenAIAffectsGates && block instanceof FenceGateBlock && !blockState.getValue(FenceGateBlock.OPEN)) {
++                net.minecraft.world.level.Level realLevel = level instanceof net.minecraft.world.level.Level l ? l : level instanceof net.minecraft.world.level.PathNavigationRegion region ? region.getLevel() : null; // Pathfinding goes through a region
++                if (realLevel != null && realLevel.kiterinoConfig.doorOpenAIAffectsGates && block instanceof FenceGateBlock && !blockState.getValue(FenceGateBlock.OPEN)) {
 +                    return PathType.DOOR_WOOD_CLOSED;
 +                }
 +                // Kiterino end - Allow AI opening fence gates

@@ -41,7 +41,7 @@ index 993e6aabfd05a74523705b3dc2c4f8f2f88b2de3..356dadc60b4500634a72d490982e9a84
                                  isLit = true;
                                  changed = true;
 diff --git a/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java b/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
-index 5d26efb1feb1fd7d0f3bcc0fd7678b303518312a..00c6bed3678ed2c29f1a443886973ac1e0480173 100644
+index 5d26efb1feb1fd7d0f3bcc0fd7678b303518312a..71df47a955201906669dccb07c240404e40540f5 100644
 --- a/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
 @@ -245,6 +245,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
@@ -66,7 +66,7 @@ index 5d26efb1feb1fd7d0f3bcc0fd7678b303518312a..00c6bed3678ed2c29f1a443886973ac1
              }
 +            // Kiterino start - Expose leftover items in events
 +            org.bukkit.inventory.ItemStack remainingItem = event.getRemainingItem();
-+            remainder = remainingItem == null ? null : ItemStackTemplate.fromNonEmptyStack(ItemStack.fromBukkitCopy(remainingItem));
++            remainder = org.bukkit.inventory.ItemStack.isEmpty(remainingItem) ? null : ItemStackTemplate.fromNonEmptyStack(ItemStack.fromBukkitCopy(remainingItem)); // Empty or air means no remainder
 +            // Kiterino end - Expose leftover items in events
  
              for (int dest = 0; dest < 3; dest++) {

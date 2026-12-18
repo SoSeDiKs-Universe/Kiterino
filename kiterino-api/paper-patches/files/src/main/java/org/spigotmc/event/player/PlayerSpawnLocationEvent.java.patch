@@ -1,6 +1,6 @@
 --- a/src/main/java/org/spigotmc/event/player/PlayerSpawnLocationEvent.java
 +++ b/src/main/java/org/spigotmc/event/player/PlayerSpawnLocationEvent.java
-@@ -25,9 +_,21 @@
+@@ -25,9 +_,22 @@
      private static final HandlerList HANDLER_LIST = new HandlerList();
  
      private Location spawnLocation;
@@ -14,6 +14,7 @@
 +        this(player, spawnLocation, null, null);
 +    }
 +
++    @org.jetbrains.annotations.ApiStatus.Internal
 +    public PlayerSpawnLocationEvent(@NotNull final Player player, @NotNull Location spawnLocation, @org.jetbrains.annotations.Nullable Location initialLocation, @org.jetbrains.annotations.Nullable String initialDimensionId) {
          super(player);
 +        this.initialLocation = initialLocation == null ? spawnLocation.clone() : initialLocation;

@@ -21,7 +21,7 @@
          if (this.isInLava()) {
              this.fallDistance *= 0.5;
              // CraftBukkit start
-@@ -1298,6 +_,30 @@
+@@ -1298,6 +_,32 @@
                  this.setDeltaMovement(this.getDeltaMovement().multiply(blockSpeedFactor, 1.0, blockSpeedFactor));
                  profiler.pop();
              }
@@ -32,14 +32,16 @@
 +                double height = Math.min(getBoundingBox().getYsize(), 3D);
 +                BlockPos base = blockPosition();
 +                do {
-+                    for (Direction direction : Direction.Plane.HORIZONTAL) {
-+                        BlockPos relative = base.relative(direction);
-+                        BlockState relativeBlockState = this.level.getBlockState(relative);
-+                        if (relativeBlockState.getBlock() == Blocks.OBSERVER && !this.level.getBlockState(base).isSolid()
-+                            && !relativeBlockState.getValue(net.minecraft.world.level.block.ObserverBlock.POWERED)
-+                            && relativeBlockState.getValue(net.minecraft.world.level.block.ObserverBlock.FACING) == direction.getOpposite()
-+                            && this.level instanceof ServerLevel serverLevel) {
-+                            relativeBlockState.tick(serverLevel, relative.immutable(), this.level.getRandom());
++                    if (!this.level.getBlockState(base).isSolid()) {
++                        for (Direction direction : Direction.Plane.HORIZONTAL) {
++                            BlockPos relative = base.relative(direction);
++                            BlockState relativeBlockState = this.level.getBlockState(relative);
++                            if (relativeBlockState.getBlock() == Blocks.OBSERVER
++                                && !relativeBlockState.getValue(net.minecraft.world.level.block.ObserverBlock.POWERED)
++                                && relativeBlockState.getValue(net.minecraft.world.level.block.ObserverBlock.FACING) == direction.getOpposite()
++                                && this.level instanceof ServerLevel serverLevel) {
++                                relativeBlockState.tick(serverLevel, relative.immutable(), this.level.getRandom());
++                            }
 +                        }
 +                    }
 +                    height--;
@@ -63,11 +65,11 @@
 +                    continue;
 +                }
 +                Vec3 blockPos = passenger.position().add(0, passenger.getBbHeight(), 0).add(movement.normalize());
-+                BlockState state = this.level.getBlockState(new BlockPos((int) blockPos.x(), (int) blockPos.y(), (int) blockPos.z()));
++                BlockState state = this.level.getBlockState(BlockPos.containing(blockPos)); // Floors, so negative coordinates map to the right block
 +                if (!state.is(BlockTags.LEAVES)) {
 +                    Vec3 passengerCollision = passenger.collide(movement);
 +                    double x = collided.x() > 0 ? Math.min(passengerCollision.x(), collided.x()) : collided.x() < 0 ? Math.max(passengerCollision.x(), collided.x()) : collided.x();
-+                    double y = collided.y() > 0 ? Math.min(passengerCollision.y(), collided.y()) : Math.max(passengerCollision.y(), collided.y());
++                    double y = collided.y() > 0 ? Math.min(passengerCollision.y(), collided.y()) : collided.y() < 0 ? Math.max(passengerCollision.y(), collided.y()) : collided.y(); // A vehicle blocked vertically stays blocked
 +                    double z = collided.z() > 0 ? Math.min(passengerCollision.z(), collided.z()) : collided.z() < 0 ? Math.max(passengerCollision.z(), collided.z()) : collided.z();
 +                    return new Vec3(x, y, z);
 +                }
@@ -140,7 +142,7 @@
          final Level world = this.level;
  
          if (ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.isEmpty(boundingBox)) {
-@@ -3430,10 +_,30 @@
+@@ -3430,10 +_,29 @@
      }
  
      public void ejectPassengers() {
@@ -157,8 +159,7 @@
 +
 +    // Kiterino start - Allow setting entity's rider
 +    public boolean setRider(Player rider) {
-+        if (!new org.bukkit.event.entity.EntityMountEvent(rider.getBukkitEntity(), this.getBukkitEntity()).callEvent()) return false;
-+        if (!rider.startRiding(this, true, true)) return false;
++        if (!rider.startRiding(this, true, true)) return false; // Fires EntityMountEvent
 +
 +        onMount(rider);
 +        this.rider = rider;

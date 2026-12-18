@@ -1,11 +1,31 @@
 --- a/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
 +++ b/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
-@@ -147,7 +_,7 @@
+@@ -143,11 +_,11 @@
+ 
+     static {
+         for (Block block : BuiltInRegistries.BLOCK) {
+-            BLOCK_MATERIAL.put(block, Material.getMaterial(BuiltInRegistries.BLOCK.getKey(block).getPath().toUpperCase(Locale.ROOT)));
++            BLOCK_MATERIAL.put(block, Material.getMaterial(materialName(BuiltInRegistries.BLOCK.getKey(block)))); // Kiterino - Injecting custom Materials
          }
  
          for (Item item : BuiltInRegistries.ITEM) {
 -            ITEM_MATERIAL.put(item, Material.getMaterial(BuiltInRegistries.ITEM.getKey(item).getPath().toUpperCase(Locale.ROOT)));
-+            ITEM_MATERIAL.put(item, Material.matchMaterial(BuiltInRegistries.ITEM.getKey(item).getPath().toUpperCase(Locale.ROOT))); // Kiterino - Injecting custom Materials
++            ITEM_MATERIAL.put(item, Material.getMaterial(materialName(BuiltInRegistries.ITEM.getKey(item)))); // Kiterino - Injecting custom Materials
          }
  
          for (Material material : Material.values()) {
+@@ -164,6 +_,14 @@
+             });
+         }
+     }
++
++    // Kiterino start - Injecting custom Materials
++    private static String materialName(Identifier key) {
++        // Matches KiterinoEnumExtender's naming for injected materials
++        String name = Identifier.DEFAULT_NAMESPACE.equals(key.getNamespace()) ? key.getPath() : key.toString().replace(':', '_');
++        return name.toUpperCase(Locale.ROOT);
++    }
++    // Kiterino end - Injecting custom Materials
+ 
+     public static Material getMaterial(Block block) {
+         return CraftMagicNumbers.BLOCK_MATERIAL.get(block);

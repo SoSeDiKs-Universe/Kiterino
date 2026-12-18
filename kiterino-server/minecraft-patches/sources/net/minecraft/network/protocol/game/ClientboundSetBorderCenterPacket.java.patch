@@ -9,7 +9,7 @@
 +        this.newCenterX = newCenterX;
 +        this.newCenterZ = newCenterZ;
 +    }
-+    // Kiterino ens - Red tint API
++    // Kiterino end - Red tint API
 +
      private void write(final FriendlyByteBuf output) {
          output.writeDouble(this.newCenterX);

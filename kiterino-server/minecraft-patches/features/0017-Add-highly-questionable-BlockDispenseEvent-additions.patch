@@ -5,7 +5,7 @@ Subject: [PATCH] Add highly questionable BlockDispenseEvent additions
 
 
 diff --git a/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java b/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
-index bcd998d6e9d56929b50563d79838d7b9065c4a0e..68994962c6845f2cf59b282c1f03abfae1645f04 100644
+index bcd998d6e9d56929b50563d79838d7b9065c4a0e..27e6be4e59a4e2596912e8997edb93b5462086c0 100644
 --- a/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
 +++ b/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
 @@ -27,7 +27,12 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
@@ -14,7 +14,7 @@ index bcd998d6e9d56929b50563d79838d7b9065c4a0e..68994962c6845f2cf59b282c1f03abfa
          // CraftBukkit start
 -        if (!DefaultDispenseItemBehavior.spawnItem(source.level(), itemStack, 6, this.direction, position, source)) {
 +        // Kiterino start - More BlockDispenseEvent API
-+        ItemStack result = DefaultDispenseItemBehavior.spawnItem(source.level(), itemStack, itemStack, 6, this.direction, position, source);
++        ItemStack result = DefaultDispenseItemBehavior.spawnItem(source.level(), dispensed, itemStack, 6, this.direction, position, source);
 +        if (result != null) {
 +            return result;
 +        } else {
@@ -29,7 +29,7 @@ index bcd998d6e9d56929b50563d79838d7b9065c4a0e..68994962c6845f2cf59b282c1f03abfa
 -    public static boolean spawnItem(Level level, ItemStack itemStack, int accuracy, Direction direction, Position position, BlockSource source) {
 -        if (itemStack.isEmpty()) return true;
 +    public static @org.jspecify.annotations.Nullable ItemStack spawnItem(Level level, ItemStack original, ItemStack itemStack, int accuracy, Direction direction, Position position, BlockSource source) { // Kiterino - Change return type, expose original - More BlockDispenseEvent API
-+        if (itemStack.isEmpty()) return itemStack;
++        if (itemStack.isEmpty()) return original; // Kiterino - More BlockDispenseEvent API
          ItemEntity itemEntity = DefaultDispenseItemBehavior.prepareItem(level, itemStack, accuracy, direction, position);
  
          org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
@@ -48,7 +48,7 @@ index bcd998d6e9d56929b50563d79838d7b9065c4a0e..68994962c6845f2cf59b282c1f03abfa
 +                return ItemStack.fromBukkitCopy(event.getLeftoverItem());
 +            }
 +            addToInventoryOrDispenseS(source, ItemStack.fromBukkitCopy(event.getLeftoverItem()));
-+            return itemStack;
++            return original;
 +        }
 +        // Kiterino end - More BlockDispenseEvent API
 +
@@ -90,7 +90,7 @@ index bcd998d6e9d56929b50563d79838d7b9065c4a0e..68994962c6845f2cf59b282c1f03abfa
          if (!remainder.isEmpty()) {
              Direction direction = source.state().getValue(DispenserBlock.FACING);
 diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
-index d59664335fef13ac66391c386cfde012cf8318b7..2a03093f8fe465076747fddc1b615d3d7154e801 100644
+index d59664335fef13ac66391c386cfde012cf8318b7..20219476086236b602b4086f758106040b45841c 100644
 --- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
 +++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
 @@ -97,7 +97,7 @@ public interface DispenseItemBehavior {
@@ -168,7 +168,7 @@ index d59664335fef13ac66391c386cfde012cf8318b7..2a03093f8fe465076747fddc1b615d3d
 -                    pickup = bucket.pickupBlock(null, level, target, blockState); // CraftBukkit - from above
 -                    return this.consumeWithRemainder(source, dispensed, new ItemStack(targetType));
 +                    bucket.pickupBlock(null, level, target, blockState); // CraftBukkit - from above
-+                    return result.event().getLeftoverItem() != null ? this.consumeWithRemainder(source, dispensed, ItemStack.fromBukkitCopy(result.event().getLeftoverItem())) : pickup;
++                    return this.consumeWithRemainder(source, dispensed, result.event().getLeftoverItem() == null ? pickup : ItemStack.fromBukkitCopy(result.event().getLeftoverItem())); // null = default leftover
 +                    // Kiterino end - More BlockDispenseEvent API
                  } else {
                      return super.execute(source, dispensed);
@@ -315,7 +315,7 @@ index d59664335fef13ac66391c386cfde012cf8318b7..2a03093f8fe465076747fddc1b615d3d
                      level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
                      level.setBlockAndUpdate(target, Blocks.MUD.defaultBlockState());
 -                    return this.consumeWithRemainder(source, dispensed, new ItemStack(Items.GLASS_BOTTLE));
-+                    return result.event().getLeftoverItem() != null ? this.consumeWithRemainder(source, dispensed, ItemStack.fromBukkitCopy(result.event().getLeftoverItem())) : new ItemStack(Items.GLASS_BOTTLE); // Kiterino - More BlockDispenseEvent API
++                    return this.consumeWithRemainder(source, dispensed, result.event().getLeftoverItem() == null ? new ItemStack(Items.GLASS_BOTTLE) : ItemStack.fromBukkitCopy(result.event().getLeftoverItem())); // Kiterino - More BlockDispenseEvent API - null = default leftover
                  }
              }
          );

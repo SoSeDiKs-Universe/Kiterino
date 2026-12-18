@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaAxolotlBucket.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaAxolotlBucket.java
-@@ -221,4 +_,19 @@
+@@ -221,4 +_,18 @@
  
          return builder;
      }
@@ -13,9 +13,8 @@
 +
 +    @Override
 +    public void setAge(int age) {
-+        if (this.bucketEntityTag == null) {
-+            this.bucketEntityTag = new CompoundTag();
-+        }
++        // Copy before writing, the tag may be shared with the meta this one was copied from
++        this.bucketEntityTag = this.bucketEntityTag == null ? new CompoundTag() : this.bucketEntityTag.copy();
 +        this.bucketEntityTag.putInt("Age", age);
 +    }
 +    // Kiterino end - Expose age to AxolotlBucketMeta

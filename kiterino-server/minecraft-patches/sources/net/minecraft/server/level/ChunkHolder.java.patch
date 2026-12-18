@@ -1,0 +1,11 @@
+--- a/net/minecraft/server/level/ChunkHolder.java
++++ b/net/minecraft/server/level/ChunkHolder.java
+@@ -326,7 +_,7 @@
+ 
+     private void broadcastBlockEntity(final List<ServerPlayer> players, final Level level, final BlockPos blockPos) {
+         BlockEntity blockEntity = level.getBlockEntity(blockPos);
+-        if (blockEntity != null) {
++        if (blockEntity != null && !(blockEntity.getBlockState().getBlock() instanceof me.sosedik.kiterino.world.block.KiterinoBlock)) { // Kiterino - Hide custom block entities - Injecting custom blocks
+             Packet<?> packet = blockEntity.getUpdatePacket();
+             if (packet != null) {
+                 this.broadcast(players, packet);

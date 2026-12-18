@@ -5,7 +5,7 @@
          return "CraftResourcePack{id=" + this.getId() + ",url=" + this.getUrl() + ",hash=" + this.getHash() + ",prompt=" + this.getPrompt() + ",required=" + this.isRequired() + "}";
      }
 +
-+    // Kiterino - More resource pack API
++    // Kiterino start - More resource pack API
 +    public MinecraftServer.ServerResourcePackInfo getHandle() {
 +        return this.handle;
 +    }

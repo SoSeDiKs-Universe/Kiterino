@@ -112,7 +112,7 @@
                  serverPlayer.awardStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(absorbedDamage * 10.0F));
              }
 +            // Kiterino start - Award stats to rider
-+            else if (me.sosedik.kiterino.KiterinoConfig.awardStatsToRider && absorbedDamage > 0.0F && absorbedDamage < 3.4028235E37F && getRider() instanceof ServerPlayer serverPlayer) {
++            else if (me.sosedik.kiterino.KiterinoConfig.awardStatsToRider && absorbedDamage > 0.0F && absorbedDamage < 3.4028235E37F && source.getEntity() != null && source.getEntity().getRider() instanceof ServerPlayer serverPlayer) {
 +                serverPlayer.awardStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(absorbedDamage * 10.0F));
 +            }
 +            // Kiterino end - Award stats to rider
@@ -165,7 +165,7 @@
                  );
                  ServerChunkCache chunkSource = ((ServerLevel)this.level()).getChunkSource();
                  if (sendToSwingingEntity) {
-+                    if (this instanceof ServerPlayer serverPlayer && new me.sosedik.kiterino.event.player.PlayerArmSwingFromServerEvent(serverPlayer.getBukkitEntity(), hand == InteractionHand.MAIN_HAND ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND).callEvent()) // Kiterino - Add PlayerArmSwingFromServerEvent
++                    if (!(this instanceof ServerPlayer serverPlayer) || new me.sosedik.kiterino.event.player.PlayerArmSwingFromServerEvent(serverPlayer.getBukkitEntity(), hand == InteractionHand.MAIN_HAND ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND).callEvent()) // Kiterino - Add PlayerArmSwingFromServerEvent
                      chunkSource.sendToTrackingPlayersAndSelf(this, packet);
                  } else {
                      chunkSource.sendToTrackingPlayers(this, packet);

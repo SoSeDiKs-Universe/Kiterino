@@ -12,7 +12,7 @@
          }
 +        // Kiterino start - Call PlayerInventorySlotChangeEvent on cursor change
 +        if (this instanceof CraftPlayer player) {
-+            var event = new io.papermc.paper.event.player.PlayerInventorySlotChangeEvent(player, me.sosedik.kiterino.inventory.InventorySlotHelper.CURSOR, CraftItemStack.asCraftCopy(oldStack), CraftItemStack.asCraftCopy(item));
++            var event = new io.papermc.paper.event.player.PlayerInventorySlotChangeEvent(player, me.sosedik.kiterino.inventory.InventorySlotHelper.CURSOR, CraftItemStack.asCraftCopy(oldStack), CraftItemStack.asCraftMirror(stack.copy()));
 +            event.setShouldTriggerAdvancements(false);
 +            event.callEvent();
 +            if (event.shouldTriggerAdvancements()) {

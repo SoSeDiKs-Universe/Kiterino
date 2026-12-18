@@ -1,6 +1,6 @@
 --- a/net/minecraft/network/chat/ComponentSerialization.java
 +++ b/net/minecraft/network/chat/ComponentSerialization.java
-@@ -52,13 +_,97 @@
+@@ -52,13 +_,111 @@
  
              @Override
              public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, Component object) {
@@ -23,77 +23,91 @@
          };
      }
 +    // Kiterino start - Parse hover events
++    /**
++     * Applies item modifiers to item hovers (and disguises custom entity hovers) in the given component tree.
++     * <p>
++     * Copy-on-write: the given component is never mutated, since the same instance
++     * may be encoded for several players at once (e.g. broadcast messages).
++     * Unchanged (sub)trees are returned as is.
++     *
++     * @param player viewer, if known
++     * @param locale viewer's locale
++     * @param component component to process
++     * @return processed component, or the same instance if nothing changed
++     */
 +    public static @org.jetbrains.annotations.Nullable Component replaceHoverEvent(@org.jetbrains.annotations.Nullable org.bukkit.craftbukkit.entity.CraftPlayer player, java.util.Locale locale, @org.jetbrains.annotations.Nullable Component component) {
 +        if (component == null) {
 +            return null;
 +        }
++
++        // Shallow copy, created on the first change
++        MutableComponent copy = null;
++
 +        // Go through children first
 +        List<Component> children = component.getSiblings();
-+        if (!children.isEmpty()) {
-+            // Adventure components have immutable children/siblings
-+            if (!(component instanceof MutableComponent)) {
-+                component = component.copy();
-+                children = component.getSiblings();
-+            }
-+            try {
-+                children.replaceAll(child -> replaceHoverEvent(player, locale, child));
-+                // Mutable component with immutable children?
-+            } catch (UnsupportedOperationException ignored1) {
-+                component = component.copy();
-+                children = component.getSiblings();
-+                try {
-+                    children.replaceAll(child -> replaceHoverEvent(player, locale, child));
-+                    // Shouldn't happen, but just in case
-+                } catch (UnsupportedOperationException ignored2) {
-+                    return component;
-+                }
-+            }
++        for (int i = 0; i < children.size(); i++) {
++            Component child = children.get(i);
++            Component replaced = replaceHoverEvent(player, locale, child);
++            if (replaced == child) continue;
++
++            if (copy == null) copy = component.copy();
++            copy.getSiblings().set(i, replaced);
 +        }
 +
 +        // Translatables may have component arguments
 +        if (component.getContents() instanceof TranslatableContents translatable) {
 +            Object[] args = translatable.getArgs();
++            Object[] newArgs = null;
 +            for (int i = 0; i < args.length; i++) {
 +                if (!(args[i] instanceof Component arg)) continue;
 +
-+                args[i] = replaceHoverEvent(player, locale, arg);
++                Component replaced = replaceHoverEvent(player, locale, arg);
++                if (replaced == arg) continue;
++
++                if (newArgs == null) newArgs = args.clone();
++                newArgs[i] = replaced;
++            }
++            if (newArgs != null) {
++                MutableComponent replaced = MutableComponent.create(new TranslatableContents(translatable.getKey(), translatable.getFallback(), newArgs)).setStyle(component.getStyle());
++                replaced.getSiblings().addAll(copy == null ? children : copy.getSiblings());
++                copy = replaced;
 +            }
 +        }
 +
++        Component current = copy == null ? component : copy;
++
 +        // Finally replace hover if needed
-+        HoverEvent hoverEvent = component.getStyle().getHoverEvent();
++        HoverEvent hoverEvent = current.getStyle().getHoverEvent();
 +        if (hoverEvent == null) {
-+            return component;
++            return current;
 +        }
 +
 +        if (hoverEvent instanceof HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate item)) {
 +            var context = new me.sosedik.kiterino.modifier.item.context.packet.BaseItemContext(me.sosedik.kiterino.modifier.item.context.ItemModifierContextType.CHAT_ITEM, null);
 +            var contextBox = new me.sosedik.kiterino.modifier.item.ItemContextBox(player, locale, context, item.create().asBukkitCopy());
 +            var bukkitItem = me.sosedik.kiterino.modifier.item.ItemModifier.modifyItem(contextBox);
-+            if (bukkitItem != null) {
-+                // Just guessing, but meh
-+                if (component.getContents() instanceof TranslatableContents || (!children.isEmpty() && children.stream().anyMatch(c -> c.getContents() instanceof TranslatableContents))) {
-+                    component = io.papermc.paper.adventure.PaperAdventure.asVanilla(bukkitItem.effectiveName().hoverEvent(bukkitItem));
-+                } else {
-+                    Style style = component.getStyle().withHoverEvent(new HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(net.minecraft.world.item.ItemStack.fromBukkitCopy(bukkitItem))));
-+                    if (component instanceof MutableComponent mutableComponent) {
-+                        mutableComponent.setStyle(style);
-+                    } else {
-+                        component = component.copy().setStyle(style);
-+                    }
-+                }
++            if (bukkitItem == null) {
++                return current;
 +            }
++
++            // Just guessing, but meh
++            if (current.getContents() instanceof TranslatableContents || current.getSiblings().stream().anyMatch(c -> c.getContents() instanceof TranslatableContents)) {
++                return io.papermc.paper.adventure.PaperAdventure.asVanilla(bukkitItem.effectiveName().hoverEvent(bukkitItem));
++            }
++
++            Style style = current.getStyle().withHoverEvent(new HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(net.minecraft.world.item.ItemStack.fromBukkitCopy(bukkitItem))));
++            return (copy == null ? component.copy() : copy).setStyle(style);
 +        }
 +
 +        if (hoverEvent instanceof HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entityTooltipInfo)) {
 +            net.minecraft.world.entity.EntityType<?> entityType = entityTooltipInfo.type;
 +            var bukkitType = org.bukkit.craftbukkit.entity.CraftEntityType.minecraftToBukkit(entityType);
 +            if (bukkitType != null && !org.bukkit.NamespacedKey.MINECRAFT.equals(bukkitType.key().namespace())) {
-+                component = component.copy().setStyle(component.getStyle().withHoverEvent(new HoverEvent.ShowText(Component.literal(bukkitType.key().asString()))));
++                return (copy == null ? component.copy() : copy).setStyle(current.getStyle().withHoverEvent(new HoverEvent.ShowText(Component.literal(bukkitType.key().asString()))));
 +            }
 +        }
 +
-+        return component;
++        return current;
 +    }
 +    // Kiterino end - Parse hover events
      // Paper end - adventure; use locale from bytebuf for translation

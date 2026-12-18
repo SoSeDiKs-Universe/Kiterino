@@ -100,6 +100,8 @@ public interface KiterinoMobEffectBehaviourWrapper {
 
     /**
      * Called when the effect is removed.
+     * <p>
+     * Also called when the effect expires, right after {@link #onEffectExpired(LivingEntity, int)}.
      *
      * @param entity    entity
      * @param amplifier effect amplifier

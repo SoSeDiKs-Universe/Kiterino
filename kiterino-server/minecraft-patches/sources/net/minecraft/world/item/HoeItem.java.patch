@@ -5,7 +5,7 @@
          if (predicate.test(context)) {
              Player player = context.getPlayer();
 +            // Kiterino start - Add missing EntityBlockChange
-+            if (!org.bukkit.craftbukkit.event.CraftEventFactory.callEntityChangeBlockEvent(player, pos, tillable.into().defaultBlockState())) {
++            if (player != null && !org.bukkit.craftbukkit.event.CraftEventFactory.callEntityChangeBlockEvent(player, pos, tillable.into().defaultBlockState())) {
 +                return InteractionResult.PASS;
 +            }
 +            // Kiterino end - Add missing EntityBlockChange

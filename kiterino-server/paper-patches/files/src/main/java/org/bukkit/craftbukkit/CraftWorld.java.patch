@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -493,6 +_,28 @@
+@@ -493,6 +_,27 @@
          return true;
      }
  
@@ -16,12 +16,11 @@
 +            return false;
 +        }
 +        // Paper end - chunk system
-+                List<ServerPlayer> playersInRange = players.stream().map(player -> ((CraftPlayer) player).getHandle()).toList();
-+                if (playersInRange.isEmpty()) return true; // Paper - chunk system
++        List<ServerPlayer> playersInRange = new java.util.ArrayList<>(playerChunk.playerProvider.getPlayers(playerChunk.getPos(), false));
++        playersInRange.removeIf(serverPlayer -> !players.contains(serverPlayer.getBukkitEntity())); // only players tracking this chunk
++        if (playersInRange.isEmpty()) return true;
 +
-+                FeatureHooks.sendChunkRefreshPackets(playersInRange, chunk);
-+        // Paper - chunk system
-+
++        FeatureHooks.sendChunkRefreshPackets(playersInRange, chunk);
 +        return true;
 +    }
 +    // Kiterino end - Allow individual chunk refresh

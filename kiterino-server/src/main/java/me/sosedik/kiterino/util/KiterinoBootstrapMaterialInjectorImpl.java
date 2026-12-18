@@ -111,9 +111,8 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
 
         // Kiterino start - Implement packet item faker for injected items
         var modifier = KiterinoItemModifierImpl.MODIFIER_IMPL;
-        if (!KiterinoConfig.itemModifiersOrder.contains(modifier.getModifierId())) {
+        if (KiterinoConfig.forceItemModifier(modifier.getModifierId())) {
             ItemModifiersHandlerImpl.modifiers.put(modifier.getModifierId(), modifier);
-            KiterinoConfig.itemModifiersOrder.addLast(modifier.getModifierId());
             KiterinoConfig.log(Level.WARNING, "Item modifier with id " + modifier.getModifierId() + " is missing from \"item-modifiers.modification-order\" option, but custom item was injected. Forcing the modifier automatically.");
         } else {
             modifier.register();

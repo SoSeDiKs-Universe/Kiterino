@@ -5,14 +5,14 @@ Subject: [PATCH] Custom fuel rules
 
 
 diff --git a/net/minecraft/world/level/block/entity/FuelValues.java b/net/minecraft/world/level/block/entity/FuelValues.java
-index 9af4edf9fea87325957008e2e464469d1cb8366c..37f7a552a82f6e7582ec99f036b4f585c6182f9c 100644
+index 9af4edf9fea87325957008e2e464469d1cb8366c..e0af37d8a5f17e9083c326e1a413bf86a4302bc6 100644
 --- a/net/minecraft/world/level/block/entity/FuelValues.java
 +++ b/net/minecraft/world/level/block/entity/FuelValues.java
-@@ -18,13 +18,28 @@ import net.minecraft.world.level.block.Blocks;
+@@ -18,13 +18,19 @@ import net.minecraft.world.level.block.Blocks;
  
  public class FuelValues {
      public final Object2IntSortedMap<Item> values;
-+    public final java.util.List<java.util.function.Function<org.bukkit.inventory.ItemStack, @org.jspecify.annotations.Nullable Integer>> extraRules = new java.util.ArrayList<>(); // Kiterino - Custom fuel rules
++    public final java.util.List<java.util.function.Function<org.bukkit.inventory.ItemStack, @org.jspecify.annotations.Nullable Integer>> extraRules = new java.util.concurrent.CopyOnWriteArrayList<>(); // Kiterino - Custom fuel rules
  
      private FuelValues(final Object2IntSortedMap<Item> values) {
          this.values = values;
@@ -20,42 +20,44 @@ index 9af4edf9fea87325957008e2e464469d1cb8366c..37f7a552a82f6e7582ec99f036b4f585
  
      public boolean isFuel(final ItemStack itemStack) {
 -        return this.values.containsKey(itemStack.getItem());
-+        // Kiterino - Custom fuel rules
++        // Kiterino start - Custom fuel rules
 +        if (this.values.containsKey(itemStack.getItem())) {
 +            return true;
 +        }
-+        if (itemStack.isEmpty()) {
-+            return false;
-+        }
-+        var bukkitItem = itemStack.asBukkitMirror();
-+        for (var extraCheck : this.extraRules) {
-+            if (extraCheck.apply(bukkitItem) != null) {
-+                return true;
-+            }
-+        }
-+        return false;
-+        // Kiterino - Custom fuel rules
++        return getExtraBurnDuration(itemStack) != null;
++        // Kiterino end - Custom fuel rules
      }
  
      public SequencedSet<Item> fuelItems() {
-@@ -32,7 +47,19 @@ public class FuelValues {
+@@ -32,9 +38,31 @@ public class FuelValues {
      }
  
      public int burnDuration(final ItemStack itemStack) {
--        return itemStack.isEmpty() ? 0 : this.values.getInt(itemStack.getItem());
 +        // Kiterino start - Custom fuel rules
-+        if (itemStack.isEmpty()) {
-+            return 0;
++        Integer duration = getExtraBurnDuration(itemStack);
++        if (duration != null) {
++            return duration;
 +        }
-+        var bukkitItem = itemStack.asBukkitMirror();
-+        for (var extraCheck : this.extraRules) {
-+            Integer duration = extraCheck.apply(bukkitItem);
++        // Kiterino end - Custom fuel rules
+         return itemStack.isEmpty() ? 0 : this.values.getInt(itemStack.getItem());
+     }
+ 
++    // Kiterino start - Custom fuel rules
++    private @org.jspecify.annotations.Nullable Integer getExtraBurnDuration(final ItemStack itemStack) {
++        if (itemStack.isEmpty()) return null;
++        if (this.extraRules.isEmpty()) return null;
++
++        var bukkitItem = itemStack.asBukkitCopy(); // Rules must not modify the actual item
++        for (var rule : this.extraRules) {
++            Integer duration = rule.apply(bukkitItem);
 +            if (duration != null) {
 +                return duration;
 +            }
 +        }
-+        return this.values.getInt(itemStack.getItem());
-+        // Kiterino end - Custom fuel rules
-     }
- 
++        return null;
++    }
++    // Kiterino end - Custom fuel rules
++
      public static FuelValues vanillaBurnTimes(final HolderLookup.Provider registries, final FeatureFlagSet enabledFeatures) {
+         return vanillaBurnTimes(registries, enabledFeatures, 200);
+     }

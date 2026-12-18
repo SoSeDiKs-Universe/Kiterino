@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBeacon.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBeacon.java
-@@ -60,6 +_,23 @@
+@@ -60,6 +_,24 @@
          return this.getSnapshot().levels;
      }
  
@@ -13,7 +13,8 @@
 +    @Override
 +    public void setTierOverride(int tier) {
 +        com.google.common.base.Preconditions.checkArgument(tier >= -1 && tier <= 4);
-+        this.getSnapshot().levels = tier == -1 ? 0 : tier;
++        // Recompute the real tier right away, otherwise effects would stop until the next recheck
++        this.getSnapshot().levels = tier != -1 ? tier : isPlaced() ? BeaconBlockEntity.updateBase(getWorldHandle().getMinecraftWorld(), getX(), getY(), getZ()) : 0;
 +        this.getSnapshot().levelsOverride = tier;
 +        if (isPlaced() && !isSnapshot()) {
 +            BeaconBlockEntity.tick(getWorldHandle().getMinecraftWorld(), getPosition(), getHandle(), getBlockEntity());

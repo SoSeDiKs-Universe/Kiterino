@@ -9,7 +9,7 @@
              return false;
          }
  
-@@ -3489,4 +_,122 @@
+@@ -3489,4 +_,139 @@
          this.getHandle().fixedPose = false;
          this.getHandle().updatePlayerPose();
      }
@@ -51,7 +51,12 @@
 +    @Override
 +    public boolean openEnderChest(org.bukkit.block.EnderChest enderChest) {
 +        net.minecraft.world.inventory.PlayerEnderChestContainer playerEnderChestContainer = this.getHandle().getEnderChestInventory();
-+        net.minecraft.world.level.block.entity.EnderChestBlockEntity blockEntity = ((org.bukkit.craftbukkit.block.CraftEnderChest) enderChest).getBlockEntity();
++        com.google.common.base.Preconditions.checkState(enderChest.isPlaced(), "The ender chest must be placed");
++        // Use the live block entity rather than the snapshot's copy, so the active chest checks work
++        if (!(((CraftWorld) enderChest.getWorld()).getHandle().getBlockEntity(new BlockPos(enderChest.getX(), enderChest.getY(), enderChest.getZ())) instanceof net.minecraft.world.level.block.entity.EnderChestBlockEntity blockEntity)) {
++            return false;
++        }
++
 +        playerEnderChestContainer.setActiveChest(blockEntity);
 +        return this.getHandle().openMenu(new net.minecraft.world.SimpleMenuProvider((i, inventory, playerx) -> org.purpurmc.purpur.PurpurConfig.enderChestSixRows ? net.minecraft.world.level.block.EnderChestBlock.getEnderChestSixRows(i, inventory, this.getHandle(), playerEnderChestContainer) : net.minecraft.world.inventory.ChestMenu.threeRows(i, inventory, playerEnderChestContainer), net.minecraft.world.level.block.EnderChestBlock.CONTAINER_TITLE)).isPresent();
 +    }
@@ -86,8 +91,8 @@
 +        }
 +
 +        BlockPos blockPos = CraftLocation.toBlockPos(location);
-+        var mop = new net.minecraft.world.phys.BlockHitResult(CraftLocation.toVec3(location), com.google.common.base.Enums.getIfPresent(net.minecraft.core.Direction.class, blockFace.toString()).or(net.minecraft.core.Direction.UP), blockPos, false);
-+        var context = new net.minecraft.world.item.context.BlockPlaceContext(getHandle(), CraftEquipmentSlot.getHand(hand), nmsItem, mop);
++        var mop = new net.minecraft.world.phys.BlockHitResult(CraftLocation.toVec3(location), toPlaceDirection(blockFace), blockPos, false);
++        var context = new net.minecraft.world.item.context.BlockPlaceContext(craftWorld.getHandle(), getHandle(), CraftEquipmentSlot.getHand(hand), nmsItem, mop);
 +
 +        if (!craftWorld.getHandle().getBlockState(blockPos).canBeReplaced(context)) {
 +            return null;
@@ -114,21 +119,33 @@
 +            return false;
 +        }
 +
++        net.minecraft.world.level.Level level = location.getWorld() == null ? getHandle().level() : ((CraftWorld) location.getWorld()).getHandle();
 +        var nmsItem = CraftItemStack.asNMSCopy(block);
-+        var mop = new net.minecraft.world.phys.BlockHitResult(CraftLocation.toVec3(location), com.google.common.base.Enums.getIfPresent(net.minecraft.core.Direction.class, blockFace.toString()).or(net.minecraft.core.Direction.UP), CraftLocation.toBlockPos(location), false);
-+        var context = new net.minecraft.world.item.context.BlockPlaceContext(getHandle(), CraftEquipmentSlot.getHand(hand), nmsItem, mop);
++        var mop = new net.minecraft.world.phys.BlockHitResult(CraftLocation.toVec3(location), toPlaceDirection(blockFace), CraftLocation.toBlockPos(location), false);
++        var context = new net.minecraft.world.item.context.BlockPlaceContext(level, getHandle(), CraftEquipmentSlot.getHand(hand), nmsItem, mop);
 +        var result = nmsItem.useOn(context);
 +        if (!(result instanceof net.minecraft.world.InteractionResult.Success)) {
 +            return false;
 +        }
 +
 +        swingHand(hand);
-+        getWorld().playSound(location, location.getBlock().getBlockData().getSoundGroup().getPlaceSound(), 1F, 1F);
++        // The placing itself plays the sound to everyone but the player (as the client predicts it normally)
++        net.minecraft.world.level.block.SoundType soundType = level.getBlockState(context.getClickedPos()).getSoundType();
++        BlockPos placedPos = context.getClickedPos();
++        this.playSound(new Location(level.getWorld(), placedPos.getX() + 0.5, placedPos.getY() + 0.5, placedPos.getZ() + 0.5), org.bukkit.craftbukkit.CraftSound.minecraftToBukkit(soundType.getPlaceSound()), org.bukkit.SoundCategory.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
 +        if (consume && getGameMode() != GameMode.CREATIVE) {
 +            block.subtract();
 +        }
 +
 +        return true;
++    }
++
++    private static net.minecraft.core.Direction toPlaceDirection(org.bukkit.block.@Nullable BlockFace blockFace) {
++        if (blockFace == null) {
++            return net.minecraft.core.Direction.UP;
++        }
++
++        return com.google.common.base.Enums.getIfPresent(net.minecraft.core.Direction.class, blockFace.name()).or(net.minecraft.core.Direction.UP);
 +    }
 +    // Kiterino end - Block place API
  }

@@ -17,24 +17,35 @@ AreaEffectCloud.
 Co-authored-by: Dmitry Sidorov <jonmagon@gmail.com>
 
 diff --git a/net/minecraft/core/cauldron/CauldronInteractions.java b/net/minecraft/core/cauldron/CauldronInteractions.java
-index 80b4905bc7b9c67a0d4355e5de3b3cdb46fcb061..62518efa0844486aed27b98c9f9958088b6ac963 100644
+index 80b4905bc7b9c67a0d4355e5de3b3cdb46fcb061..bd6b14ba54fa8d666d82cae6dcb9dbda4f0df164 100644
 --- a/net/minecraft/core/cauldron/CauldronInteractions.java
 +++ b/net/minecraft/core/cauldron/CauldronInteractions.java
-@@ -56,7 +56,13 @@ public class CauldronInteractions {
-                     }
-                     // CraftBukkit end
-                     Item usedItem = itemInHand.getItem();
--                    player.setItemInHand(hand, ItemUtils.createFilledResult(itemInHand, player, new ItemStack(Items.GLASS_BOTTLE)));
-+                    // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
-+                    final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemInHand, ItemUtils.createFilledResult(itemInHand, player, new ItemStack(Items.GLASS_BOTTLE)));
-+                    if (event.isCancelled()) {
-+                        // doesn't seem to require updating the client
-+                        return InteractionResult.PASS; // PASS to not increment statistics
-+                    }
-+                    // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
-                     player.awardStat(Stats.USE_CAULDRON);
-                     player.awardStat(Stats.ITEM_USED.get(usedItem));
-                     // level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState()); // CraftBukkit
+@@ -86,13 +86,24 @@ public class CauldronInteractions {
+         );
+         WATER.put(Items.GLASS_BOTTLE, (state, level, pos, player, hand, itemInHand, hitDirection) -> { // Paper - add hitDirection
+             if (!level.isClientSide()) {
++                // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemInHand, PotionContents.createItemStack(Items.POTION, Potions.WATER));
++                if (event.isCancelled()) {
++                    player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                    return InteractionResult.PASS; // PASS to not increment statistics
++                }
++                final ItemStack resultItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getResultItem());
++                if (resultItem.is(itemInHand.getItem())) {
++                    player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                }
++                // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                 // CraftBukkit start
+                 if (!LayeredCauldronBlock.lowerFillLevel(state, level, pos, player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_FILL)) {
+                     return InteractionResult.SUCCESS;
+                 }
+                 // CraftBukkit end
+                 Item usedItem = itemInHand.getItem();
+-                player.setItemInHand(hand, ItemUtils.createFilledResult(itemInHand, player, PotionContents.createItemStack(Items.POTION, Potions.WATER)));
++                player.setItemInHand(hand, ItemUtils.createFilledResult(itemInHand, player, resultItem)); // Kiterino - Paper PR - Add FillBottleEvents for player and dispenser
+                 player.awardStat(Stats.USE_CAULDRON);
+                 player.awardStat(Stats.ITEM_USED.get(usedItem));
+                 // LayeredCauldronBlock.lowerFillLevel(state, level, pos); // CraftBukkit
 diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
 index aa5bebc293a73468cadf7939fd0a64822953e452..d59664335fef13ac66391c386cfde012cf8318b7 100644
 --- a/net/minecraft/core/dispenser/DispenseItemBehavior.java

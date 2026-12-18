@@ -31,6 +31,8 @@ public class KiterinoMobEffectRegistryEntity implements MobEffectRegistryEntity 
             return;
         }
 
+        // Vanilla effects have no behaviour wrapper, their behaviour can't be copied
+        this.wrapper = internal instanceof KiterinoMobEffectWrapper effectWrapper ? effectWrapper.getWrapper() : new KiterinoMobEffectBehaviourWrapper() { };
         this.category = internal.getCategory();
         this.color = internal.getColor();
     }

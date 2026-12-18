@@ -12,3 +12,12 @@
          Abilities abilities = this.player.getAbilities();
          gameModeForPlayer.updatePlayerAbilities(abilities);
      }
+@@ -362,7 +_,7 @@
+                 // Block entity data is not reset by the block acks, send after destroy prediction
+                 if (!this.captureSentBlockEntities) {
+                     BlockEntity blockEntity = this.level.getBlockEntity(pos);
+-                    if (blockEntity != null) {
++                    if (blockEntity != null && !(blockEntity.getBlockState().getBlock() instanceof me.sosedik.kiterino.world.block.KiterinoBlock)) { // Kiterino - Hide custom block entities - Injecting custom blocks
+                         this.player.connection.send(blockEntity.getUpdatePacket());
+                     }
+                 } else {

@@ -1,6 +1,6 @@
 --- a/src/main/java/io/papermc/paper/event/player/AsyncPlayerSpawnLocationEvent.java
 +++ b/src/main/java/io/papermc/paper/event/player/AsyncPlayerSpawnLocationEvent.java
-@@ -24,10 +_,22 @@
+@@ -24,10 +_,23 @@
      private final PlayerConfigurationConnection connection;
      private final boolean newPlayer;
      private Location spawnLocation;
@@ -15,6 +15,7 @@
 +        this(connection, spawnLocation, newPlayer, null, null);
 +    }
 +
++    @ApiStatus.Internal
 +    public AsyncPlayerSpawnLocationEvent(final PlayerConfigurationConnection connection, final Location spawnLocation, final boolean newPlayer, @org.jspecify.annotations.Nullable Location initialLocation, @org.jspecify.annotations.Nullable String initialDimensionId) {
          super(true);
 +        this.initialLocation = initialLocation == null ? spawnLocation.clone() : initialLocation;

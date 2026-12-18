@@ -1,15 +1,18 @@
 --- a/src/main/java/org/bukkit/block/Furnace.java
 +++ b/src/main/java/org/bukkit/block/Furnace.java
-@@ -135,4 +_,13 @@
+@@ -135,4 +_,16 @@
      @NotNull
      @Override
      public FurnaceInventory getSnapshotInventory();
 +
 +    // Kiterino start - Drop stored experience API for furnaces
 +    /**
-+     * Drop stored experience and award used recipes
++     * Drops the stored experience and clears the used recipes.
++     * <p>
++     * If a player is provided, the used recipes are also awarded to them,
++     * and the experience orbs are spawned at their position.
 +     *
-+     * @param player player
++     * @param player player to award the used recipes to, or {@code null} to only drop the experience at the furnace
 +     */
 +    void awardUsedRecipesAndPopExperience(org.bukkit.entity.@org.jetbrains.annotations.Nullable Player player);
 +    // Kiterino end - Drop stored experience API for furnaces

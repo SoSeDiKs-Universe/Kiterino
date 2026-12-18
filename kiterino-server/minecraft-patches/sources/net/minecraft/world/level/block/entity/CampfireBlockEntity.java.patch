@@ -41,9 +41,9 @@
 +
 +        BlockPos below = pos.below();
 +        if (level.isOutsideBuildHeight(below.getY()) || net.minecraft.world.level.block.FallingBlock.isFree(level.getBlockState(below))) {
-+            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-+            level.addFreshEntity(new net.minecraft.world.entity.item.FallingBlockEntity(level, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, state));
-+            return true;
++            // Fires EntityChangeBlockEvent, leaves water behind if waterlogged and updates neighbours
++            net.minecraft.world.entity.item.FallingBlockEntity.fall(level, pos, state);
++            return level.getBlockState(pos) != state;
 +        }
 +
 +        return false;

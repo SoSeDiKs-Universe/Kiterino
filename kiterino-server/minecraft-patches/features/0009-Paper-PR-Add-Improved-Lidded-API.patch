@@ -6,7 +6,7 @@ Subject: [PATCH] Paper PR - Add Improved Lidded API
 https://github.com/PaperMC/Paper/pull/11814
 
 diff --git a/net/minecraft/world/level/block/entity/ContainerOpenersCounter.java b/net/minecraft/world/level/block/entity/ContainerOpenersCounter.java
-index 52737172ccfa0c7c977e4f2fe1db242e0bb92d25..39502867a2e76580cd674570aacf5aabead53812 100644
+index 52737172ccfa0c7c977e4f2fe1db242e0bb92d25..3c2b246fbfa4be6b5b212a60a6737df7cab33bed 100644
 --- a/net/minecraft/world/level/block/entity/ContainerOpenersCounter.java
 +++ b/net/minecraft/world/level/block/entity/ContainerOpenersCounter.java
 @@ -16,20 +16,7 @@ public abstract class ContainerOpenersCounter {
@@ -31,7 +31,7 @@ index 52737172ccfa0c7c977e4f2fe1db242e0bb92d25..39502867a2e76580cd674570aacf5aab
  
      protected abstract void onOpen(final Level level, final BlockPos pos, final BlockState blockState);
  
-@@ -37,16 +24,67 @@ public abstract class ContainerOpenersCounter {
+@@ -37,25 +24,88 @@ public abstract class ContainerOpenersCounter {
  
      protected abstract void openerCountChanged(final Level level, final BlockPos pos, final BlockState blockState, int previous, int current);
  
@@ -100,18 +100,18 @@ index 52737172ccfa0c7c977e4f2fe1db242e0bb92d25..39502867a2e76580cd674570aacf5aab
 -        final LivingEntity entity, final Level level, final BlockPos pos, final BlockState blockState, final double maxInteractionRange
 +        final @javax.annotation.Nullable LivingEntity entity, final Level level, final BlockPos pos, final BlockState blockState, final double maxInteractionRange // Kiterino - Paper PR - Make entity nullable for New Lidded API
      ) {
-         // Paper start - delay open/close callbacks
-         if (this.delayCallbacks()) {
-@@ -54,8 +92,20 @@ public abstract class ContainerOpenersCounter {
-             return;
-         }
-         // Paper end - delay open/close callbacks
 +        // Paper start - Call PlayerLiddedOpenEvent
 +        if (entity instanceof net.minecraft.server.level.ServerPlayer player && !org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerLiddedOpenEvent(player, level, pos)) {
 +            this.cancelledPlayers.add(player);
 +            return;
 +        }
 +        // Paper end - Call PlayerLiddedOpenEvent
+         // Paper start - delay open/close callbacks
+         if (this.delayCallbacks()) {
+             scheduleRecheck(level, pos, blockState, 1);
+             return;
+         }
+         // Paper end - delay open/close callbacks
 +        if (this.openCount == 0 && this.apiLidMode == io.papermc.paper.block.LidMode.CLOSED_UNTIL_NOT_VIEWED) {
 +            this.apiLidMode = io.papermc.paper.block.LidMode.DEFAULT;
 +            stopForceLiddedLidClose(level, pos, blockState);
@@ -160,7 +160,7 @@ index 52737172ccfa0c7c977e4f2fe1db242e0bb92d25..39502867a2e76580cd674570aacf5aab
          // Paper start - Call BlockRedstoneEvent
          if (blockState.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)) {
              int oldCurrent = Math.clamp(previous, 0, 15);
-@@ -126,13 +194,22 @@ public abstract class ContainerOpenersCounter {
+@@ -126,13 +194,32 @@ public abstract class ContainerOpenersCounter {
          List<ContainerUser> containerUsers = this.getEntitiesWithContainerOpen(level, pos);
          this.maxInteractionRange = 0.0;
  
@@ -176,16 +176,41 @@ index 52737172ccfa0c7c977e4f2fe1db242e0bb92d25..39502867a2e76580cd674570aacf5aab
 -        int openCount = containerUsers.size();
 -        if (this.opened) openCount++; // CraftBukkit - add dummy count from API
 -        int prevCount = this.openCount;
++        // Kiterino start - Paper PR - Add Improved Lidded API - Revert *_UNTIL_* modes here, as delayed counters skip the checks in increment/decrementOpeners
++        boolean wasForceClosed = this.apiLidMode == io.papermc.paper.block.LidMode.CLOSED_UNTIL_NOT_VIEWED || this.apiLidMode == io.papermc.paper.block.LidMode.FORCED_CLOSED;
++        if (this.apiLidMode == io.papermc.paper.block.LidMode.OPEN_UNTIL_VIEWED && !containerUsers.isEmpty()) {
++            this.apiLidMode = io.papermc.paper.block.LidMode.DEFAULT;
++        } else if (this.apiLidMode == io.papermc.paper.block.LidMode.CLOSED_UNTIL_NOT_VIEWED && containerUsers.isEmpty()) {
++            this.apiLidMode = io.papermc.paper.block.LidMode.DEFAULT;
++        }
++        // Kiterino end - Paper PR - Add Improved Lidded API - Revert *_UNTIL_* modes here, as delayed counters skip the checks in increment/decrementOpeners
++
 +        // Paper Start - Replace with Add Improved Lidded API
 +        boolean forceClosed = this.apiLidMode == io.papermc.paper.block.LidMode.CLOSED_UNTIL_NOT_VIEWED || this.apiLidMode == io.papermc.paper.block.LidMode.FORCED_CLOSED;
 +        boolean forceOpened = this.apiLidMode == io.papermc.paper.block.LidMode.OPEN_UNTIL_VIEWED || this.apiLidMode == io.papermc.paper.block.LidMode.FORCED_OPEN;
-+        int openCount = forceClosed ? 0 : containerUsers.size() + (forceOpened ? 1 : 0);
++        int trueOpenCount = containerUsers.size() + (forceOpened ? 1 : 0); // Kiterino - Paper PR - Add Improved Lidded API - Keep tracking viewers while forced closed
++        int openCount = forceClosed ? 0 : trueOpenCount; // Kiterino - Paper PR - Add Improved Lidded API - Keep tracking viewers while forced closed
 +        // if (this.opened) openCount++; // CraftBukkit - add dummy count from API
-+        int prevCount = forceClosed ? 0 : this.openCount;
++        int prevCount = wasForceClosed ? 0 : this.openCount; // Kiterino - Paper PR - Add Improved Lidded API - The lid was visually closed
 +        // Paper End - Replace with Add Improved Lidded API
          if (prevCount != openCount) {
              // Paper start - Call BlockRedstoneEvent
              if (blockState.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)) {
+@@ -155,11 +242,12 @@ public abstract class ContainerOpenersCounter {
+                 level.gameEvent(null, GameEvent.CONTAINER_CLOSE, pos);
+             }
+ 
+-            this.openCount = openCount;
++            // this.openCount = openCount; // Kiterino - Paper PR - Add Improved Lidded API - Keep tracking viewers while forced closed
+         }
++        this.openCount = trueOpenCount; // Kiterino - Paper PR - Add Improved Lidded API - Keep tracking viewers while forced closed
+ 
+         this.openerCountChanged(level, pos, blockState, prevCount, openCount);
+-        if (openCount > 0) {
++        if (trueOpenCount > 0) { // Kiterino - Paper PR - Add Improved Lidded API - Keep tracking viewers while forced closed
+             scheduleRecheck(level, pos, blockState);
+         }
+     }
 diff --git a/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java b/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
 index d1a2e671509b51f0bfad1633b1cdc2be671fca81..bb0fe2c93e6c5b16d36bfb8106fa4fb657ca0cbc 100644
 --- a/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java

@@ -30,7 +30,7 @@
 +    // Kiterino start - More resource pack API
 +    @Override
 +    public ResourcePack createResourcePack(UUID uuid, String url, String hash, boolean required, net.kyori.adventure.text.Component prompt) {
-+        return new CraftResourcePack(new MinecraftServer.ServerResourcePackInfo(uuid, url, hash, required, io.papermc.paper.adventure.PaperAdventure.asVanilla(prompt)));
++        return new CraftResourcePack(new MinecraftServer.ServerResourcePackInfo(uuid, url, hash == null ? "" : hash, required, io.papermc.paper.adventure.PaperAdventure.asVanilla(prompt)));
 +    }
 +
 +    @Override

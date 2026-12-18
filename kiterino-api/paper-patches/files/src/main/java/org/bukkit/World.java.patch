@@ -6,13 +6,13 @@
  
 +    // Kiterino start - Allow individual chunk refresh
 +    /**
-+     * Resends the {@link Chunk} to all clients
++     * Resends the {@link Chunk} to the given players.
++     * Players that are not tracking the chunk are skipped.
 +     *
 +     * @param x X-coordinate of the chunk
 +     * @param z Z-coordinate of the chunk
-+     * @param players players
++     * @param players players to resend the chunk to
 +     * @return Whether the chunk was actually refreshed
-+     *
 +     */
 +    boolean refreshChunk(int x, int z, @NotNull Collection<Player> players);
 +    // Kiterino end - Allow individual chunk refresh

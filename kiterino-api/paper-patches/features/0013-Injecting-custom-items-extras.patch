@@ -5,7 +5,7 @@ Subject: [PATCH] Injecting custom items extras
 
 
 diff --git a/src/main/java/org/bukkit/Registry.java b/src/main/java/org/bukkit/Registry.java
-index 6fb4522267fc9d73f70369895374fdf4ce605ae7..b7561e869fd414aec848c14ec64dd93db85d0474 100644
+index 6fb4522267fc9d73f70369895374fdf4ce605ae7..71facdb88822db83f88cefdcd13792513a6b2351 100644
 --- a/src/main/java/org/bukkit/Registry.java
 +++ b/src/main/java/org/bukkit/Registry.java
 @@ -604,7 +604,7 @@ public interface Registry<T extends Keyed> extends Iterable<T> {
@@ -13,7 +13,7 @@ index 6fb4522267fc9d73f70369895374fdf4ce605ae7..b7561e869fd414aec848c14ec64dd93d
              }
  
 -            this.map = builder.build();
-+            this.map = new java.util.HashMap<>(builder.build()); // Kiterino - Use modifiable HashMap - Injecting custom items
++            this.map = new java.util.LinkedHashMap<>(builder.build()); // Kiterino - Use modifiable HashMap - Injecting custom items
              this.type = type;
          }
  

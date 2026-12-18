@@ -7,7 +7,7 @@
 +        // Kiterino start - Data components API improvements
 +        @Override
 +        public List<Component> getLines() {
-+            return this.lines;
++            return java.util.Collections.unmodifiableList(this.lines);
 +        }
 +
 +        @Override

@@ -5,10 +5,10 @@ Subject: [PATCH] Default pickup loot in summon
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 33af597bc96cc3a7712c03445e827fa1bb43f0d2..937ca14a1d58688d8113e552f78d1e57b0285604 100644
+index fee4df3f8c9366b389872d4a23ef671cc38cb544..1bf9fe4e4494007350e1d9ddc438a14cb979f70b 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4844,6 +4844,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4847,6 +4847,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          return false;
      }
  
@@ -89,7 +89,7 @@ index 3e8d585b4b2bb57ec6ec5943594670601ba644cd..e245596e6dc577949bbe3063f58770d5
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/animal/panda/Panda.java b/net/minecraft/world/entity/animal/panda/Panda.java
-index c84d6d8ebaa046c45b30d0bd1c22e053fb2af8ab..54f110c4a069a8b31b3488717ad44119d9817528 100644
+index c84d6d8ebaa046c45b30d0bd1c22e053fb2af8ab..c96dc4515b6feefb8a29e17fba568d6981324f3d 100644
 --- a/net/minecraft/world/entity/animal/panda/Panda.java
 +++ b/net/minecraft/world/entity/animal/panda/Panda.java
 @@ -112,6 +112,13 @@ public class Panda extends Animal {
@@ -106,6 +106,18 @@ index c84d6d8ebaa046c45b30d0bd1c22e053fb2af8ab..54f110c4a069a8b31b3488717ad44119
      // Purpur start - Ridables
      @Override
      public boolean isRidable() {
+@@ -318,6 +325,11 @@ public class Panda extends Animal {
+         super.readAdditionalSaveData(input);
+         this.setMainGene(input.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+         this.setHiddenGene(input.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
++        // Kiterino start - Default pickup loot in summon
++        if (input.read("CanPickUpLoot", com.mojang.serialization.Codec.BOOL).isEmpty()) {
++            this.setCanPickUpLoot(this.getCanPickUpLootDefault()); // re-evaluate now that the age is loaded
++        }
++        // Kiterino end - Default pickup loot in summon
+     }
+ 
+     @Override
 diff --git a/net/minecraft/world/entity/monster/illager/Pillager.java b/net/minecraft/world/entity/monster/illager/Pillager.java
 index ed9052bfa3b9c19ffcc54d74a7a24c36ba476812..8901c619aa9d2700b5e1d2c12fc9d179596baf92 100644
 --- a/net/minecraft/world/entity/monster/illager/Pillager.java

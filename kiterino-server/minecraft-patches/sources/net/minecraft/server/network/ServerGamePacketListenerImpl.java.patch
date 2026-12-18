@@ -1,5 +1,14 @@
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -2124,7 +_,7 @@
+ 
+                         this.player.gameMode.capturedBlockEntity = false;
+                         BlockEntity blockEntity = this.player.level().getBlockEntity(pos);
+-                        if (blockEntity != null) {
++                        if (blockEntity != null && !(blockEntity.getBlockState().getBlock() instanceof me.sosedik.kiterino.world.block.KiterinoBlock)) { // Kiterino - Hide custom block entities - Injecting custom blocks
+                             this.player.connection.send(blockEntity.getUpdatePacket());
+                         }
+                     }
 @@ -3452,7 +_,7 @@
                          this.player.containerMenu.setRemoteSlotUnsafe(e.getIntKey(), e.getValue());
                      }

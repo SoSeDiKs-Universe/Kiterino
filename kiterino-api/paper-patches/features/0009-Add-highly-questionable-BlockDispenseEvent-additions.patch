@@ -5,7 +5,7 @@ Subject: [PATCH] Add highly questionable BlockDispenseEvent additions
 
 
 diff --git a/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java b/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java
-index 5aea3be601216cb8076dd571bce34d3c40a8f33d..a7b5c4e4ba014a531fafc33e3a1fa89aed537fa5 100644
+index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b346934955db15 100644
 --- a/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java
 +++ b/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java
 @@ -20,6 +20,10 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
@@ -19,11 +19,13 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..a7b5c4e4ba014a531fafc33e3a1fa89a
  
      private boolean cancelled;
  
-@@ -44,11 +48,16 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
+@@ -44,11 +48,18 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
  
      /**
       * Sets the item being dispensed.
-+     * <p>This will reset the leftover item and override the dispense logic.
++     * <p>This will reset the dispensed and leftover items to their defaults.
++     * If the new item differs from the original one, dispensing is handed over
++     * to the dispense behavior of {@link #getDispensedItem()}.
       *
       * @param item the item being dispensed
       */
@@ -36,13 +38,14 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..a7b5c4e4ba014a531fafc33e3a1fa89a
      }
  
      /**
-@@ -73,6 +82,44 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
+@@ -73,6 +84,51 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
          this.velocity = velocity.clone();
      }
  
 +    // Kiterino start - More BlockDispenseEvent API
 +    /**
-+     * Gets the dispensed item
++     * Gets the item whose dispense behavior is used if {@link #setItem(ItemStack)} changed the item.
++     * Defaults to {@link #getItem()}.
 +     *
 +     * @return dispensed item
 +     */
@@ -51,27 +54,33 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..a7b5c4e4ba014a531fafc33e3a1fa89a
 +    }
 +
 +    /**
-+     * Sets the item being dispensed
++     * Sets the item whose dispense behavior is used if {@link #setItem(ItemStack)} changed the item.
 +     *
-+     * @param item the item being dispensed
++     * @param item the item being dispensed, or {@code null} to use {@link #getItem()}
 +     */
 +    public void setDispensedItem(@org.jetbrains.annotations.Nullable ItemStack item) {
 +        this.dispensedItem = item;
 +    }
 +
 +    /**
-+     * Gets the leftover item¸ placed into the dispenser instead of dropping
++     * Gets the leftover item, placed into the dispenser (or dropped if it doesn't fit)
++     * after the dispensed item is used up, e.g., an empty bucket after placing water.
++     * <p>
++     * {@code null} means the dispense behavior uses its default leftover;
++     * an empty item means nothing is left over.
++     * Some behaviors pre-set this before the event is called.
 +     *
-+     * @return the leftover item
++     * @return the leftover item, or {@code null} for the default
 +     */
 +    public @org.jetbrains.annotations.Nullable ItemStack getLeftoverItem() {
 +        return this.leftoverItem;
 +    }
 +
 +    /**
-+     * Sets the leftover item¸ placed into the dispenser instead of dropping
++     * Sets the leftover item, placed into the dispenser (or dropped if it doesn't fit)
++     * after the dispensed item is used up.
 +     *
-+     * @param leftoverItem item
++     * @param leftoverItem the leftover item, {@code null} for the default, or an empty item for none
 +     */
 +    public void setLeftoverItem(@org.jetbrains.annotations.Nullable ItemStack leftoverItem) {
 +        this.leftoverItem = leftoverItem;

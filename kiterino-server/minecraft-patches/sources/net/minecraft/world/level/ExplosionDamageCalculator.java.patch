@@ -1,12 +1,13 @@
 --- a/net/minecraft/world/level/ExplosionDamageCalculator.java
 +++ b/net/minecraft/world/level/ExplosionDamageCalculator.java
-@@ -11,6 +_,14 @@
+@@ -11,6 +_,15 @@
      public Optional<Float> getBlockExplosionResistance(
          final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid
      ) {
 +        // Kiterino start - Allow explosions in fluids
 +        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel && serverLevel.kiterinoConfig.explosionsInFluids) {
-+            if (block.isAir() || !fluid.isEmpty()) {
++            // Liquids don't resist the blast, but waterlogged blocks keep their own resistance
++            if (block.isAir() || block.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
 +                return Optional.empty();
 +            }
 +            return Optional.of(block.getBlock().getExplosionResistance());

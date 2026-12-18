@@ -24,7 +24,7 @@
      }
  
      /**
-@@ -298,4 +_,50 @@
+@@ -298,4 +_,52 @@
      public String toString() {
          return "Note{" + getTone().toString() + (isSharped() ? "#" : "") + "}";
      }
@@ -39,39 +39,41 @@
 +        return this.color;
 +    }
 +
-+    private static @NotNull net.kyori.adventure.text.format.TextColor getColor(int note) {
-+        return switch (note) {
-+            case 0 -> fromHex("#77D700");
-+            case 1 -> fromHex("#95C000");
-+            case 2 -> fromHex("#B2A500");
-+            case 3 -> fromHex("#CC8600");
-+            case 4 -> fromHex("#E26500");
-+            case 5 -> fromHex("#F34100");
-+            case 6 -> fromHex("#FC1E00");
-+            case 7 -> fromHex("#FE000F");
-+            case 8 -> fromHex("#F70033");
-+            case 9 -> fromHex("#E8005A");
-+            case 10 -> fromHex("#CF0083");
-+            case 11 -> fromHex("#AE00A9");
-+            case 12 -> fromHex("#8600CC");
-+            case 13 -> fromHex("#5B00E7");
-+            case 14 -> fromHex("#2D00F9");
-+            case 15 -> fromHex("#020AFE");
-+            case 16 -> fromHex("#0037F6");
-+            case 17 -> fromHex("#0068E0");
-+            case 18 -> fromHex("#009ABC");
-+            case 19 -> fromHex("#00C68D");
-+            case 20 -> fromHex("#00E958");
-+            case 21 -> fromHex("#00FC21");
-+            case 22 -> fromHex("#1FFC00");
-+            case 23 -> fromHex("#59E800");
-+            case 24 -> fromHex("#94C100");
-+            default -> throw new IllegalArgumentException("Unknown note: " + note);
-+        };
-+    }
++    private static final int[] NOTE_COLORS = {
++        0x77D700, // 0
++        0x95C000, // 1
++        0xB2A500, // 2
++        0xCC8600, // 3
++        0xE26500, // 4
++        0xF34100, // 5
++        0xFC1E00, // 6
++        0xFE000F, // 7
++        0xF70033, // 8
++        0xE8005A, // 9
++        0xCF0083, // 10
++        0xAE00A9, // 11
++        0x8600CC, // 12
++        0x5B00E7, // 13
++        0x2D00F9, // 14
++        0x020AFE, // 15
++        0x0037F6, // 16
++        0x0068E0, // 17
++        0x009ABC, // 18
++        0x00C68D, // 19
++        0x00E958, // 20
++        0x00FC21, // 21
++        0x1FFC00, // 22
++        0x59E800, // 23
++        0x94C100, // 24
++    };
++    private static final net.kyori.adventure.text.format.TextColor[] NOTE_TEXT_COLORS = java.util.Arrays.stream(NOTE_COLORS).mapToObj(net.kyori.adventure.text.format.TextColor::color).toArray(net.kyori.adventure.text.format.TextColor[]::new);
 +
-+    private static @NotNull net.kyori.adventure.text.format.TextColor fromHex(@NotNull String hex) {
-+        return java.util.Objects.requireNonNull(net.kyori.adventure.text.format.TextColor.fromHexString(hex));
++    private static @NotNull net.kyori.adventure.text.format.TextColor getColor(int note) {
++        if (note < 0 || note >= NOTE_TEXT_COLORS.length) {
++            throw new IllegalArgumentException("Unknown note: " + note);
++        }
++
++        return NOTE_TEXT_COLORS[note];
 +    }
 +    // Kiterino end - Note color API
  }

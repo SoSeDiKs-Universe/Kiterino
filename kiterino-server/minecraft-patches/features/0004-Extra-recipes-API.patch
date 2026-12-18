@@ -151,3 +151,38 @@ index 40d72718798a577edcfec21dfce43dabdd81bd17..271c8694fd4eb4bf6550913bd3feeb03
  
          return recipe;
      }
+diff --git a/net/minecraft/world/item/crafting/TransmuteRecipe.java b/net/minecraft/world/item/crafting/TransmuteRecipe.java
+index 6e7292aa9db776f36b6d49024997fc44821a445b..1057bdc03e14f0fffda0d32af505a829fc7b2c6f 100644
+--- a/net/minecraft/world/item/crafting/TransmuteRecipe.java
++++ b/net/minecraft/world/item/crafting/TransmuteRecipe.java
+@@ -60,6 +60,7 @@ public class TransmuteRecipe extends NormalCraftingRecipe {
+     private final MinMaxBounds.Ints materialCount;
+     private final ItemStackTemplate result;
+     private final boolean addMaterialCountToResult;
++    public boolean special = false; // Kiterino - Extra recipes API
+ 
+     public TransmuteRecipe(
+         final Recipe.CommonInfo commonInfo,
+@@ -201,10 +202,21 @@ public class TransmuteRecipe extends NormalCraftingRecipe {
+         return this.materialCount.max().orElse(8);
+     }
+ 
++    // Kiterino start - Extra recipes API
++    @Override
++    public boolean isSpecial() {
++        return this.special;
++    }
++    // Kiterino end - Extra recipes API
++
+     // CraftBukkit start
+     @Override
+     public org.bukkit.inventory.Recipe toBukkitRecipe(org.bukkit.NamespacedKey id) {
+-        return new org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe(id, org.bukkit.craftbukkit.inventory.CraftItemType.minecraftToBukkit(this.result.item().value()), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.input), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.material));
++        // Kiterino start - Extra recipes API
++        org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe recipe = new org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe(id, org.bukkit.craftbukkit.inventory.CraftItemType.minecraftToBukkit(this.result.item().value()), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.input), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.material));
++        recipe.setSpecial(isSpecial());
++        return recipe;
++        // Kiterino end - Extra recipes API
+     }
+     // CraftBukkit end
+ 

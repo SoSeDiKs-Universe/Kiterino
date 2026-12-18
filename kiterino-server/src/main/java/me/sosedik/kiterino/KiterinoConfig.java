@@ -14,7 +14,11 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 
 @SuppressWarnings("unused")
@@ -93,6 +97,10 @@ public final class KiterinoConfig {
         Bukkit.getLogger().log(level, s);
     }
 
+    public static void log(Level level, String s, Throwable throwable) {
+        Bukkit.getLogger().log(level, s, throwable);
+    }
+
     public static void set(YamlConfiguration config, String path, @Nullable Object val, String... comments) {
         config.addDefault(path, val);
         config.set(path, val);
@@ -134,18 +142,91 @@ public final class KiterinoConfig {
     // Kiterino start - Item Modifiers API
     public static boolean itemModifiersLogMissingIds;
     public static boolean disableCraftableRecipes;
-    public static final List<NamespacedKey> itemModifiersOrder = new ArrayList<>();
+    public static volatile ItemModifiersOrder itemModifiersOrder = new ItemModifiersOrder(List.of(), Map.of());
     private static void itemModifiers() {
         itemModifiersLogMissingIds = getBoolean(config, "item-modifiers.log-missing-ids", true, "Whether to log the id if the item modifier's id is missing in modification order");
         disableCraftableRecipes = getBoolean(config, "item-modifiers.disable-craftable-recipes", false, "Disables the recipe book from showing craftable recipes");
-        getList(config, "item-modifiers.modification-order", List.<String>of(), "List of item modifier ids, determines modification order").forEach(id -> {
+        List<NamespacedKey> ids = new ArrayList<>();
+        Map<NamespacedKey, ItemModifiersOrder.EmptyLine> emptyLines = new HashMap<>();
+        for (Object entry : getList(config, "item-modifiers.modification-order", List.<String>of(), "List of item modifier ids, determines modification order")) {
+            String id = String.valueOf(entry);
             if (id.startsWith("empty_line|")) {
                 String[] parts = id.split("\\|");
-                itemModifiersOrder.add(new NamespacedKey("empty_line", parts[1].replace(":", "-") + "-" + parts[2].replace(":", "-")));
-                return;
+                NamespacedKey after = parts.length == 3 ? NamespacedKey.fromString(parts[1]) : null;
+                NamespacedKey before = parts.length == 3 ? NamespacedKey.fromString(parts[2]) : null;
+                if (after == null || before == null) {
+                    log(Level.SEVERE, "Invalid item modifier empty line entry, expected \"empty_line|<modifier id>|<modifier id>\": " + id);
+                    continue;
+                }
+
+                NamespacedKey lineId = new NamespacedKey(ItemModifiersOrder.EMPTY_LINE_NAMESPACE, "line_" + emptyLines.size());
+                emptyLines.put(lineId, new ItemModifiersOrder.EmptyLine(after, before));
+                ids.add(lineId);
+                continue;
             }
-            itemModifiersOrder.add(NamespacedKey.fromString(id));
-        });
+
+            NamespacedKey modifierId = NamespacedKey.fromString(id);
+            if (modifierId == null) {
+                log(Level.SEVERE, "Invalid item modifier id in modification order: " + id);
+                continue;
+            }
+
+            ids.add(modifierId);
+        }
+
+        // Keep modifiers that were forced into the order at runtime (config reloads)
+        ItemModifiersOrder previous = itemModifiersOrder;
+        for (NamespacedKey forcedId : previous.forcedIds()) {
+            if (!ids.contains(forcedId)) {
+                ids.add(forcedId);
+            }
+        }
+        itemModifiersOrder = new ItemModifiersOrder(List.copyOf(ids), Map.copyOf(emptyLines), previous.forcedIds());
+    }
+
+    /**
+     * Appends the modifier to the end of the modification order, if it's missing there.
+     *
+     * @param modifierId modifier id
+     * @return whether the modifier was missing and has been added
+     */
+    public static synchronized boolean forceItemModifier(NamespacedKey modifierId) {
+        ItemModifiersOrder order = itemModifiersOrder;
+        if (order.ids().contains(modifierId)) {
+            return false;
+        }
+
+        List<NamespacedKey> ids = new ArrayList<>(order.ids());
+        ids.add(modifierId);
+        Set<NamespacedKey> forcedIds = new HashSet<>(order.forcedIds());
+        forcedIds.add(modifierId);
+        itemModifiersOrder = new ItemModifiersOrder(List.copyOf(ids), order.emptyLines(), Set.copyOf(forcedIds));
+        return true;
+    }
+
+    /**
+     * Immutable item modifiers order.
+     *
+     * @param ids modifier ids in order, including synthetic {@link #EMPTY_LINE_NAMESPACE} ids
+     * @param emptyLines empty lines mapped by their synthetic ids
+     * @param forcedIds ids that weren't present in config, but were forced in at runtime
+     */
+    public record ItemModifiersOrder(List<NamespacedKey> ids, Map<NamespacedKey, EmptyLine> emptyLines, Set<NamespacedKey> forcedIds) {
+
+        public static final String EMPTY_LINE_NAMESPACE = "empty_line";
+
+        public ItemModifiersOrder(List<NamespacedKey> ids, Map<NamespacedKey, EmptyLine> emptyLines) {
+            this(ids, emptyLines, Set.of());
+        }
+
+        /**
+         * Empty line between the lore added by two modifiers.
+         *
+         * @param after modifier whose lore goes before the line
+         * @param before modifier whose lore goes after the line
+         */
+        public record EmptyLine(NamespacedKey after, NamespacedKey before) {}
+
     }
     // Kiterino end - Item Modifiers API
 
@@ -182,9 +263,10 @@ public final class KiterinoConfig {
     // Kiterino end - Less limited recipe matcher
 
     // Kiterino start - No collision for leaves
-    public static boolean noCollisionForLeaves = true; // TODO init before bootstrap
+    public static boolean noCollisionForLeaves = false; // Read early in Main, as block properties are set during bootstrap
     private static void noCollisionForLeaves() {
-        noCollisionForLeaves = getBoolean(config, "blocks.leaves.disable-collision", false, "Disable server-side collision for leaves");
+        // Only writes the default; the value itself can't change after bootstrap
+        getBoolean(config, "blocks.leaves.disable-collision", false, "Disable server-side collision for leaves (requires a restart)");
     }
     // Kiterino end - No collision for leaves
 

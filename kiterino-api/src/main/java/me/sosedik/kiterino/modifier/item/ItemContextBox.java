@@ -130,7 +130,9 @@ public class ItemContextBox {
                 lore = ItemLore.lore().addLine(line).build();
             }
             this.item.setData(DataComponentTypes.LORE, lore);
-        } catch (IllegalArgumentException _) { }
+        } catch (IllegalArgumentException e) {
+            logDroppedLore(e);
+        }
     }
 
     /**
@@ -150,7 +152,9 @@ public class ItemContextBox {
                 lore = ItemLore.lore().addLine(line).build();
             }
             this.item.setData(DataComponentTypes.LORE, lore);
-        } catch (IllegalArgumentException _) { }
+        } catch (IllegalArgumentException e) {
+            logDroppedLore(e);
+        }
     }
 
     /**
@@ -178,7 +182,13 @@ public class ItemContextBox {
                 lore = ItemLore.lore().addLines(lines).build();
             }
             this.item.setData(DataComponentTypes.LORE, lore);
-        } catch (IllegalArgumentException _) { }
+        } catch (IllegalArgumentException e) {
+            logDroppedLore(e);
+        }
+    }
+
+    private void logDroppedLore(IllegalArgumentException e) {
+        org.bukkit.Bukkit.getLogger().fine("Dropped lore line(s) for " + this.item.getType() + ": " + e.getMessage());
     }
 
     /**

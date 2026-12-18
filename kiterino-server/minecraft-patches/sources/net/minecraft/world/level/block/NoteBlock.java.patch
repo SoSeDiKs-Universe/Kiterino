@@ -1,22 +1,21 @@
 --- a/net/minecraft/world/level/block/NoteBlock.java
 +++ b/net/minecraft/world/level/block/NoteBlock.java
-@@ -41,6 +_,8 @@
+@@ -41,6 +_,7 @@
      public static final IntegerProperty NOTE = BlockStateProperties.NOTE;
      public static final int NOTE_VOLUME = 3;
  
-+    private @Nullable Player lastPlayedBy = null; // Kiterino - Add player to NotePlayEvent
 +
      @Override
      public MapCodec<NoteBlock> codec() {
          return CODEC;
-@@ -108,12 +_,26 @@
+@@ -108,12 +_,25 @@
      }
  
      private void playNote(final @Nullable Entity source, final BlockState state, final Level level, final BlockPos pos) {
 -        if (level.purpurConfig.noteBlockIgnoreAbove || state.getValue(INSTRUMENT).worksAboveNoteBlock() || level.getBlockState(pos.above()).isAir()) { // Purpur - Config to allow Note Block sounds when blocked
+-            level.blockEvent(pos, this, 0, 0);
 +        if (level.purpurConfig.noteBlockIgnoreAbove || state.getValue(INSTRUMENT).worksAboveNoteBlock() || (level.kiterinoConfig.noteBlockAirOnAnySide && hasAir(level, pos)) || level.getBlockState(pos.above()).isAir()) { // Purpur - Config to allow Note Block sounds when blocked // Kiterino - Note blocks require air on any side
-+            if (source instanceof Player player) this.lastPlayedBy = player; // Kiterino - Add player to NotePlayEvent
-             level.blockEvent(pos, this, 0, 0);
++            level.blockEvent(pos, this, 0, source instanceof Player player ? player.getId() + 1 : 0); // Kiterino - Add player to NotePlayEvent - Block instances are shared, so pass the player along with the event
              level.gameEvent(source, GameEvent.NOTE_BLOCK_PLAY, pos);
          }
      }
@@ -59,8 +58,8 @@
          NoteBlockInstrument instrument = state.getValue(INSTRUMENT);
          // Paper start - move NotePlayEvent call to fix instrument/note changes
 -        org.bukkit.event.block.NotePlayEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callNotePlayEvent(level, pos, instrument, state.getValue(NOTE));
-+        org.bukkit.event.block.NotePlayEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callNotePlayEvent(level, pos, instrument, state.getValue(NOTE), this.lastPlayedBy); // Kiterino - Add player to NotePlayEvent
-+        this.lastPlayedBy = null; // Kiterino - Add player to NotePlayEvent
++        Player player = b1 > 0 && level.getEntity(b1 - 1) instanceof Player p ? p : null; // Kiterino - Add player to NotePlayEvent
++        org.bukkit.event.block.NotePlayEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callNotePlayEvent(level, pos, instrument, state.getValue(NOTE), player); // Kiterino - Add player to NotePlayEvent
          if (event.isCancelled()) return false;
          // Paper end - move NotePlayEvent call to fix instrument/note changes
          float pitch;

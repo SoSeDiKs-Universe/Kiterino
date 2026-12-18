@@ -1,10 +1,15 @@
 --- a/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
 +++ b/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
-@@ -41,6 +_,7 @@
-             FROM_PLUGIN,
-             conversions
-         );
-+        this.registry.bindAllTagsToEmpty(); // Kiterino - Fixup unbound item tags for custom items
+@@ -28,6 +_,12 @@
+         this.meta = meta;
      }
  
-     public WritableRegistry<T, B> createApiWritableRegistry(final Conversions conversions) {
++    // Kiterino start - Fixup unbound item tags for custom items
++    public void bindAllTagsToEmpty() {
++        this.registry.bindAllTagsToEmpty();
++    }
++    // Kiterino end - Fixup unbound item tags for custom items
++
+     public void register(final TypedKey<T> key, final Consumer<RegistryBuilderFactory<T, B>> value, final Conversions conversions) {
+         final ResourceKey<M> resourceKey = PaperRegistries.toNms(key);
+         this.registry.validateWrite(resourceKey);

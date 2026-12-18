@@ -5,7 +5,7 @@ Subject: [PATCH] Extra recipes API
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java
-index 3e39a5172c06dcd2a7964df73dac9e960e583794..e1d89fb41f9bb5a12e4ff718402cf2b838fe2612 100644
+index 3e39a5172c06dcd2a7964df73dac9e960e583794..51e52b8106693213ebbf171871b4a87b0a9884fc 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java
 @@ -19,6 +19,7 @@ public class CraftBlastingRecipe extends BlastingRecipe implements CraftRecipe {
@@ -20,12 +20,12 @@ index 3e39a5172c06dcd2a7964df73dac9e960e583794..e1d89fb41f9bb5a12e4ff718402cf2b8
              this.getExperience(),
              this.getCookingTime()
          );
-+	    recipe.special = isSpecial(); // Kiterino - Extra recipes API
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
          MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java
-index 00a65754b649883b5af0c58aca759882c24ca1ea..e5e690f06a3e388a630abecba6a9cb1f703ccfb4 100644
+index 00a65754b649883b5af0c58aca759882c24ca1ea..2243dd41198e50079e3e2bcbe34465bc58e19250 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java
 @@ -20,6 +20,7 @@ public class CraftCampfireRecipe extends CampfireRecipe implements CraftRecipe {
@@ -40,12 +40,12 @@ index 00a65754b649883b5af0c58aca759882c24ca1ea..e5e690f06a3e388a630abecba6a9cb1f
              this.getExperience(),
              this.getCookingTime()
          );
-+	    recipe.special = isSpecial(); // Kiterino - Extra recipes API
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
          MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java
-index 658af5f3aeaa52cf70704497e0f1ec25df7670a6..c498b8d6feaea844b64fa0a1ac628833a81e3061 100644
+index 658af5f3aeaa52cf70704497e0f1ec25df7670a6..ad9598098f31addf39c5f1b03764b197ab2d221f 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java
 @@ -20,6 +20,7 @@ public class CraftFurnaceRecipe extends FurnaceRecipe implements CraftRecipe {
@@ -60,12 +60,12 @@ index 658af5f3aeaa52cf70704497e0f1ec25df7670a6..c498b8d6feaea844b64fa0a1ac628833
              this.getExperience(),
              this.getCookingTime()
          );
-+	    recipe.special = isSpecial(); // Kiterino - Extra recipes API
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
          MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java
-index bc509ebe9fdc16a0e3850a5c1b69c2e364cae1de..db77cf3e0d15a5544fedcdbf100158384670ee15 100644
+index bc509ebe9fdc16a0e3850a5c1b69c2e364cae1de..2c91e8eac192962f41b49a4af67cb7a56d3e7466 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java
 @@ -32,6 +32,7 @@ public class CraftShapedRecipe extends ShapedRecipe implements CraftRecipe {
@@ -80,12 +80,12 @@ index bc509ebe9fdc16a0e3850a5c1b69c2e364cae1de..db77cf3e0d15a5544fedcdbf10015838
              pattern,
              CraftItemStack.asTemplate(this.getResult())
          );
-+	    recipe.special = isSpecial(); // Kiterino - Extra recipes API
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
          MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
      }
  
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java
-index 6a7bb225f044c9f299d6a3e703de82a1093878b4..dc901881404254aef41cb61badb73f1a9ab27b52 100644
+index 6a7bb225f044c9f299d6a3e703de82a1093878b4..75035045de430052cf74a31cbbce238baaa4b813 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java
 @@ -30,6 +30,7 @@ public class CraftShapelessRecipe extends ShapelessRecipe implements CraftRecipe
@@ -100,12 +100,12 @@ index 6a7bb225f044c9f299d6a3e703de82a1093878b4..dc901881404254aef41cb61badb73f1a
              CraftItemStack.asTemplate(this.getResult()),
              ingredients
          );
-+	    recipe.special = isSpecial(); // Kiterino - Extra recipes API
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
          MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java
-index 25b5c019e63d1922802b7e501ffac5223fad52b6..20bbf4960ff5a1d90d55a1b8163c8286aa6606df 100644
+index 25b5c019e63d1922802b7e501ffac5223fad52b6..da110ef703a294bfbbc355d433921d3af55f21d2 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java
 @@ -19,6 +19,7 @@ public class CraftSmokingRecipe extends SmokingRecipe implements CraftRecipe {
@@ -120,7 +120,27 @@ index 25b5c019e63d1922802b7e501ffac5223fad52b6..20bbf4960ff5a1d90d55a1b8163c8286
              this.getExperience(),
              this.getCookingTime()
          );
-+	    recipe.special = isSpecial(); // Kiterino - Extra recipes API
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
+         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+     }
+ }
+diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
+index 38c2061ab4d1aa814e4a1ca77014fc65d0ed996b..f02b5845abd0d1c31caf01e660083b239adf4d2a 100644
+--- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
++++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
+@@ -22,6 +22,7 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
+         CraftTransmuteRecipe ret = new CraftTransmuteRecipe(recipe.getKey(), recipe.getResult().getType(), recipe.getInput(), recipe.getMaterial());
+         ret.setGroup(recipe.getGroup());
+         ret.setCategory(recipe.getCategory());
++        ret.setSpecial(recipe.isSpecial()); // Kiterino - Extra recipes API
+         return ret;
+     }
+ 
+@@ -36,6 +37,7 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
+             CraftItemStack.asTemplate(this.getResult()),
+             false
+         );
++        recipe.special = isSpecial(); // Kiterino - Extra recipes API
          MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
      }
  }

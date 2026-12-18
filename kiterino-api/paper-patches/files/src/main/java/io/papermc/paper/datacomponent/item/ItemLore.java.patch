@@ -8,9 +8,9 @@
 +        /**
 +         * Gets the lore lines
 +         *
-+         * @return lore
++         * @return unmodifiable view of the lore lines
 +         */
-+        List<Component> getLines();
++        @Unmodifiable List<Component> getLines();
 +
 +        /**
 +         * Adds a component to the lore.

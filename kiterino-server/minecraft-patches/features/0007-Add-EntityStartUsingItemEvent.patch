@@ -5,20 +5,23 @@ Subject: [PATCH] Add EntityStartUsingItemEvent
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 4261c587541f60a6f4fcc00ba0500b69f7089ba0..64f5e8be3c9e9d2f8473cc24f342107a615a5c04 100644
+index 02d9d01512d8fb14da92cfdc97ce275ac57a2d02..3901e10f981ec8b4320a743cf06fa9bb889eadc4 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4475,8 +4475,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4475,8 +4475,19 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          ItemStack itemStack = this.getItemInHand(hand);
          if ((!itemStack.isEmpty() && !this.isUsingItem()) || forceUpdate) { // Paper - Prevent consuming the wrong itemstack
              this.useItem = itemStack;
 +            // Kiterino start - Add EntityStartUsingItemEvent
-+            var event = new me.sosedik.kiterino.event.entity.EntityStartUsingItemEvent(getBukkitLivingEntity(), itemStack.asBukkitMirror(), itemStack.getUseDuration(this));
-+            if (!event.callEvent()) {
-+                stopUsingItem();
-+                return;
++            int useDuration = itemStack.getUseDuration(this);
++            if (!forceUpdate || !this.isUsingItem()) { // Paper's forced update when completing the use only refreshes the used item, it's not a new use
++                var event = new me.sosedik.kiterino.event.entity.EntityStartUsingItemEvent(getBukkitLivingEntity(), itemStack.asBukkitMirror(), useDuration);
++                if (!event.callEvent()) {
++                    stopUsingItem();
++                    return;
++                }
++                useDuration = event.getUseDuration();
 +            }
-+            int useDuration = event.getUseDuration();
 +            // Kiterino end - Add EntityStartUsingItemEvent
              // Paper start - lag compensate eating
 -            this.useItemRemaining = this.totalEatTimeTicks = itemStack.getUseDuration(this);

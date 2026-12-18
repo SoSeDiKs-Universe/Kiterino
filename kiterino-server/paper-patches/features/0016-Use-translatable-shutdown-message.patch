@@ -7,14 +7,20 @@ Lazy hardcoded value until it supports MiniMessage:
 https://github.com/PaperMC/Paper/issues/11208
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index f71deb913ea2555db1dbad1f2558156eb61564d1..e260deeac95f2d6cf26d3e3118aa935660dac5d5 100644
+index 977332523900974cff90d7dc13fc1dc067f93839..950e92e27878565ea0df4735f290156b8022c491 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -1766,6 +1766,7 @@ public final class CraftServer implements Server {
- 
+@@ -1772,7 +1772,12 @@ public final class CraftServer implements Server {
      @Override
      public net.kyori.adventure.text.Component shutdownMessage() {
-+        if (true) return net.kyori.adventure.text.Component.translatable("multiplayer.disconnect.server_shutdown"); // Kiterino - Use translatable shutdown message
          String msg = getShutdownMessage();
-         return msg != null ? net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(msg) : null;
+-        return msg != null ? net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(msg) : null;
++        // Kiterino start - Use translatable shutdown message
++        if (msg == null || msg.equals("Server closed")) { // bukkit.yml default
++            return net.kyori.adventure.text.Component.translatable("multiplayer.disconnect.server_shutdown"); // only replace the default one, custom messages are kept
++        }
++        // Kiterino end - Use translatable shutdown message
++        return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(msg);
      }
+ 
+     @Override

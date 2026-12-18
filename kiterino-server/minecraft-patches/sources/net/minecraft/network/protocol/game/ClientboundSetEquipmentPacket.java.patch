@@ -1,0 +1,15 @@
+--- a/net/minecraft/network/protocol/game/ClientboundSetEquipmentPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundSetEquipmentPacket.java
+@@ -30,6 +_,12 @@
+         this.slots = slots;
+     }
+ 
++    // Kiterino start - Item Modifiers API
++    public boolean shouldSanitize() {
++        return this.sanitize;
++    }
++    // Kiterino end - Item Modifiers API
++
+     private ClientboundSetEquipmentPacket(final RegistryFriendlyByteBuf input) {
+         this.entity = input.readVarInt();
+         this.slots = Lists.newArrayList();

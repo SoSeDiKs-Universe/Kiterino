@@ -1,10 +1,14 @@
 --- a/net/minecraft/world/item/EmptyMapItem.java
 +++ b/net/minecraft/world/item/EmptyMapItem.java
-@@ -22,6 +_,7 @@
+@@ -22,6 +_,11 @@
              player.awardStat(Stats.ITEM_USED.get(this));
              serverLevel.playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0F, 1.0F);
              ItemStack map = MapItem.create(serverLevel, player.getBlockX(), player.getBlockZ(), (byte)0, true, false);
-+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, map, tag -> tag.getCompoundOrEmpty("kiterino").putInt("map_y_level", player.getBlockY())); // Kiterino - Render Nether (ceiling) maps at dynamic height
++            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, map, tag -> { // Kiterino start - Render Nether (ceiling) maps at dynamic height
++                net.minecraft.nbt.CompoundTag kiterinoTag = tag.getCompoundOrEmpty("kiterino"); // Detached if missing, so has to be put back
++                kiterinoTag.putInt("map_y_level", player.getBlockY());
++                tag.put("kiterino", kiterinoTag);
++            }); // Kiterino end - Render Nether (ceiling) maps at dynamic height
              // Paper start - PlayerMapFilledEvent
              io.papermc.paper.event.player.PlayerMapFilledEvent event = new io.papermc.paper.event.player.PlayerMapFilledEvent((org.bukkit.entity.Player) player.getBukkitEntity(), emptyMap, org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(map));
              event.callEvent();

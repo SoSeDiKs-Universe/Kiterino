@@ -9,6 +9,11 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Called when some item needs a projectile for further actions.
+ * <p>
+ * This is a query rather than a one-off action: it fires whenever the server
+ * looks up a projectile, so a single shot may fire it several times
+ * (e.g., once when starting to draw a bow, and again when releasing it).
+ * Listeners should not have side effects that assume one call per shot.
  */
 // Kiterino - Add EntityLoadsProjectileEvent
 public class EntityLoadsProjectileEvent extends EntityEvent {

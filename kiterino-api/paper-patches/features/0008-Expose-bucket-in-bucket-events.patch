@@ -23,7 +23,7 @@ index a20f55d37e2741112f868030d8a349258127599d..a34a6b9d212a020ba2af8146ee4a5509
      @Override
      public HandlerList getHandlers() {
 diff --git a/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java b/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java
-index 777d25beb10f84c175aa14abccc3ebeaad38b6e1..ac46649401077aa4b824e0dd13c9056cab33adf2 100644
+index 777d25beb10f84c175aa14abccc3ebeaad38b6e1..df9a3d11b1a2382f37b9afdd93a8752098472010 100644
 --- a/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java
 +++ b/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java
 @@ -21,7 +21,7 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
@@ -35,7 +35,7 @@ index 777d25beb10f84c175aa14abccc3ebeaad38b6e1..ac46649401077aa4b824e0dd13c9056c
      private final EquipmentSlot hand;
      private ItemStack itemStack;
  
-@@ -41,16 +41,25 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
+@@ -41,16 +41,26 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
  
      @ApiStatus.Internal
      public PlayerBucketEvent(@NotNull final Player player, @NotNull final Block block, @NotNull final Block blockClicked, @NotNull final BlockFace blockFace, @NotNull final Material bucket, @NotNull final ItemStack itemInHand, @NotNull final EquipmentSlot hand) {
@@ -43,6 +43,7 @@ index 777d25beb10f84c175aa14abccc3ebeaad38b6e1..ac46649401077aa4b824e0dd13c9056c
 +        this(player, block, blockClicked, blockFace, ItemStack.of(bucket), itemInHand, hand);
 +    }
 +
++    @ApiStatus.Internal
 +    public PlayerBucketEvent(@NotNull final Player player, @NotNull final Block block, @NotNull final Block blockClicked, @NotNull final BlockFace blockFace, @NotNull final ItemStack bucket, @NotNull final ItemStack itemInHand, @NotNull final EquipmentSlot hand) {
 +        // Kiterino end - Expose bucket in bucket events
          super(player);
@@ -66,7 +67,7 @@ index 777d25beb10f84c175aa14abccc3ebeaad38b6e1..ac46649401077aa4b824e0dd13c9056c
          this.hand = hand;
      }
  
-@@ -91,8 +100,20 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
+@@ -91,8 +101,20 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
       */
      @NotNull
      public Material getBucket() {

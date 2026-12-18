@@ -1,7 +1,13 @@
 --- a/src/main/java/org/bukkit/Color.java
 +++ b/src/main/java/org/bukkit/Color.java
-@@ -17,7 +_,7 @@
+@@ -15,9 +_,13 @@
+  * A container for a color palette. This class is immutable; the set methods
+  * return a new color. The color names listed as fields are HTML4 standards,
   * but subject to change.
++ * <p>
++ * Equality is based on the ARGB value and only holds between {@link Color}s.
++ * To compare against other {@link net.kyori.adventure.text.format.TextColor}s,
++ * compare their {@link #value()} instead.
   */
  @SerializableAs("Color")
 -public final class Color implements ConfigurationSerializable {

@@ -23,7 +23,7 @@
      }
  
      @Override
-@@ -1407,4 +_,37 @@
+@@ -1407,4 +_,41 @@
          return !getHandle().dismountsUnderwater();
      }
      // Purpur end - Ridables
@@ -50,6 +50,10 @@
 +        if (currentRider != null && (!dismount || !currentRider.leaveVehicle())) {
 +            return false;
 +        }
++        if (rider == null) {
++            return true;
++        }
++
 +        return getHandle().setRider(((CraftPlayer) rider).getHandle());
 +    }
 +    // Kiterino end - Allow setting entity's rider

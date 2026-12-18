@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/MapItem.java
 +++ b/net/minecraft/world/item/MapItem.java
-@@ -81,7 +_,7 @@
+@@ -81,9 +_,10 @@
              int playerImgX = Mth.floor(player.getX() - centerX) / scale + 64;
              int playerImgY = Mth.floor(player.getZ() - centerZ) / scale + 64;
              int radius = 128 / scale;
@@ -8,7 +8,10 @@
 +            if (!level.kiterinoConfig.renderNetherMapsAtDynamicHeight && level.dimensionType().hasCeiling()) { // Kiterino - Render Nether (ceiling) maps at dynamic height
                  radius /= 2;
              }
++            final int ceilingRenderHeight = level.kiterinoConfig.renderNetherMapsAtDynamicHeight && level.dimensionType().hasCeiling() ? getRenderHeight(player2, data) : 0; // Kiterino - Render Nether (ceiling) maps at dynamic height
  
+             MapItemSavedData.HoldingPlayer holdingPlayer = data.getHoldingPlayer(player2);
+             holdingPlayer.step++;
 @@ -109,7 +_,7 @@
                              if (chunk != null && !chunk.isEmpty()) { // Paper - Maps shouldn't load chunks
                                  int waterDepth = 0;
@@ -23,7 +26,7 @@
                                          for (int averagingAreaDeltaZ = 0; averagingAreaDeltaZ < scale; averagingAreaDeltaZ++) {
                                              blockPos.set(averagingAreaMinX + averagingAreaDeltaX, 0, averagingAreaMinZ + averagingAreaDeltaZ);
 -                                            int columnY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) + 1;
-+                                            int columnY = level.dimensionType().hasCeiling() ? getRenderHeight(player2, data) : chunk.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) + 1; // Kiterino - Render Nether (ceiling) maps at dynamic height
++                                            int columnY = level.dimensionType().hasCeiling() ? ceilingRenderHeight : chunk.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ()) + 1; // Kiterino - Render Nether (ceiling) maps at dynamic height
                                              BlockState state;
                                              if (columnY <= level.getMinY()) {
                                                  state = Blocks.BEDROCK.defaultBlockState();

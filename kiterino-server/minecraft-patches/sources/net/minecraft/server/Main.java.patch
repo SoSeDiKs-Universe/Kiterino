@@ -1,5 +1,16 @@
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
+@@ -116,6 +_,10 @@
+             org.purpurmc.purpur.PurpurConfig.registerMinecraftDebugCommands = purpurConfiguration.getBoolean("settings.register-minecraft-debug-commands"); // Purpur - register minecraft debug commands
+             org.purpurmc.purpur.PurpurConfig.registerMinecraftDisabledCommands = purpurConfiguration.getBoolean("settings.register-minecraft-disabled-commands"); // Purpur - register disabled minecraft commands
+             // Purpur end - Add toggle for enchant level clamping - load config files early
++            // Kiterino start - No collision for leaves - Block properties are set during bootstrap, so the setting is needed before the config is loaded
++            org.bukkit.configuration.file.YamlConfiguration kiterinoConfiguration = io.papermc.paper.configuration.PaperConfigurations.loadLegacyConfigFile((File) options.valueOf("kiterino-settings"));
++            me.sosedik.kiterino.KiterinoConfig.noCollisionForLeaves = kiterinoConfiguration.getBoolean("blocks.leaves.disable-collision", false);
++            // Kiterino end - No collision for leaves
+ 
+             io.papermc.paper.plugin.PluginInitializerManager.load(options); // Paper
+             Bootstrap.bootStrap();
 @@ -163,6 +_,19 @@
  
              // Paper start - eula system property

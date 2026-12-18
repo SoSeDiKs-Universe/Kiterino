@@ -115,7 +115,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.ListIterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -125,29 +124,27 @@ import java.util.logging.Level;
 @NullMarked
 public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
-    public static final Map<NamespacedKey, ItemModifier> modifiers = new HashMap<>();
+    public static final Map<NamespacedKey, ItemModifier> modifiers = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Set<NamespacedKey> FAILED_MODIFIERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public static final RegistryOps<Tag> SERIALIZATION_CONTEXT = MinecraftServer.getServer().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 
     @Override
     public void registerModifier(ItemModifier itemModifier) {
         boolean log = true;
         NamespacedKey modifierId = itemModifier.getModifierId();
-        if (KiterinoConfig.itemModifiersLogMissingIds && !KiterinoConfig.itemModifiersOrder.contains(modifierId) && !modifiers.containsKey(modifierId)) {
+        if (KiterinoConfig.itemModifiersLogMissingIds && !KiterinoConfig.itemModifiersOrder.ids().contains(modifierId) && !modifiers.containsKey(modifierId)) {
             KiterinoConfig.log(Level.INFO, "Skipping item modifier with id: " + modifierId);
             log = false;
         }
 
-        synchronized (modifiers) {
-            if (modifiers.put(modifierId, itemModifier) == null && log)
-                KiterinoConfig.log(Level.INFO, "Registering a new item modifier with id: " + modifierId);
-        }
+        if (modifiers.put(modifierId, itemModifier) == null && log)
+            KiterinoConfig.log(Level.INFO, "Registering a new item modifier with id: " + modifierId);
+        FAILED_MODIFIERS.remove(modifierId);
     }
 
     @Override
     public void unregisterModifier(ItemModifier itemModifier) {
-        synchronized (modifiers) {
-            modifiers.remove(itemModifier.getModifierId());
-        }
+        modifiers.remove(itemModifier.getModifierId());
     }
 
     @Override
@@ -160,23 +157,20 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         NamespacedKey currentId = null;
         NamespacedKey priorId = null;
 
+        KiterinoConfig.ItemModifiersOrder order = KiterinoConfig.itemModifiersOrder;
         modifier:
-        for (NamespacedKey modifierId : KiterinoConfig.itemModifiersOrder) {
+        for (NamespacedKey modifierId : order.ids()) {
             ItemModifier modifier = modifiers.get(modifierId);
             if (modifier == null) {
-                if ("empty_line".equals(modifierId.namespace())) {
-                    if (priorId == null) continue;
+                KiterinoConfig.ItemModifiersOrder.EmptyLine emptyLine = order.emptyLines().get(modifierId);
+                if (emptyLine == null) continue;
+                if (priorId == null) continue;
+                if (!emptyLine.after().equals(priorId)) continue;
+                if (!emptyLine.before().equals(currentId)) continue;
 
-                    String[] keys = modifierId.value().split("-");
-                    if (keys.length != 4) continue;
-                    if (!keys[0].equals(priorId.namespace())) continue;
-                    if (!keys[1].equals(priorId.value())) continue;
-                    if (!keys[2].equals(currentId.namespace())) continue;
-                    if (!keys[3].equals(currentId.value())) continue;
-
-                    contextBox.addLore(priorLoreSize, net.kyori.adventure.text.Component.empty());
-                    currentLoreSize++;
-                }
+                // Between the lore of the two latest lore-changing modifiers
+                contextBox.addLore(priorLoreSize, net.kyori.adventure.text.Component.empty());
+                currentLoreSize++;
                 continue;
             }
             if (modifier.skipAir() && contextBox.getItem().getType() == Material.AIR) continue;
@@ -186,16 +180,27 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 if (modifier.skipContext(context)) continue modifier;
             } while ((context = context.getParentContext()) != null);
 
-            ModificationResult result = modifier.modify(contextBox);
+            ModificationResult result;
+            try {
+                result = modifier.modify(contextBox);
+            } catch (Throwable t) {
+                // Don't let one broken modifier disconnect players
+                if (FAILED_MODIFIERS.add(modifierId))
+                    KiterinoConfig.log(Level.SEVERE, "Item modifier " + modifierId + " threw an exception (further errors from it are not logged)", t);
+                continue;
+            }
             if (result == ModificationResult.PASS) continue;
             if (result == ModificationResult.RETURN)
                 return contextBox.getItem();
 
             modified = true;
 
-            priorLoreSize = currentLoreSize;
-            currentLoreSize = contextBox.getLoreSize();
-            if (priorLoreSize != currentLoreSize) {
+            // Only track lore boundaries when the lore actually changed,
+            // otherwise empty lines would end up after unrelated modifiers' changes
+            int newLoreSize = contextBox.getLoreSize();
+            if (newLoreSize != currentLoreSize) {
+                priorLoreSize = currentLoreSize;
+                currentLoreSize = newLoreSize;
                 priorId = currentId;
                 currentId = modifierId;
             }
@@ -207,7 +212,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             // Kiterino start - Implement packet item faker for injected items
             Player viewer = contextBox.getViewer();
             // Cooldown for custom items
-            if (viewer != null && viewer.hasCooldown(contextBox.getInitialType())) {
+            if (viewer != null && contextBox.getInitialType().isInjected() && viewer.hasCooldown(contextBox.getInitialType())) { // Vanilla items have client-side cooldowns already
                 boolean applyCooldown = true;
                 if (item.hasData(DataComponentTypes.USE_COOLDOWN)) {
                     UseCooldown useCooldown = item.getData(DataComponentTypes.USE_COOLDOWN);
@@ -226,15 +231,17 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 BundleContents bundleContents = item.getData(DataComponentTypes.BUNDLE_CONTENTS);
                 assert bundleContents != null;
                 List<org.bukkit.inventory.ItemStack> items = new ArrayList<>(bundleContents.contents());
+                boolean bundleModified = false;
                 for (int i = 0; i < items.size(); i++) {
                     org.bukkit.inventory.ItemStack bundleItem = items.get(i);
                     org.bukkit.inventory.ItemStack newItem = ItemModifier.modifyItem(new ItemContextBox(contextBox.getViewer(), contextBox.getLocale(), ItemModifierContext.EMPTY_NO_LORE, bundleItem.clone()));
                     if (newItem != null) {
                         items.set(i, newItem);
-                        modified = true;
+                        bundleModified = true;
                     }
                 }
-                if (modified) {
+                if (bundleModified) {
+                    modified = true;
                     item.setData(DataComponentTypes.BUNDLE_CONTENTS, BundleContents.bundleContents(items));
                 }
             }
@@ -242,20 +249,20 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             if (item.hasData(DataComponentTypes.CONTAINER)) {
                 ItemContainerContents containerContents = item.getData(DataComponentTypes.CONTAINER);
                 assert containerContents != null;
-                List<org.bukkit.inventory.@Nullable ItemStack> oldItems = containerContents.contents();
-                List<org.bukkit.inventory.ItemStack> newItems = new ArrayList<>(oldItems.size());
+                List<org.bukkit.inventory.ItemStack> newItems = new ArrayList<>(containerContents.contents());
+                boolean containerModified = false;
                 for (int i = 0; i < newItems.size(); i++) {
                     org.bukkit.inventory.ItemStack containerItem = newItems.get(i);
-                    if (containerItem == null) containerItem = org.bukkit.inventory.ItemStack.empty();
+                    if (org.bukkit.inventory.ItemStack.isEmpty(containerItem)) continue;
+
                     org.bukkit.inventory.ItemStack newItem = ItemModifier.modifyItem(new ItemContextBox(contextBox.getViewer(), contextBox.getLocale(), ItemModifierContext.EMPTY_NO_LORE, containerItem.clone()));
-                    if (newItem == null) {
-                        newItems.set(i, containerItem);
-                    } else {
+                    if (newItem != null) {
                         newItems.set(i, newItem);
-                        modified = true;
+                        containerModified = true;
                     }
                 }
-                if (modified) {
+                if (containerModified) {
+                    modified = true;
                     item.setData(DataComponentTypes.CONTAINER, ItemContainerContents.containerContents(newItems));
                 }
             }
@@ -275,32 +282,12 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
                         org.bukkit.inventory.ItemStack newItem = ItemModifier.modifyItem(new ItemContextBox(contextBox.getViewer(), contextBox.getLocale(), ItemModifierContext.EMPTY_NO_LORE, containerItem.clone()));
                         if (newItem != null) {
-                            inventory.setItem(i, containerItem);
+                            inventory.setItem(i, newItem);
                             modified = true;
                         }
                     }
                     if (modified) {
                         item.setData(DataComponentTypes.BLOCK_DATA, BlockItemDataProperties.blockItemStateProperties().build()); // TODO not implemented yet
-                    }
-                }
-            }
-            if (item.getItemMeta() instanceof org.bukkit.inventory.meta.BlockStateMeta meta && meta.hasBlockState()) {
-                org.bukkit.block.BlockState blockState = meta.getBlockState();
-                if (blockState instanceof org.bukkit.block.Container container) {
-                    var inventory = container.getInventory();
-                    for (int i = 0; i < inventory.getSize(); i++) {
-                        org.bukkit.inventory.ItemStack containerItem = inventory.getItem(i);
-                        if (containerItem == null) continue;
-
-                        org.bukkit.inventory.ItemStack newItem = ItemModifier.modifyItem(new ItemContextBox(contextBox.getViewer(), contextBox.getLocale(), ItemModifierContext.EMPTY_NO_LORE, containerItem.clone()));
-                        if (newItem != null) {
-                            inventory.setItem(i, containerItem);
-                            modified = true;
-                        }
-                    }
-                    if (modified) {
-                        meta.setBlockState(blockState);
-                        item.setItemMeta(meta);
                     }
                 }
             }
@@ -319,14 +306,16 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 ChargedProjectiles data = item.getData(DataComponentTypes.CHARGED_PROJECTILES);
                 assert data != null;
                 List<org.bukkit.inventory.ItemStack> newProjectiles = new ArrayList<>(data.projectiles());
+                boolean projectilesModified = false;
                 for (int i = 0; i < newProjectiles.size(); i++) {
                     org.bukkit.inventory.ItemStack newProjectile = ItemModifier.modifyItem(new ItemContextBox(contextBox.getViewer(), contextBox.getLocale(), ItemModifierContext.EMPTY_NO_LORE, newProjectiles.get(i).clone()));
                     if (newProjectile == null) continue;
 
-                    modified = true;
+                    projectilesModified = true;
                     newProjectiles.set(i, newProjectile);
                 }
-                if (modified) {
+                if (projectilesModified) {
+                    modified = true;
                     item.setData(DataComponentTypes.CHARGED_PROJECTILES, ChargedProjectiles.chargedProjectiles(newProjectiles));
                 }
             }
@@ -362,7 +351,8 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 }
             }
             // Kiterino start - Allow stackable damageable items
-            if ((item.hasData(DataComponentTypes.MAX_DAMAGE) || item.hasData(DataComponentTypes.DAMAGE)) && item.hasData(DataComponentTypes.MAX_STACK_SIZE)) {
+            Integer maxStackSize = item.getData(DataComponentTypes.MAX_STACK_SIZE);
+            if ((item.hasData(DataComponentTypes.MAX_DAMAGE) || item.hasData(DataComponentTypes.DAMAGE)) && maxStackSize != null && maxStackSize > 1) {
                 Integer damage = item.getData(DataComponentTypes.DAMAGE);
                 if (damage == null || damage <= 0) {
                     item.unsetData(DataComponentTypes.DAMAGE);
@@ -392,8 +382,18 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
     public static Packet<?> processPacket(@Nullable CraftPlayer player, Packet<?> initialPacket) {
         if (modifiers.isEmpty()) return initialPacket;
-        if (KiterinoConfig.itemModifiersOrder.isEmpty()) return initialPacket;
+        if (KiterinoConfig.itemModifiersOrder.ids().isEmpty()) return initialPacket;
 
+        try {
+            return processPacket0(player, initialPacket);
+        } catch (Throwable t) {
+            // Better send an unmodified packet than disconnect the player
+            KiterinoConfig.log(Level.SEVERE, "Couldn't apply item modifiers to " + initialPacket.getClass().getSimpleName(), t);
+            return initialPacket;
+        }
+    }
+
+    private static Packet<?> processPacket0(@Nullable CraftPlayer player, Packet<?> initialPacket) {
         return switch (initialPacket) {
             case ClientboundBundlePacket packet -> handle(player, packet);
             case ClientboundContainerSetSlotPacket packet -> handle(player, packet);
@@ -416,27 +416,15 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
     @SuppressWarnings("unchecked")
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundBundlePacket initialPacket) {
-        List<Packet<? super ClientGamePacketListener>> packets;
-        if (initialPacket.packets instanceof ArrayList list) {
-            packets = list;
-        } else {
-            List<Packet<? super ClientGamePacketListener>> packetsCopy = new ArrayList<>();
-            initialPacket.packets.forEach(packetsCopy::add);
-            packets = packetsCopy;
-        }
-
-        ListIterator<Packet<? super ClientGamePacketListener>> iterator = packets.listIterator();
-        while (iterator.hasNext()) {
-            Packet<? super ClientGamePacketListener> packet = iterator.next();
+        // The bundle may be shared between connections, so changes go into a new bundle
+        List<Packet<? super ClientGamePacketListener>> packets = new ArrayList<>();
+        boolean modified = false;
+        for (Packet<? super ClientGamePacketListener> packet : initialPacket.subPackets()) {
             Packet<? super ClientGamePacketListener> newPacket = (Packet<? super ClientGamePacketListener>) processPacket(player, packet);
-            if (packet != newPacket) {
-                iterator.set(newPacket);
-            }
+            if (packet != newPacket) modified = true;
+            packets.add(newPacket);
         }
-
-        initialPacket.packets = packets;
-
-        return initialPacket;
+        return modified ? new ClientboundBundlePacket(packets) : initialPacket;
     }
 
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundContainerSetSlotPacket packet) {
@@ -444,15 +432,12 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         var context = new SlottedItemPacketContext(ItemModifierContextType.SET_SLOT, null, packet, packet.getSlot());
         var contextBox = new ItemContextBox(player, context, original.asBukkitCopy());
         ItemStack result = fromBukkit(contextBox, original);
-        if (result != null) packet.itemStack = result;
-        return packet;
+        return result == null ? packet : new ClientboundContainerSetSlotPacket(packet.getContainerId(), packet.getStateId(), packet.getSlot(), result);
     }
 
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundContainerSetContentPacket packet) {
         boolean modified = false;
-        List<ItemStack> items = packet.items();
-        if (!(items instanceof ArrayList<ItemStack>))
-            items = new ArrayList<>(items);
+        List<ItemStack> items = new ArrayList<>(packet.items());
         for (int i = 0; i < items.size(); i++) {
             ItemStack original = items.get(i);
             var context = new SlottedItemPacketContext(ItemModifierContextType.WINDOW_ITEMS, null, packet, i);
@@ -489,6 +474,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundSetEquipmentPacket packet) {
         List<Pair<EquipmentSlot, ItemStack>> slots = packet.getSlots();
+        List<Pair<EquipmentSlot, ItemStack>> newSlots = null;
         int entityId = packet.getEntity();
         org.bukkit.entity.Entity entity = null;
         World world = player == null ? null : player.getWorld();
@@ -505,14 +491,30 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             }, CraftEquipmentSlot.getSlot(slot.getFirst()));
             var contextBox = new ItemContextBox(player, context, original.asBukkitCopy());
             ItemStack result = fromBukkit(contextBox, original);
-            if (result != null) slots.set(i, Pair.of(slot.getFirst(), result));
+            if (result != null) {
+                if (newSlots == null) newSlots = new ArrayList<>(slots);
+                newSlots.set(i, Pair.of(slot.getFirst(), result));
+            }
             if (entity == null && context.isFetched()) entity = context.getEntity();
         }
-        return packet;
+        return newSlots == null ? packet : new ClientboundSetEquipmentPacket(entityId, newSlots, packet.shouldSanitize());
     }
 
     // As much as I dislike this, not sure if there's a better way
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundSetEntityDataPacket packet) {
+        // Cheap check first, most entity data packets don't carry items
+        List<SynchedEntityData.DataValue<?>> dataValues = packet.packedItems();
+        int itemIndex = -1;
+        for (int i = 0; i < dataValues.size(); i++) {
+            if (dataValues.get(i).serializer() == EntityDataSerializers.ITEM_STACK) {
+                itemIndex = i;
+                break;
+            }
+        }
+        if (itemIndex == -1) return packet;
+
+        // The packet's item is what the client should see; the entity's live item may have changed since
+        ItemStack original = (ItemStack) dataValues.get(itemIndex).value();
         int entityId = packet.id();
         Entity entity = null;
         if (player == null) {
@@ -526,85 +528,85 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             entity = ((CraftWorld) player.getWorld()).getHandle().moonrise$getEntityLookup().get(entityId);
         }
         if (entity == null) {
-            List<SynchedEntityData.DataValue<?>> dataValues = packet.packedItems();
-            for (int i = 0; i < dataValues.size(); i++) {
-                SynchedEntityData.DataValue<?> dataValue = dataValues.get(i);
-                if (dataValue.serializer() != EntityDataSerializers.ITEM_STACK) continue;
-
-                ItemStack original = (ItemStack) dataValue.value();
-                var contextType = ItemModifierContextType.UNKNOWN_ENTITY_DATA;
-                var context = new UnknownEntityDataContext(contextType, null, packet, player == null ? null : player.getWorld(), entityId);
-                var contextBox = new ItemContextBox(player, context, original.asBukkitCopy());
-                ItemStack result = fromBukkit(contextBox, original);
-                if (result != null) dataValues.set(i, new SynchedEntityData.DataValue<>(dataValue.id(), EntityDataSerializers.ITEM_STACK, result));
-                break;
-            }
-            return packet;
+            var contextType = ItemModifierContextType.UNKNOWN_ENTITY_DATA;
+            var context = new UnknownEntityDataContext(contextType, null, packet, player == null ? null : player.getWorld(), entityId);
+            var contextBox = new ItemContextBox(player, context, original.asBukkitCopy());
+            ItemStack result = fromBukkit(contextBox, original);
+            return result == null ? packet : replaceDataValue(packet, itemIndex, result);
         }
 
-        List<SynchedEntityData.DataValue<?>> dataValues = packet.packedItems();
         ItemModifierContext context;
-        ItemStack original;
         switch (entity) {
             case ItemEntity droppedItem -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), droppedItem);
-                original = droppedItem.getItem();
             }
             case ItemFrame itemFrame -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), itemFrame);
-                original = itemFrame.getItem();
             }
             case ThrowableItemProjectile throwableProjectile -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), throwableProjectile);
-                original = throwableProjectile.getItem();
             }
             case EyeOfEnder eyeOfEnder -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), eyeOfEnder);
-                original = eyeOfEnder.getItem();
             }
             case FireworkRocketEntity firework -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), firework);
-                original = firework.getItem();
             }
             case Fireball fireball -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), fireball);
-                original = fireball.getItem();
             }
             case AbstractWindCharge windCharge -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), windCharge);
-                original = windCharge.getItem();
             }
             case Display.ItemDisplay itemDisplay -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), itemDisplay);
-                original = itemDisplay.getItemStack();
             }
             case OminousItemSpawner ominousItemSpawner -> {
                 context = new EntityDataPacketContext(ItemModifierContextType.ENTITY_DATA, null, packet, entity.level().getWorld(), entityId, CraftEntityType.minecraftToBukkit(entity.getType()), ominousItemSpawner);
-                original = ominousItemSpawner.getItem();
             }
             default -> {
                 return packet;
             }
         }
         var contextBox = new ItemContextBox(player, context, original.asBukkitCopy());
-        for (int i = 0; i < dataValues.size(); i++) {
-            SynchedEntityData.DataValue<?> dataValue = dataValues.get(i);
-            if (dataValue.serializer() != EntityDataSerializers.ITEM_STACK) continue;
+        ItemStack result = fromBukkit(contextBox, original);
+        return result == null ? packet : replaceDataValue(packet, itemIndex, result);
+    }
 
-            ItemStack result = fromBukkit(contextBox, original);
-            if (result != null) dataValues.set(i, new SynchedEntityData.DataValue<>(dataValue.id(), EntityDataSerializers.ITEM_STACK, result));
-            break;
-        }
-        return packet;
+    /**
+     * Creates a copy of the entity data packet with the item stack value at the given index replaced.
+     * The original packet is left untouched, as it might be shared between connections.
+     *
+     * @param packet the original packet
+     * @param index index of the item stack data value
+     * @param item the new item stack
+     * @return the new packet
+     */
+    private static ClientboundSetEntityDataPacket replaceDataValue(ClientboundSetEntityDataPacket packet, int index, ItemStack item) {
+        List<SynchedEntityData.DataValue<?>> dataValues = new ArrayList<>(packet.packedItems());
+        dataValues.set(index, new SynchedEntityData.DataValue<>(dataValues.get(index).id(), EntityDataSerializers.ITEM_STACK, item));
+        return new ClientboundSetEntityDataPacket(packet.id(), dataValues);
     }
 
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundSetPlayerInventoryPacket packet) {
         ItemStack original = packet.contents();
         int slot = packet.slot();
-        var context = new SlottedItemPacketContext(ItemModifierContextType.SET_SLOT, null, packet, slot);
+        var context = new SlottedItemPacketContext(ItemModifierContextType.SET_SLOT, null, packet, toRawInventorySlot(slot)); // Contexts use raw menu slots
         var contextBox = new ItemContextBox(player, context, original.asBukkitCopy());
         ItemStack result = fromBukkit(contextBox, original);
         return result == null ? packet : new ClientboundSetPlayerInventoryPacket(slot, result);
+    }
+
+    /**
+     * Converts the player's inventory index into the raw inventory menu slot.
+     */
+    private static int toRawInventorySlot(int inventoryIndex) {
+        if (inventoryIndex < 0) return inventoryIndex;
+        if (inventoryIndex < 9) return me.sosedik.kiterino.inventory.InventorySlotHelper.FIRST_HOTBAR_SLOT + inventoryIndex; // Hotbar
+        if (inventoryIndex < 36) return inventoryIndex; // Main inventory
+        if (inventoryIndex < 40) return me.sosedik.kiterino.inventory.InventorySlotHelper.FEET_SLOT - (inventoryIndex - 36); // Armor, feet to head
+        if (inventoryIndex == 40) return me.sosedik.kiterino.inventory.InventorySlotHelper.OFF_HAND;
+        return inventoryIndex;
     }
 
     // Yes, this also sucks!
@@ -883,6 +885,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundMerchantOffersPacket packet) {
         MerchantOffers newOffers = new MerchantOffers();
         MerchantOffers oldOffers = packet.getOffers();
+        boolean anyModified = false;
         for (MerchantOffer merchantOffer : oldOffers) {
             boolean modified = false;
             ItemCost itemCost = merchantOffer.getItemCostA();
@@ -917,14 +920,17 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             result = fromBukkit(contextBox, original);
             if (result != null) {
                 if (!modified) {
+                    modified = true;
                     merchantOffer = merchantOffer.copy();
                 }
                 merchantOffer.result = result;
             }
+            if (modified) anyModified = true;
             newOffers.add(merchantOffer);
         }
-        packet.offers = newOffers;
-        return packet;
+        if (!anyModified) return packet;
+
+        return new ClientboundMerchantOffersPacket(packet.getContainerId(), newOffers, packet.getVillagerLevel(), packet.getVillagerXp(), packet.showProgress(), packet.canRestock());
     }
 
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundLevelParticlesPacket initialPacket) {
@@ -934,10 +940,13 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         ItemStack original = originalTemplate.create();
         var contextBox = new ItemContextBox(player, new BasePacketContext(ItemModifierContextType.PARTICLE, null, initialPacket), original.asBukkitCopy());
         ItemStack result = fromBukkit(contextBox, original);
-        if (result != null) {
-            particleOption.itemStack = ItemStackTemplate.fromNonEmptyStack(result);
-        }
-        return initialPacket;
+        if (result == null) return initialPacket;
+
+        var newOption = new ItemParticleOption(particleOption.getType(), ItemStackTemplate.fromNonEmptyStack(result));
+        return new ClientboundLevelParticlesPacket(newOption, initialPacket.isOverrideLimiter(), initialPacket.alwaysShow(),
+            initialPacket.getX(), initialPacket.getY(), initialPacket.getZ(),
+            initialPacket.getXDist(), initialPacket.getYDist(), initialPacket.getZDist(),
+            initialPacket.getMaxSpeed(), initialPacket.getCount());
     }
 
     // Kiterino start - Parse hover events
@@ -952,9 +961,12 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
         boolean prev = ComponentSerialization.DONT_RENDER_TRANSLATABLES.get();
         ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(true);
-        Component component = initialPacket.content();
-        component = ComponentSerialization.replaceHoverEvent(player, player == null ? Locale.US : player.locale(), component);
-        ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
+        Component component;
+        try {
+            component = ComponentSerialization.replaceHoverEvent(player, player == null ? Locale.US : player.locale(), initialPacket.content());
+        } finally {
+            ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
+        }
         return new ClientboundSystemChatPacket(component, false);
     }
 
@@ -965,9 +977,12 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
         boolean prev = ComponentSerialization.DONT_RENDER_TRANSLATABLES.get();
         ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(true);
-        Component component = initialPacket.message();
-        component = ComponentSerialization.replaceHoverEvent(player, player == null ? Locale.US : player.locale(), component);
-        ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
+        Component component;
+        try {
+            component = ComponentSerialization.replaceHoverEvent(player, player == null ? Locale.US : player.locale(), initialPacket.message());
+        } finally {
+            ComponentSerialization.DONT_RENDER_TRANSLATABLES.set(prev);
+        }
         return new ClientboundDisguisedChatPacket(component, initialPacket.chatType());
     }
     // Kiterino end - Parse hover events

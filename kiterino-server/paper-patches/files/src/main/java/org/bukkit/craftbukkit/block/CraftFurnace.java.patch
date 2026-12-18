@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftFurnace.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftFurnace.java
-@@ -136,4 +_,17 @@
+@@ -136,4 +_,22 @@
          });
      }
      // Paper end
@@ -8,13 +8,18 @@
 +    // Kiterino start - Drop stored experience API for furnaces
 +    @Override
 +    public void awardUsedRecipesAndPopExperience(org.bukkit.entity.@org.jspecify.annotations.Nullable Player player) {
++        if (!(this.getBlockEntityFromWorld() instanceof net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity furnace)) return;
++        if (!(furnace.getLevel() instanceof net.minecraft.server.level.ServerLevel level)) return;
++
 +        if (player == null) {
-+            if (getWorldHandle() instanceof net.minecraft.server.level.ServerLevel level) {
-+                getBlockEntity().getRecipesToAwardAndPopExperience(level, net.minecraft.world.phys.Vec3.atCenterOf(getPosition()));
-+            }
++            furnace.getRecipesToAwardAndPopExperience(level, net.minecraft.world.phys.Vec3.atCenterOf(this.getPosition()));
++            furnace.recipesUsed.clear();
 +        } else {
-+            getBlockEntity().awardUsedRecipesAndPopExperience(((org.bukkit.craftbukkit.entity.CraftPlayer) player).getHandle(), null, getBlockEntity().recipesUsed.size());
++            // Empty stack & 0 count fire BlockExpEvent instead of FurnaceExtractEvent, as nothing is being extracted
++            furnace.awardUsedRecipesAndPopExperience(((org.bukkit.craftbukkit.entity.CraftPlayer) player).getHandle(), net.minecraft.world.item.ItemStack.EMPTY, 0);
 +        }
++        furnace.setChanged();
++        this.getSnapshot().recipesUsed.clear(); // Don't restore the awarded recipes on update()
 +    }
 +    // Kiterino end - Drop stored experience API for furnaces
  }

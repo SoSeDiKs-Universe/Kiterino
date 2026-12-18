@@ -5,7 +5,7 @@ Subject: [PATCH] Extra bucketable mobs
 
 
 diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
-index 2a03093f8fe465076747fddc1b615d3d7154e801..02910a75b45e2d778174039698f928ebaca44aa8 100644
+index 20219476086236b602b4086f758106040b45841c..b6f0ec197e3e42df2a238e2bf25ca5daaf6687c4 100644
 --- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
 +++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
 @@ -204,7 +204,8 @@ public interface DispenseItemBehavior {
@@ -27,10 +27,10 @@ index 2a03093f8fe465076747fddc1b615d3d7154e801..02910a75b45e2d778174039698f928eb
          DispenserBlock.registerBehavior(Items.WATER_BUCKET, filledBucketBehavior);
          DispenserBlock.registerBehavior(Items.POWDER_SNOW_BUCKET, filledBucketBehavior);
 diff --git a/net/minecraft/world/entity/Bucketable.java b/net/minecraft/world/entity/Bucketable.java
-index c0a931526bf663da06949fbe0a4a19ba5ecc5838..1c471a7266b0146d6a85fa8995fd638325dd7ddb 100644
+index c0a931526bf663da06949fbe0a4a19ba5ecc5838..2cc4c41f61310e9a57eef1a68b8432a18b868fcf 100644
 --- a/net/minecraft/world/entity/Bucketable.java
 +++ b/net/minecraft/world/entity/Bucketable.java
-@@ -28,6 +28,24 @@ public interface Bucketable {
+@@ -28,6 +28,30 @@ public interface Bucketable {
  
      SoundEvent getPickupSound();
  
@@ -50,12 +50,18 @@ index c0a931526bf663da06949fbe0a4a19ba5ecc5838..1c471a7266b0146d6a85fa8995fd6383
 +    default void loadFromBucketTag(LivingEntity entity, CompoundTag tag) {
 +        loadFromBucketTag(tag);
 +    }
++
++    default void setFromBucket(LivingEntity entity, boolean fromBucket) {
++        if (entity instanceof Bucketable bucketable) {
++            bucketable.setFromBucket(fromBucket);
++        }
++    }
 +    // Kiterino end - Extra bucketable mobs
 +
      @Deprecated
      static void saveDefaultDataToBucketTag(final Mob entity, final ItemStack bucket) {
          bucket.copyFrom(DataComponents.CUSTOM_NAME, entity);
-@@ -75,15 +93,34 @@ public interface Bucketable {
+@@ -75,15 +99,37 @@ public interface Bucketable {
          tag.getFloat("Health").ifPresent(entity::setHealth);
      }
  
@@ -79,12 +85,15 @@ index c0a931526bf663da06949fbe0a4a19ba5ecc5838..1c471a7266b0146d6a85fa8995fd6383
 +                return result;
 +            }
 +        }
++        if (pickupEntity instanceof Bucketable bucketable) { // No rule matched, so fall back to the mob's own bucketing
++            return bucketMobPickup(player, itemStack, hand, pickupEntity, bucketable);
++        }
 +        return Optional.empty();
 +    }
 +
 +    static <T extends LivingEntity> Optional<InteractionResult> bucketMobPickup(Player player, ItemStack itemStack, InteractionHand hand, T pickupEntity, Bucketable bucketable) {
 +        // Kiterino end - Extra bucketable mobs
-+        if (itemStack.getItem() == bucketable.getPickBucket() && pickupEntity.isAlive() && bucketable.canPickup(pickupEntity)) { // Kiterino - Extra bucketable mobs
++        if (bucketable.canBePickedUpWithBucket(itemStack) && pickupEntity.isAlive() && bucketable.canPickup(pickupEntity)) { // Kiterino - Extra bucketable mobs
              // CraftBukkit start
              // pickupEntity.playSound(pickupEntity.getPickupSound(), 1.0F, 1.0F); // CraftBukkit - moved down
 -            ItemStack bucket = pickupEntity.getBucketItemStack();
@@ -94,7 +103,7 @@ index c0a931526bf663da06949fbe0a4a19ba5ecc5838..1c471a7266b0146d6a85fa8995fd6383
              org.bukkit.event.player.PlayerBucketEntityEvent playerBucketFishEvent = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFishBucketEvent(pickupEntity, player, itemStack, bucket, hand);
              bucket = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(playerBucketFishEvent.getEntityBucket());
              if (playerBucketFishEvent.isCancelled()) {
-@@ -97,7 +134,7 @@ public interface Bucketable {
+@@ -97,7 +143,7 @@ public interface Bucketable {
                  pickupEntity.resendPossiblyDesyncedEntityData((ServerPlayer) player); // Paper
                  return Optional.of(InteractionResult.FAIL);
              }
@@ -103,6 +112,14 @@ index c0a931526bf663da06949fbe0a4a19ba5ecc5838..1c471a7266b0146d6a85fa8995fd6383
              // CraftBukkit end
              ItemStack result = ItemUtils.createFilledResult(itemStack, player, bucket, false);
              player.setItemInHand(hand, result);
+@@ -118,6 +164,6 @@ public interface Bucketable {
+     }
+ 
+     default boolean canBePickedUpWithBucket(final ItemStack itemStack) {
+-        return itemStack.getItem() == Items.WATER_BUCKET;
++        return itemStack.getItem() == this.getPickBucket(); // Kiterino - Extra bucketable mobs
+     }
+ }
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
 index 741ec150e6dbfa8fc6c1bd303e049f2dec82802e..e20097bbf1ed4ba774e8f19860a72432ec264326 100644
 --- a/net/minecraft/world/entity/Mob.java
@@ -168,7 +185,7 @@ index 332666a29ceba68daf280414a6fc698057e09ead..5b264a05575a7c3189a7a9ba010cc42b
                      return false;
                  }
 diff --git a/net/minecraft/world/item/MobBucketItem.java b/net/minecraft/world/item/MobBucketItem.java
-index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..aa1ed1b723f6adabf3d796a7120ea218a99f6069 100644
+index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..53ff52f58a6ce163ce70b8facbcbfc94ed0338f6 100644
 --- a/net/minecraft/world/item/MobBucketItem.java
 +++ b/net/minecraft/world/item/MobBucketItem.java
 @@ -21,6 +21,14 @@ import net.minecraft.world.phys.BlockHitResult;
@@ -186,7 +203,7 @@ index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..aa1ed1b723f6adabf3d796a7120ea218
      private final EntityType<? extends Mob> type;
      private final SoundEvent emptySound;
  
-@@ -45,9 +53,30 @@ public class MobBucketItem extends BucketItem {
+@@ -45,10 +53,29 @@ public class MobBucketItem extends BucketItem {
  
      private void spawn(final ServerLevel level, final ItemStack itemStack, final BlockPos spawnPos) {
          Mob mob = this.type.create(level, EntityType.createDefaultStackConfig(level, itemStack, null), spawnPos, EntitySpawnReason.BUCKET, true, false);
@@ -209,13 +226,13 @@ index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..aa1ed1b723f6adabf3d796a7120ea218
 +            // Kiterino end - Extra bucketable mobs
              CustomData entityData = itemStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
 -            bucketable.loadFromBucketTag(entityData.copyTag());
+-            bucketable.setFromBucket(true);
 +            // Kiterino start - Extra bucketable mobs
-+            if (mob == null) {
-+                bucketable.loadFromBucketTag(entityData.copyTag());
-+            } else {
++            if (mob != null) { // Rules are shared objects, so the data has to go onto the mob itself
 +                bucketable.loadFromBucketTag(mob, entityData.copyTag());
++                bucketable.setFromBucket(mob, true);
 +            }
 +            // Kiterino end - Extra bucketable mobs
-             bucketable.setFromBucket(true);
          }
  
+         if (mob != null) {

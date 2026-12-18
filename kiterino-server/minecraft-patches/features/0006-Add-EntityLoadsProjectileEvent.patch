@@ -5,7 +5,7 @@ Subject: [PATCH] Add EntityLoadsProjectileEvent
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 6f5df222e6a8b52653afcd48510ad170ae8d67a1..4261c587541f60a6f4fcc00ba0500b69f7089ba0 100644
+index a8a61d0f49d84d8a0f1b728c248a3d1f9ae34676..02d9d01512d8fb14da92cfdc97ce275ac57a2d02 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -4931,6 +4931,23 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
@@ -46,7 +46,7 @@ index 81f1d4faebc38aa07a2c76c2c163584c8e5b624c..24792d5a47361e90bda09cd14b244fce
              return ItemStack.EMPTY;
          }
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index 309fba8b0e8337cd53c0bde7e60e7a86771d9f00..50c69537e3b867563abf7aa563d0b35255bba301 100644
+index 6ac64b0ae60b65af77e39b7d4182ba26c63ce6e4..9f1f5357b259835e75ec5680181b860b8c1512f9 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
 @@ -2127,7 +2127,7 @@ public abstract class Player extends Avatar implements ContainerUser {
@@ -63,7 +63,7 @@ index 309fba8b0e8337cd53c0bde7e60e7a86771d9f00..50c69537e3b867563abf7aa563d0b352
              ItemStack itemStack = this.inventory.getItem(i);
              if (supportedProjectiles.test(itemStack)) {
 -                return itemStack;
-+	            return getProjectile(heldProjectile, itemStack, supportedProjectiles); // Kiterino - Add EntityLoadsProjectileEvent
++	            return getProjectile(heldWeapon, itemStack, supportedProjectiles); // Kiterino - Add EntityLoadsProjectileEvent
              }
          }
  

@@ -1,6 +1,24 @@
 --- a/net/minecraft/network/Connection.java
 +++ b/net/minecraft/network/Connection.java
-@@ -731,7 +_,28 @@
+@@ -728,10 +_,52 @@
+         return configureInbound ? HandlerNames.DECODER : HandlerNames.INBOUND_CONFIG;
+     }
+ 
++    // Kiterino start - Don't send custom mob effects - Data-driven mob effects
++    private static boolean isCustomMobEffectPacket(final Packet<?> packet) {
++        net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect;
++        if (packet instanceof net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket mobEffectPacket) {
++            effect = mobEffectPacket.getEffect();
++        } else if (packet instanceof net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket mobEffectPacket) {
++            effect = mobEffectPacket.effect();
++        } else {
++            return false;
++        }
++        java.util.Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.effect.MobEffect>> key = effect.unwrapKey();
++        return key.isPresent() && !org.bukkit.NamespacedKey.MINECRAFT.equals(key.get().identifier().getNamespace());
++    }
++    // Kiterino end - Don't send custom mob effects - Data-driven mob effects
++
      public void configurePacketHandler(final ChannelPipeline pipeline) {
          pipeline.addLast("hackfix", new ChannelOutboundHandlerAdapter() {
              @Override
@@ -11,17 +29,23 @@
 +                    net.minecraft.server.level.ServerPlayer player = getPlayer();
 +                    msg = me.sosedik.kiterino.modifier.item.ItemModifiersHandlerImpl.processPacket(player == null ? null : player.getBukkitEntity(), packet);
 +                    // Kiterino start - Don't send custom mob effects - Data-driven mob effects
-+                    if (packet instanceof net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket mobEffectPacket) {
-+                        java.util.Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.effect.MobEffect>> key = mobEffectPacket.getEffect().unwrapKey();
-+                        if (key.isPresent() && !org.bukkit.NamespacedKey.MINECRAFT.equals(key.get().identifier().getNamespace())) {
-+                            packet.onPacketDispatchFinish(player, null);
-+                            return;
++                    if (isCustomMobEffectPacket(packet)) {
++                        packet.onPacketDispatchFinish(player, null);
++                        promise.trySuccess(); // Nothing will be written, but whoever waits on the write should not hang
++                        return;
++                    }
++                    if (msg instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket bundlePacket) {
++                        java.util.List<Packet<? super net.minecraft.network.protocol.game.ClientGamePacketListener>> filtered = new java.util.ArrayList<>();
++                        boolean removed = false;
++                        for (Packet<? super net.minecraft.network.protocol.game.ClientGamePacketListener> subPacket : bundlePacket.subPackets()) {
++                            if (isCustomMobEffectPacket(subPacket)) {
++                                removed = true;
++                            } else {
++                                filtered.add(subPacket);
++                            }
 +                        }
-+                    } else if (packet instanceof net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket mobEffectPacket) {
-+                        java.util.Optional<net.minecraft.resources.ResourceKey<net.minecraft.world.effect.MobEffect>> key = mobEffectPacket.effect().unwrapKey();
-+                        if (key.isPresent() && !org.bukkit.NamespacedKey.MINECRAFT.equals(key.get().identifier().getNamespace())) {
-+                            packet.onPacketDispatchFinish(player, null);
-+                            return;
++                        if (removed) {
++                            msg = new net.minecraft.network.protocol.game.ClientboundBundlePacket(filtered);
 +                        }
 +                    }
 +                    // Kiterino end - Don't send custom mob effects - Data-driven mob effects

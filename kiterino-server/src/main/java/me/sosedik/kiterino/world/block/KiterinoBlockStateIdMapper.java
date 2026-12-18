@@ -1,6 +1,7 @@
 package me.sosedik.kiterino.world.block;
 
-import net.minecraft.core.IdMapper;
+import java.util.Iterator;
+import net.minecraft.core.IdMap;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
@@ -17,30 +18,92 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import org.bukkit.craftbukkit.block.CraftBlockState;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
+/**
+ * Network-only view of {@link net.minecraft.world.level.block.Block#BLOCK_STATE_REGISTRY}.
+ * <p>
+ * Ids are disguised for clients only (custom blocks and some faked vanilla states);
+ * the wrapped registry stays untouched, as chunk storage relies on its real ids.
+ */
 @NullMarked
 // Kiterino - Data-driven blocks
-public class KiterinoBlockStateIdMapper extends IdMapper<BlockState> {
+public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
 
+    /**
+     * Id of the last vanilla block state; custom block states are registered after it.
+     */
     public static int lastVanillaBlockStateId = 0;
 
-    public KiterinoBlockStateIdMapper() {
-        super();
+    private final IdMap<BlockState> registry;
+
+    /**
+     * Creates a client view over the given registry.
+     *
+     * @param registry server-side block state registry
+     */
+    public KiterinoBlockStateIdMapper(IdMap<BlockState> registry) {
+        this.registry = registry;
     }
 
+    /**
+     * Gets the id the client should see for the given state.
+     * Custom blocks are sent as their client-side disguise,
+     * vanilla states go through {@link #replaceVanillaState(BlockState)}.
+     *
+     * @param value server-side block state
+     * @return client-side block state id
+     */
     @Override
     public int getId(BlockState value) {
         if (!(value.getBlock() instanceof KiterinoBlock kiterinoBlock)) {
             value = replaceVanillaState(value); // Kiterino - Fake some vanilla block states
-            return super.getId(value);
+            return this.registry.getId(value);
         }
 
         org.bukkit.block.BlockState bukkitState = kiterinoBlock.serializeBlockToClient(value);
-        return bukkitState == null ? super.getId(value) : super.getId(((CraftBlockState) bukkitState).getHandle());
+        return bukkitState == null ? this.registry.getId(value) : this.registry.getId(((CraftBlockState) bukkitState).getHandle());
+    }
+
+    @Override
+    public @Nullable BlockState byId(int id) {
+        return this.registry.byId(id);
+    }
+
+    @Override
+    public int size() {
+        return this.registry.size();
+    }
+
+    @Override
+    public Iterator<BlockState> iterator() {
+        return this.registry.iterator();
+    }
+
+    /**
+     * Gets the id map to use when sending values of the given registry to clients.
+     *
+     * @param registry server-side registry
+     * @param <T> value type
+     * @return client id map, or the registry itself if it needs no disguising
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> IdMap<T> networkView(IdMap<T> registry) {
+        return registry == net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY ? (IdMap<T>) net.minecraft.world.level.block.Block.CLIENT_BLOCK_STATE_REGISTRY : registry;
     }
 
     // Kiterino start - Fake some vanilla block states
-    public BlockState replaceVanillaState(BlockState value) {
+    /**
+     * Collapses vanilla block states whose variants are reserved for custom blocks
+     * (e.g. note block notes, leaves distances, tripwire, infested blocks) into a single
+     * client-visible state, so that the freed variants can be retextured by the resource pack.
+     * <p>
+     * Only affects what clients see; the server keeps the real state.
+     *
+     * @param value server-side vanilla block state
+     * @return state to show to clients
+     */
+    public static BlockState replaceVanillaState(BlockState value) {
         if (value.is(Blocks.NOTE_BLOCK)) {
             return value.setValue(NoteBlock.INSTRUMENT, NoteBlockInstrument.BANJO)
                     .setValue(NoteBlock.NOTE, 0)
