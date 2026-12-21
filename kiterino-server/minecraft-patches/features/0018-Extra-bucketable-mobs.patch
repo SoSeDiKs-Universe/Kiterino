@@ -138,7 +138,7 @@ index 741ec150e6dbfa8fc6c1bd303e049f2dec82802e..e20097bbf1ed4ba774e8f19860a72432
      }
  
 diff --git a/net/minecraft/world/item/BucketItem.java b/net/minecraft/world/item/BucketItem.java
-index 332666a29ceba68daf280414a6fc698057e09ead..5b264a05575a7c3189a7a9ba010cc42b2d045f8d 100644
+index 332666a29ceba68daf280414a6fc698057e09ead..7fda2b54347e33439e7bf40d661043132503a289 100644
 --- a/net/minecraft/world/item/BucketItem.java
 +++ b/net/minecraft/world/item/BucketItem.java
 @@ -64,11 +64,12 @@ public class BucketItem extends Item implements DispensibleContainerItem {
@@ -155,7 +155,26 @@ index 332666a29ceba68daf280414a6fc698057e09ead..5b264a05575a7c3189a7a9ba010cc42b
                      BlockState blockState = level.getBlockState(pos);
                      if (blockState.getBlock() instanceof BucketPickup bucketPickupBlock) {
                          // CraftBukkit start
-@@ -130,7 +131,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
+@@ -103,6 +104,18 @@ public class BucketItem extends Item implements DispensibleContainerItem {
+         }
+     }
+ 
++    // Kiterino start - Extra bucketable mobs
++    protected static boolean callEmptyEvent(final Level level, final Player player, final BlockPos pos, final BlockPos clicked, final Direction direction, final ItemStack itemStack, final InteractionHand hand) {
++        org.bukkit.event.player.PlayerBucketEmptyEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerBucketEmptyEvent(level, player, pos, clicked, direction, itemStack, hand);
++        if (event.isCancelled()) {
++            player.containerMenu.sendAllDataToRemote(); // SPIGOT-4541
++            return false;
++        }
++        itemLeftInHandAfterPlayerBucketEmptyEvent = event.getItemStack() != null ? event.getItemStack().equals(org.bukkit.craftbukkit.inventory.CraftItemStack.asNewCraftStack(net.minecraft.world.item.Items.BUCKET)) ? null : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItemStack()) : ItemStack.EMPTY; // Paper - Fix PlayerBucketEmptyEvent result itemstack
++        return true;
++    }
++    // Kiterino end - Extra bucketable mobs
++
+     public ClipContext.Fluid getFluidContext() {
+         return this.content == Fluids.EMPTY ? ClipContext.Fluid.SOURCE_ONLY : ClipContext.Fluid.NONE;
+     }
+@@ -130,7 +143,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
  
      public boolean emptyContents(final @Nullable LivingEntity user, final Level level, final BlockPos pos, final @Nullable BlockHitResult hitResult, final Direction direction, final BlockPos clicked, final ItemStack itemStack, final InteractionHand hand) {
          // CraftBukkit end
@@ -164,7 +183,21 @@ index 332666a29ceba68daf280414a6fc698057e09ead..5b264a05575a7c3189a7a9ba010cc42b
              return false;
          } else {
              BlockState blockState = level.getBlockState(pos);
-@@ -166,16 +167,16 @@ public class BucketItem extends Item implements DispensibleContainerItem {
+@@ -142,12 +155,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
+             boolean canPlaceFluidInsideBlock = blockState.isAir() || placeLiquid && (!shiftKeyDown || hitResult == null);
+             // CraftBukkit start
+             if (canPlaceFluidInsideBlock && user instanceof Player player) {
+-                org.bukkit.event.player.PlayerBucketEmptyEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerBucketEmptyEvent(level, player, pos, clicked, direction, itemStack, hand);
+-                if (event.isCancelled()) {
+-                    player.containerMenu.sendAllDataToRemote(); // SPIGOT-4541
+-                    return false;
+-                }
+-                itemLeftInHandAfterPlayerBucketEmptyEvent = event.getItemStack() != null ? event.getItemStack().equals(org.bukkit.craftbukkit.inventory.CraftItemStack.asNewCraftStack(net.minecraft.world.item.Items.BUCKET)) ? null : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItemStack()) : ItemStack.EMPTY; // Paper - Fix PlayerBucketEmptyEvent result itemstack
++                if (!callEmptyEvent(level, player, pos, clicked, direction, itemStack, hand)) return false; // Kiterino - Extra bucketable mobs
+             }
+             // CraftBukkit end
+             if (!canPlaceFluidInsideBlock) {
+@@ -166,16 +174,16 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                  }
  
                  return true;
@@ -185,7 +218,7 @@ index 332666a29ceba68daf280414a6fc698057e09ead..5b264a05575a7c3189a7a9ba010cc42b
                      return false;
                  }
 diff --git a/net/minecraft/world/item/MobBucketItem.java b/net/minecraft/world/item/MobBucketItem.java
-index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..53ff52f58a6ce163ce70b8facbcbfc94ed0338f6 100644
+index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..c7e9a752ed05b945f66e9e19bf926aef26f16927 100644
 --- a/net/minecraft/world/item/MobBucketItem.java
 +++ b/net/minecraft/world/item/MobBucketItem.java
 @@ -21,6 +21,14 @@ import net.minecraft.world.phys.BlockHitResult;
@@ -236,3 +269,16 @@ index 73ebbb4e5403db903a9153a7852b3bfcea118fc0..53ff52f58a6ce163ce70b8facbcbfc94
          }
  
          if (mob != null) {
+@@ -60,6 +87,12 @@ public class MobBucketItem extends BucketItem {
+     @Override
+     public boolean emptyContents(final @Nullable LivingEntity user, final Level level, final BlockPos pos, final @Nullable BlockHitResult hitResult, final net.minecraft.core.Direction direction, final BlockPos clicked, final ItemStack itemStack, final net.minecraft.world.InteractionHand hand) { // Paper
+         if (this.content == Fluids.EMPTY) {
++            // Kiterino start - Extra bucketable mobs
++            // Fluid-less mob buckets (e.g., bottles) let plugins change what's left in hand too
++            if (user instanceof net.minecraft.world.entity.player.Player player && itemStack != null && !callEmptyEvent(level, player, pos, clicked, direction, itemStack, hand)) {
++                return false;
++            }
++            // Kiterino end - Extra bucketable mobs
+             this.playEmptySound(user, level, pos);
+             return true;
+         } else {
