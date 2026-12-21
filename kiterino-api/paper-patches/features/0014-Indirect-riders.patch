@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 04:03:41 +0200
+Subject: [PATCH] Indirect riders
+
+API for players steering an entity through its passenger. Purpur's rider getters keep returning only the direct rider.
+
+diff --git a/src/main/java/org/bukkit/entity/Entity.java b/src/main/java/org/bukkit/entity/Entity.java
+index 2e7cb400259253e4c0b338a50e91235763a8e447..c6aea7b8253bd084a952575ee7ba2419bc18e1be 100644
+--- a/src/main/java/org/bukkit/entity/Entity.java
++++ b/src/main/java/org/bukkit/entity/Entity.java
+@@ -1539,6 +1539,40 @@ public interface Entity extends Metadatable, CommandSender, Nameable, Persistent
+     boolean setRider(@Nullable Player rider, boolean dismount);
+     // Kiterino end - Allow setting entity's rider
+ 
++    // Kiterino start - Indirect riders
++    /**
++     * Gets the player steering this entity through its passenger,
++     * i.e., the rider of the mob that is riding this entity.
++     * <p>
++     * Indirect riders are only resolved while the entity's steering
++     * requirements are met (e.g., a saddle), unless they are ignored.
++     *
++     * @return the indirect rider
++     * @see #getRider()
++     * @see #setIgnoresIndirectRiderRequirements(boolean)
++     */
++    @Nullable Player getIndirectRider();
++
++    /**
++     * Checks whether indirect riders can steer this entity
++     * without meeting its usual steering requirements (e.g., a saddle)
++     *
++     * @return whether indirect rider requirements are ignored
++     * @see #getIndirectRider()
++     */
++    boolean ignoresIndirectRiderRequirements();
++
++    /**
++     * Sets whether indirect riders can steer this entity
++     * without meeting its usual steering requirements (e.g., a saddle).
++     * <br> Note: this resets whenever the entity's passengers change.
++     *
++     * @param ignore whether to ignore indirect rider requirements
++     * @see #getIndirectRider()
++     */
++    void setIgnoresIndirectRiderRequirements(boolean ignore);
++    // Kiterino end - Indirect riders
++
+     // Kiterino start - Allow resending entity metadata
+     /**
+      * Makes entity resend metadata on the next tick

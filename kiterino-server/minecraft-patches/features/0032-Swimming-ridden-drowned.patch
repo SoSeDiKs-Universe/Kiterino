@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sun, 20 Dec 2026 00:20:44 +0200
+Subject: [PATCH] Swimming ridden drowned
+
+
+diff --git a/net/minecraft/world/entity/monster/zombie/Drowned.java b/net/minecraft/world/entity/monster/zombie/Drowned.java
+index a3aa958f3f0f16d221a0ccc51c150dc84194f545..c0d689f52e93e8d42e3a76309ee5e820c3737b84 100644
+--- a/net/minecraft/world/entity/monster/zombie/Drowned.java
++++ b/net/minecraft/world/entity/monster/zombie/Drowned.java
+@@ -322,6 +322,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
+     }
+ 
+     public boolean wantsToSwim() {
++        if (this.isRiderSwimming()) return true; // Kiterino - Swimming ridden drowned
+         if (this.searchingForLand) {
+             return true;
+         }
+@@ -330,8 +331,39 @@ public class Drowned extends Zombie implements RangedAttackMob {
+         return target != null && target.isInWater();
+     }
+ 
++    // Kiterino start - Swimming ridden drowned
++    private static final float RIDDEN_SWIM_SPEED = 0.02F;
++
++    private boolean isRiderSwimming() {
++        return this.getRider() != null && this.isControllable() && this.isInWater();
++    }
++
++    /**
++     * Swims where the rider looks, about as fast as a sprint-swimming player
++     */
++    private void travelRiddenInWater(final net.minecraft.server.level.ServerPlayer rider) {
++        net.minecraft.world.entity.player.Input riderInput = rider.getLastClientInput();
++        float forward = riderInput.forward() == riderInput.backward() ? 0.0F : (riderInput.forward() ? 1.0F : -0.5F);
++        float strafe = riderInput.left() == riderInput.right() ? 0.0F : (riderInput.left() ? 0.5F : -0.5F);
++        Vec3 look = rider.getLookAngle();
++        Vec3 sideways = new Vec3(look.z, 0.0, -look.x).normalize();
++        Vec3 direction = look.scale(forward).add(sideways.scale(strafe));
++        if (direction.lengthSqr() > 1.0) direction = direction.normalize();
++
++        this.setDeltaMovement(this.getDeltaMovement().add(direction.scale(RIDDEN_SWIM_SPEED)));
++        this.move(MoverType.SELF, this.getDeltaMovement());
++        this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
++    }
++    // Kiterino end - Swimming ridden drowned
++
+     @Override
+     protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
++        // Kiterino start - Swimming ridden drowned
++        if (this.isRiderSwimming() && this.getRider() instanceof net.minecraft.server.level.ServerPlayer rider) {
++            this.travelRiddenInWater(rider);
++            return;
++        }
++        // Kiterino end - Swimming ridden drowned
+         if (this.isUnderWater() && this.wantsToSwim()) {
+             this.moveRelative(0.01F, input);
+             this.move(MoverType.SELF, this.getDeltaMovement());

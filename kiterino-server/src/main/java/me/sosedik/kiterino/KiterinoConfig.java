@@ -270,6 +270,24 @@ public final class KiterinoConfig {
     }
     // Kiterino end - No collision for leaves
 
+    // Kiterino start - Configurable cauldron levels
+    private static void cauldronLevels() {
+        // Only writes the defaults; the values are read early in Main, as block states depend on them
+        getInt(config, "blocks.cauldrons.water.max-level", me.sosedik.kiterino.world.block.CauldronLevels.water.maxLevel());
+        getInt(config, "blocks.cauldrons.powder-snow.max-level", me.sosedik.kiterino.world.block.CauldronLevels.powderSnow.maxLevel());
+        getInt(config, "blocks.cauldrons.lava.max-level", me.sosedik.kiterino.world.block.CauldronLevels.lava.maxLevel());
+        config.setComments("blocks.cauldrons", List.of(
+            "Levels of filled cauldrons (requires a restart).",
+            "Clients see the closest vanilla level; existing cauldrons are rescaled to keep their fullness.",
+            "Besides max-level, each cauldron type accepts optional amounts (in levels):",
+            "  bucket-levels: added or taken by a bucket (default: max-level)",
+            "  bottle-levels: added or taken by a bottle (default: a third of max-level)",
+            "  natural-fill-levels: added by precipitation and dripstone (default: a third of max-level)",
+            "  use-levels: used up by washing items and extinguishing entities (default: a third of max-level)"
+        ));
+    }
+    // Kiterino end - Configurable cauldron levels
+
     // Kiterino start - Stats options
     public static boolean aviateRequireItem;
     public static boolean vehicleIgnoreRider;

@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sun, 20 Dec 2026 06:01:32 +0200
+Subject: [PATCH] Recipe display overrides
+
+
+diff --git a/net/minecraft/world/item/crafting/RecipeManager.java b/net/minecraft/world/item/crafting/RecipeManager.java
+index 6812ade4d9de26d507234b8357b109ec7e5cbb50..3aa3ddf5ecfb9b1d5791028ba9b67587a2ed921b 100644
+--- a/net/minecraft/world/item/crafting/RecipeManager.java
++++ b/net/minecraft/world/item/crafting/RecipeManager.java
+@@ -253,6 +253,19 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
+         };
+     }
+ 
++    // Kiterino start - Recipe display overrides
++    /**
++     * Overrides the recipe book displays of recipes, e.g. to show results that depend on the ingredients.
++     * Suppliers are queried on every recipe reload; displays only affect the recipe book, not crafting.
++     */
++    public static final java.util.Map<ResourceKey<Recipe<?>>, java.util.function.Supplier<List<RecipeDisplay>>> DISPLAY_OVERRIDES = new java.util.concurrent.ConcurrentHashMap<>();
++
++    private static List<RecipeDisplay> getDisplays(final RecipeHolder<?> recipeHolder) {
++        java.util.function.Supplier<List<RecipeDisplay>> override = DISPLAY_OVERRIDES.get(recipeHolder.id());
++        return override == null ? recipeHolder.value().display() : override.get();
++    }
++    // Kiterino end - Recipe display overrides
++
+     private static List<RecipeManager.ServerDisplayInfo> unpackRecipeInfo(final Iterable<RecipeHolder<?>> recipes, final FeatureFlagSet enabledFeatures) {
+         List<RecipeManager.ServerDisplayInfo> result = new ArrayList<>();
+         Object2IntMap<String> recipeGroups = new Object2IntOpenHashMap<>();
+@@ -273,7 +286,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
+                 placementCheck = Optional.of(recipe.placementInfo().ingredients());
+             }
+ 
+-            for (RecipeDisplay recipeDisplay : recipe.display()) {
++            for (RecipeDisplay recipeDisplay : getDisplays(recipeHolder)) { // Kiterino - Recipe display overrides
+                 if (recipeDisplay.isEnabled(enabledFeatures)) {
+                     int nextDisplayId = result.size();
+                     RecipeDisplayId id = new RecipeDisplayId(nextDisplayId);

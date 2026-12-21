@@ -1,0 +1,26 @@
+--- a/net/minecraft/world/entity/ai/sensing/SecondaryPoiSensor.java
++++ b/net/minecraft/world/entity/ai/sensing/SecondaryPoiSensor.java
+@@ -39,7 +_,7 @@
+             for (int y = -2; y <= 2; y++) {
+                 for (int z = -4; z <= 4; z++) {
+                     BlockPos testPos = center.offset(x, y, z);
+-                    if (body.getVillagerData().profession().value().secondaryPoi().contains(level.getBlockState(testPos).getBlock())) {
++                    if (isSecondaryPoi(body.getVillagerData().profession().value().secondaryPoi(), level.getBlockState(testPos).getBlock())) { // Kiterino - Check for FarmlandBlock instead of FARMLAND
+                         jobSites.add(GlobalPos.of(dimensionType, testPos));
+                     }
+                 }
+@@ -53,6 +_,14 @@
+             brain.eraseMemory(MemoryModuleType.SECONDARY_JOB_SITE);
+         }
+     }
++
++    // Kiterino start - Check for FarmlandBlock instead of FARMLAND
++    private static boolean isSecondaryPoi(final Set<net.minecraft.world.level.block.Block> secondaryPoi, final net.minecraft.world.level.block.Block block) {
++        if (secondaryPoi.contains(block)) return true;
++
++        return block instanceof net.minecraft.world.level.block.FarmlandBlock && secondaryPoi.contains(net.minecraft.world.level.block.Blocks.FARMLAND);
++    }
++    // Kiterino end - Check for FarmlandBlock instead of FARMLAND
+ 
+     @Override
+     public Set<MemoryModuleType<?>> requires() {

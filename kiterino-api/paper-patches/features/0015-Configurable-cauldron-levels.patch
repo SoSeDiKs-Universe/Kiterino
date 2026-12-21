@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 20:38:19 +0200
+Subject: [PATCH] Configurable cauldron levels
+
+Expose the cauldron levels used in bucket and fill bottle events.
+
+diff --git a/src/main/java/io/papermc/paper/event/player/PlayerFillBottleEvent.java b/src/main/java/io/papermc/paper/event/player/PlayerFillBottleEvent.java
+index 401b22c7086db836bb0be53a51b320d56f92f5bf..6bb6afe38ec7b4e3ec35d4cdee010054d6db4540 100644
+--- a/src/main/java/io/papermc/paper/event/player/PlayerFillBottleEvent.java
++++ b/src/main/java/io/papermc/paper/event/player/PlayerFillBottleEvent.java
+@@ -16,6 +16,7 @@ public class PlayerFillBottleEvent extends PlayerEvent implements Cancellable {
+     private final EquipmentSlot hand;
+     private final ItemStack bottle;
+     private ItemStack resultItem;
++    private int cauldronLevels; // Kiterino - Configurable cauldron levels
+     private boolean cancelled;
+ 
+     public PlayerFillBottleEvent(Player player, EquipmentSlot hand, ItemStack bottle, ItemStack resultItem) {
+@@ -61,6 +62,32 @@ public class PlayerFillBottleEvent extends PlayerEvent implements Cancellable {
+         this.resultItem = resultItem;
+     }
+ 
++    // Kiterino start - Configurable cauldron levels
++    /**
++     * Gets the amount of levels the cauldron loses from filling the bottle.
++     * <p>
++     * Always {@code 0} if the bottle isn't filled from a cauldron.
++     *
++     * @return the amount of cauldron levels
++     */
++    public int getCauldronLevels() {
++        return this.cauldronLevels;
++    }
++
++    /**
++     * Sets the amount of levels the cauldron loses from filling the bottle.
++     * <p>
++     * Has no effect if the bottle isn't filled from a cauldron.
++     * No levels left result in an empty cauldron.
++     *
++     * @param cauldronLevels the amount of cauldron levels
++     */
++    public void setCauldronLevels(int cauldronLevels) {
++        com.google.common.base.Preconditions.checkArgument(cauldronLevels >= 0, "Cauldron levels can't be negative");
++        this.cauldronLevels = cauldronLevels;
++    }
++    // Kiterino end - Configurable cauldron levels
++
+     @Override
+     public boolean isCancelled() {
+         return this.cancelled;
+diff --git a/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java b/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java
+index df9a3d11b1a2382f37b9afdd93a8752098472010..a88d1ce117d844d0c02ae157568714cd0dec1c71 100644
+--- a/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java
++++ b/src/main/java/org/bukkit/event/player/PlayerBucketEvent.java
+@@ -24,6 +24,7 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
+     private final ItemStack bucket; // Kiterino - Expose bucket in bucket events
+     private final EquipmentSlot hand;
+     private ItemStack itemStack;
++    private int cauldronLevels; // Kiterino - Configurable cauldron levels
+ 
+     private boolean cancelled;
+ 
+@@ -145,6 +146,35 @@ public abstract class PlayerBucketEvent extends PlayerEvent implements Cancellab
+         this.itemStack = itemStack;
+     }
+ 
++    // Kiterino start - Configurable cauldron levels
++    /**
++     * Gets the amount of levels the cauldron gains (when emptying a bucket)
++     * or loses (when filling a bucket) in this event.
++     * <p>
++     * Always {@code 0} if the event doesn't involve a cauldron.
++     *
++     * @return the amount of cauldron levels
++     */
++    public int getCauldronLevels() {
++        return this.cauldronLevels;
++    }
++
++    /**
++     * Sets the amount of levels the cauldron gains (when emptying a bucket)
++     * or loses (when filling a bucket) in this event.
++     * <p>
++     * Has no effect if the event doesn't involve a cauldron.
++     * The resulting level is capped to the cauldron's maximum level;
++     * no levels left result in an empty cauldron.
++     *
++     * @param cauldronLevels the amount of cauldron levels
++     */
++    public void setCauldronLevels(int cauldronLevels) {
++        com.google.common.base.Preconditions.checkArgument(cauldronLevels >= 0, "Cauldron levels can't be negative");
++        this.cauldronLevels = cauldronLevels;
++    }
++    // Kiterino end - Configurable cauldron levels
++
+     @Override
+     public boolean isCancelled() {
+         return this.cancelled;

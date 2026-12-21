@@ -1,0 +1,558 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 20:38:19 +0200
+Subject: [PATCH] Configurable cauldron levels
+
+Water, lava and powder snow cauldrons get a configurable amount of levels,
+along with the levels buckets, bottles, natural filling and item washing use.
+Clients only see the closest vanilla level; extra states are numbered out of
+the client block state ids. Chunks remember the levels they were saved with,
+so that cauldrons are rescaled when the configuration changes.
+
+diff --git a/net/minecraft/core/cauldron/CauldronInteractions.java b/net/minecraft/core/cauldron/CauldronInteractions.java
+index bd6b14ba54fa8d666d82cae6dcb9dbda4f0df164..d67925f8bec21c6b23aa4eb9950ef1789937b710 100644
+--- a/net/minecraft/core/cauldron/CauldronInteractions.java
++++ b/net/minecraft/core/cauldron/CauldronInteractions.java
+@@ -51,7 +51,7 @@ public class CauldronInteractions {
+             if (potion != null && potion.is(Potions.WATER)) {
+                 if (!level.isClientSide()) {
+                     // CraftBukkit start
+-                    if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, Blocks.WATER_CAULDRON.defaultBlockState(), player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_EMPTY)) { // Paper - Call CauldronLevelChangeEvent
++                    if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, me.sosedik.kiterino.world.block.CauldronLevels.withLevel(Blocks.WATER_CAULDRON, me.sosedik.kiterino.world.block.CauldronLevels.water.bottleLevels()), player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_EMPTY)) { // Paper - Call CauldronLevelChangeEvent // Kiterino - Configurable cauldron levels
+                         return InteractionResult.SUCCESS;
+                     }
+                     // CraftBukkit end
+@@ -80,14 +80,15 @@ public class CauldronInteractions {
+                 hand,
+                 itemInHand,
+                 new ItemStack(Items.WATER_BUCKET),
+-                s -> s.getValue(LayeredCauldronBlock.LEVEL) == 3,
++                CauldronInteractions::holdsBucket, // Kiterino - Configurable cauldron levels
+                 SoundEvents.BUCKET_FILL, hitDirection // Paper - add hitDirection
+             )
+         );
+         WATER.put(Items.GLASS_BOTTLE, (state, level, pos, player, hand, itemInHand, hitDirection) -> { // Paper - add hitDirection
++            if (me.sosedik.kiterino.world.block.CauldronLevels.getLevel(state) < me.sosedik.kiterino.world.block.CauldronLevels.water.bottleLevels()) return InteractionResult.TRY_WITH_EMPTY_HAND; // Kiterino - Configurable cauldron levels
+             if (!level.isClientSide()) {
+                 // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
+-                final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemInHand, PotionContents.createItemStack(Items.POTION, Potions.WATER));
++                final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemInHand, PotionContents.createItemStack(Items.POTION, Potions.WATER), me.sosedik.kiterino.world.block.CauldronLevels.water.bottleLevels()); // Kiterino - Configurable cauldron levels
+                 if (event.isCancelled()) {
+                     player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
+                     return InteractionResult.PASS; // PASS to not increment statistics
+@@ -98,7 +99,7 @@ public class CauldronInteractions {
+                 }
+                 // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                 // CraftBukkit start
+-                if (!LayeredCauldronBlock.lowerFillLevel(state, level, pos, player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_FILL)) {
++                if (!LayeredCauldronBlock.lowerFillLevel(state, level, pos, player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_FILL, event.getCauldronLevels())) { // Kiterino - Configurable cauldron levels
+                     return InteractionResult.SUCCESS;
+                 }
+                 // CraftBukkit end
+@@ -114,7 +115,7 @@ public class CauldronInteractions {
+             return InteractionResult.SUCCESS;
+         });
+         WATER.put(Items.POTION, (state, level, pos, player, hand, itemInHand, hitDirection) -> { // Paper - add hitDirection
+-            if (state.getValue(LayeredCauldronBlock.LEVEL) == 3) {
++            if (me.sosedik.kiterino.world.block.CauldronLevels.getLevel(state) + me.sosedik.kiterino.world.block.CauldronLevels.water.bottleLevels() > me.sosedik.kiterino.world.block.CauldronLevels.water.maxLevel()) { // Kiterino - Configurable cauldron levels
+                 return InteractionResult.TRY_WITH_EMPTY_HAND;
+             }
+ 
+@@ -122,7 +123,7 @@ public class CauldronInteractions {
+             if (potion != null && potion.is(Potions.WATER)) {
+                 if (!level.isClientSide()) {
+                     // CraftBukkit start
+-                    if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, state.cycle(LayeredCauldronBlock.LEVEL), player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_EMPTY)) { // Paper - Call CauldronLevelChangeEvent
++                    if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, me.sosedik.kiterino.world.block.CauldronLevels.addLevels(state, me.sosedik.kiterino.world.block.CauldronLevels.water.bottleLevels()), player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_EMPTY)) { // Paper - Call CauldronLevelChangeEvent // Kiterino - Configurable cauldron levels
+                         return InteractionResult.SUCCESS;
+                     }
+                     // CraftBukkit end
+@@ -142,10 +143,10 @@ public class CauldronInteractions {
+         WATER.put(ItemTags.CAULDRON_CAN_REMOVE_DYE, CauldronInteractions::dyedItemIteration);
+         Items.BANNER.forEach(banner -> WATER.put(banner, CauldronInteractions::bannerInteraction));
+         Items.DYED_SHULKER_BOX.forEach(dyedShulkerBox -> WATER.put(dyedShulkerBox, CauldronInteractions::shulkerBoxInteraction));
+-        LAVA.put(
++        LAVA.put( // Kiterino - Configurable cauldron levels - can hold a bucket's worth check
+             Items.BUCKET,
+             (state, level, pos, player, hand, itemInHand, hitDirection) -> fillBucket( // Paper - add hitDirection
+-                state, level, pos, player, hand, itemInHand, new ItemStack(Items.LAVA_BUCKET), var0x -> true, SoundEvents.BUCKET_FILL_LAVA, hitDirection // Paper - add hitDirection
++                state, level, pos, player, hand, itemInHand, new ItemStack(Items.LAVA_BUCKET), CauldronInteractions::holdsBucket, SoundEvents.BUCKET_FILL_LAVA, hitDirection // Paper - add hitDirection
+             )
+         );
+         addDefaultInteractions(LAVA);
+@@ -159,7 +160,7 @@ public class CauldronInteractions {
+                 hand,
+                 itemInHand,
+                 new ItemStack(Items.POWDER_SNOW_BUCKET),
+-                s -> s.getValue(LayeredCauldronBlock.LEVEL) == 3,
++                CauldronInteractions::holdsBucket, // Kiterino - Configurable cauldron levels
+                 SoundEvents.BUCKET_FILL_POWDER_SNOW, hitDirection // Paper - add hitDirection
+             )
+         );
+@@ -205,17 +206,23 @@ public class CauldronInteractions {
+         }
+ 
+         if (!level.isClientSide()) {
++            // Kiterino start - Configurable cauldron levels
++            me.sosedik.kiterino.world.block.CauldronLevels.Settings settings = me.sosedik.kiterino.world.block.CauldronLevels.of(state);
++            int levels = settings == null ? 0 : Math.min(settings.bucketLevels(), me.sosedik.kiterino.world.block.CauldronLevels.getLevel(state));
++            // Kiterino end - Configurable cauldron levels
+             // Paper start - fire PlayerBucketFillEvent
+             if (hitDirection != null) {
+-                org.bukkit.event.player.PlayerBucketEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerBucketFillEvent(level, player, pos, pos, hitDirection, itemInHand, newItem.getItem(), hand);
++                org.bukkit.event.player.PlayerBucketEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerBucketFillEvent(level, player, pos, pos, hitDirection, itemInHand, newItem.getItem(), hand, levels); // Kiterino - Configurable cauldron levels
+                 if (event.isCancelled()) {
+                     return InteractionResult.PASS;
+                 }
+                 newItem = event.getItemStack() != null ? org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItemStack()) : ItemStack.EMPTY;
++                levels = event.getCauldronLevels(); // Kiterino - Configurable cauldron levels
+             }
+             // Paper end - fire PlayerBucketFillEvent
++            BlockState newState = settings == null ? Blocks.CAULDRON.defaultBlockState() : me.sosedik.kiterino.world.block.CauldronLevels.addLevels(state, -levels); // Kiterino - Configurable cauldron levels
+             // CraftBukkit start
+-            if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, Blocks.CAULDRON.defaultBlockState(), player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BUCKET_FILL)) { // Paper - Call CauldronLevelChangeEvent
++            if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BUCKET_FILL)) { // Paper - Call CauldronLevelChangeEvent // Kiterino - Configurable cauldron levels
+                 return InteractionResult.SUCCESS;
+             }
+             // CraftBukkit end
+@@ -255,17 +262,35 @@ public class CauldronInteractions {
+         final net.minecraft.core.@org.jspecify.annotations.Nullable Direction hitDirection
+     ) {
+         // Paper end - add hitDirection
++        // Kiterino start - Configurable cauldron levels
++        return emptyBucket(level, pos, player, hand, itemInHand, levels -> newState, 0, soundEvent, hitDirection);
++    }
++
++    static InteractionResult emptyBucket(
++        final Level level,
++        final BlockPos pos,
++        final Player player,
++        final InteractionHand hand,
++        final ItemStack itemInHand,
++        final java.util.function.IntFunction<BlockState> newStateByLevels,
++        int levels,
++        final SoundEvent soundEvent,
++        final net.minecraft.core.@org.jspecify.annotations.Nullable Direction hitDirection
++    ) {
++        // Kiterino end - Configurable cauldron levels
+         if (!level.isClientSide()) {
+             // Paper start - fire PlayerBucketEmptyEvent
+             ItemStack output = new ItemStack(Items.BUCKET);
+             if (hitDirection != null) {
+-                org.bukkit.event.player.PlayerBucketEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerBucketEmptyEvent(level, player, pos, pos, hitDirection, itemInHand, hand);
++                org.bukkit.event.player.PlayerBucketEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerBucketEmptyEvent(level, player, pos, pos, hitDirection, itemInHand, hand, levels); // Kiterino - Configurable cauldron levels
+                 if (event.isCancelled()) {
+                     return InteractionResult.PASS;
+                 }
+                 output = event.getItemStack() != null ? org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItemStack()) : ItemStack.EMPTY;
++                levels = event.getCauldronLevels(); // Kiterino - Configurable cauldron levels
+             }
+             // Paper end - fire PlayerBucketEmptyEvent
++            BlockState newState = newStateByLevels.apply(levels); // Kiterino - Configurable cauldron levels
+             // CraftBukkit start
+             if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BUCKET_EMPTY)) { // Paper - Call CauldronLevelChangeEvent
+                 return InteractionResult.SUCCESS;
+@@ -286,9 +311,7 @@ public class CauldronInteractions {
+     private static InteractionResult fillWaterInteraction(
+         final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final ItemStack itemInHand, final net.minecraft.core.Direction hitDirection // Paper - add hitDirection
+     ) {
+-        return emptyBucket(
+-            level, pos, player, hand, itemInHand, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY, hitDirection // Paper - add hitDirection
+-        );
++        return emptyBucketIntoCauldron(state, level, pos, player, hand, itemInHand, Blocks.WATER_CAULDRON, SoundEvents.BUCKET_EMPTY, hitDirection); // Kiterino - Configurable cauldron levels
+     }
+ 
+     private static InteractionResult fillLavaInteraction(
+@@ -296,7 +319,7 @@ public class CauldronInteractions {
+     ) {
+         return isUnderWater(level, pos)
+             ? InteractionResult.CONSUME
+-            : emptyBucket(level, pos, player, hand, itemInHand, Blocks.LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA, hitDirection); // Paper - add hitDirection
++            : emptyBucketIntoCauldron(state, level, pos, player, hand, itemInHand, Blocks.LAVA_CAULDRON, SoundEvents.BUCKET_EMPTY_LAVA, hitDirection); // Paper - add hitDirection // Kiterino - Configurable cauldron levels
+     }
+ 
+     private static InteractionResult fillPowderSnowInteraction(
+@@ -304,16 +327,37 @@ public class CauldronInteractions {
+     ) {
+         return isUnderWater(level, pos)
+             ? InteractionResult.CONSUME
+-            : emptyBucket(
+-                level,
+-                pos,
+-                player,
+-                hand,
+-                itemInHand,
+-                Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
+-                SoundEvents.BUCKET_EMPTY_POWDER_SNOW, hitDirection // Paper - add hitDirection
+-            );
++            : emptyBucketIntoCauldron(state, level, pos, player, hand, itemInHand, Blocks.POWDER_SNOW_CAULDRON, SoundEvents.BUCKET_EMPTY_POWDER_SNOW, hitDirection); // Kiterino - Configurable cauldron levels
++    }
++
++    // Kiterino start - Configurable cauldron levels
++    /**
++     * Checks whether the cauldron holds at least a bucket's worth of its contents
++     */
++    private static boolean holdsBucket(final BlockState state) {
++        me.sosedik.kiterino.world.block.CauldronLevels.Settings settings = me.sosedik.kiterino.world.block.CauldronLevels.of(state);
++        return settings == null || me.sosedik.kiterino.world.block.CauldronLevels.getLevel(state) >= settings.bucketLevels();
++    }
++
++    /**
++     * Empties a bucket into the cauldron.
++     * A bucket of the same contents tops the cauldron up, other contents are replaced (as in vanilla).
++     * Unless a bucket fills the whole cauldron, it can't be emptied if its contents don't fit.
++     */
++    private static InteractionResult emptyBucketIntoCauldron(
++        final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final ItemStack itemInHand,
++        final net.minecraft.world.level.block.Block cauldron, final SoundEvent soundEvent, final net.minecraft.core.Direction hitDirection
++    ) {
++        me.sosedik.kiterino.world.block.CauldronLevels.Settings settings = java.util.Objects.requireNonNull(me.sosedik.kiterino.world.block.CauldronLevels.of(cauldron));
++        int current = state.is(cauldron) ? me.sosedik.kiterino.world.block.CauldronLevels.getLevel(state) : 0;
++        int levels = settings.bucketLevels();
++        if (levels < settings.maxLevel() && current + levels > settings.maxLevel()) {
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
++        }
++
++        return emptyBucket(level, pos, player, hand, itemInHand, l -> me.sosedik.kiterino.world.block.CauldronLevels.withLevel(cauldron, current + l), levels, soundEvent, hitDirection);
+     }
++    // Kiterino end - Configurable cauldron levels
+ 
+     private static InteractionResult shulkerBoxInteraction(
+         final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final ItemStack itemInHand, final net.minecraft.core.Direction hitDirection // Paper - add hitDirection
+diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
+index 3877e83b5b162eae0f37f320e232a3788956e3ff..6995b8a4d2ba0be85cc26211bb4644d0b01f32d0 100644
+--- a/net/minecraft/server/Main.java
++++ b/net/minecraft/server/Main.java
+@@ -120,6 +120,7 @@ public class Main {
+             org.bukkit.configuration.file.YamlConfiguration kiterinoConfiguration = io.papermc.paper.configuration.PaperConfigurations.loadLegacyConfigFile((File) options.valueOf("kiterino-settings"));
+             me.sosedik.kiterino.KiterinoConfig.noCollisionForLeaves = kiterinoConfiguration.getBoolean("blocks.leaves.disable-collision", false);
+             // Kiterino end - No collision for leaves
++            me.sosedik.kiterino.world.block.CauldronLevels.load(kiterinoConfiguration); // Kiterino - Configurable cauldron levels - Block states depend on it
+ 
+             io.papermc.paper.plugin.PluginInitializerManager.load(options); // Paper
+             Bootstrap.bootStrap();
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index dd4b32f88689fe4f34fb1f10e6986b1b70072ef0..a834704900a9eca9c1956f4e2fc19faa3875c286 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -2219,7 +2219,7 @@ public abstract class Entity
+             return false;
+         }
+         BlockPos pos = blockPosition();
+-        double contentHeight = (6D + state.getValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL) * 3D) / 16D; // Copypaste from LayeredCauldronBlock#getContentHeight
++        double contentHeight = me.sosedik.kiterino.world.block.CauldronLevels.getContentHeight(state); // Kiterino - Configurable cauldron levels
+         return getY() < pos.getY() + contentHeight && getBoundingBox().maxY > pos.getY() + 0.25D;
+     }
+     // Kiterino end - MC-145311, Treat entities in water cauldrons as wet
+diff --git a/net/minecraft/world/level/block/CauldronBlock.java b/net/minecraft/world/level/block/CauldronBlock.java
+index bd7d572a7f79f6328e3954f5c447357ff4d98e14..b3e2bbde4f0e45e214d57cb74fccdb3e9f8253dd 100644
+--- a/net/minecraft/world/level/block/CauldronBlock.java
++++ b/net/minecraft/world/level/block/CauldronBlock.java
+@@ -41,14 +41,14 @@ public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockC
+         if (shouldHandlePrecipitation(level, precipitation)) {
+             if (precipitation == Biome.Precipitation.RAIN) {
+                 // Paper start - Call CauldronLevelChangeEvent
+-                if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, Blocks.WATER_CAULDRON.defaultBlockState(), null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) { // avoid duplicate game event
++                if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, me.sosedik.kiterino.world.block.CauldronLevels.withLevel(Blocks.WATER_CAULDRON, me.sosedik.kiterino.world.block.CauldronLevels.water.naturalFillLevels()), null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) { // avoid duplicate game event // Kiterino - Configurable cauldron levels
+                     return;
+                 }
+                 // Paper end - Call CauldronLevelChangeEvent
+                 level.gameEvent(null, GameEvent.BLOCK_CHANGE, pos);
+             } else if (precipitation == Biome.Precipitation.SNOW) {
+                 // Paper start - Call CauldronLevelChangeEvent
+-                if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState(), null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) { // avoid duplicate game event
++                if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, me.sosedik.kiterino.world.block.CauldronLevels.withLevel(Blocks.POWDER_SNOW_CAULDRON, me.sosedik.kiterino.world.block.CauldronLevels.powderSnow.naturalFillLevels()), null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) { // avoid duplicate game event // Kiterino - Configurable cauldron levels
+                     return;
+                 }
+                 // Paper end - Call CauldronLevelChangeEvent
+@@ -65,7 +65,7 @@ public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockC
+     @Override
+     protected void receiveStalactiteDrip(final BlockState state, final Level level, final BlockPos pos, final Fluid fluid) {
+         if (fluid == Fluids.WATER) {
+-            BlockState newState = Blocks.WATER_CAULDRON.defaultBlockState();
++            BlockState newState = me.sosedik.kiterino.world.block.CauldronLevels.withLevel(Blocks.WATER_CAULDRON, me.sosedik.kiterino.world.block.CauldronLevels.water.naturalFillLevels()); // Kiterino - Configurable cauldron levels
+             // Paper start - Call CauldronLevelChangeEvent; don't send level event or game event if cancelled
+             if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) { // CraftBukkit
+                 return;
+@@ -74,7 +74,7 @@ public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockC
+             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(newState));
+             level.levelEvent(LevelEvent.SOUND_DRIP_WATER_INTO_CAULDRON, pos, 0);
+         } else if (fluid == Fluids.LAVA) {
+-            BlockState newState = Blocks.LAVA_CAULDRON.defaultBlockState();
++            BlockState newState = me.sosedik.kiterino.world.block.CauldronLevels.withLevel(Blocks.LAVA_CAULDRON, me.sosedik.kiterino.world.block.CauldronLevels.lava.naturalFillLevels()); // Kiterino - Configurable cauldron levels
+             // Paper start - Call CauldronLevelChangeEvent; don't send level event or game event if cancelled
+             if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) { // CraftBukkit
+                 return;
+@@ -100,7 +100,7 @@ public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockC
+ 
+         BlockState newState;
+         if (fluidState.getType().isSame(Fluids.WATER)) {
+-            newState = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, LayeredCauldronBlock.MAX_FILL_LEVEL);
++            newState = me.sosedik.kiterino.world.block.CauldronLevels.full(Blocks.WATER_CAULDRON); // Kiterino - Configurable cauldron levels
+         } else if (fluidState.getType().isSame(Fluids.LAVA)) {
+             newState = Blocks.LAVA_CAULDRON.defaultBlockState();
+         } else {
+diff --git a/net/minecraft/world/level/block/LavaCauldronBlock.java b/net/minecraft/world/level/block/LavaCauldronBlock.java
+index 3ce6f15ea0a197b8c7c87009b75fa77215eddcb7..d44e9c9cce5ad3a83ada71660526e27fe8d6c59f 100644
+--- a/net/minecraft/world/level/block/LavaCauldronBlock.java
++++ b/net/minecraft/world/level/block/LavaCauldronBlock.java
+@@ -18,6 +18,12 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
+     public static final MapCodec<LavaCauldronBlock> CODEC = simpleCodec(LavaCauldronBlock::new);
+     private static final VoxelShape SHAPE_INSIDE = Block.column(12.0, 4.0, 15.0);
+     private static final VoxelShape FILLED_SHAPE = Shapes.or(AbstractCauldronBlock.SHAPE, SHAPE_INSIDE);
++    // Kiterino start - Configurable cauldron levels
++    private static final VoxelShape[] FILLED_SHAPES = Block.boxes(
++        LayeredCauldronBlock.LEVEL.max - 1,
++        level -> Shapes.or(AbstractCauldronBlock.SHAPE, Block.column(12.0, 4.0, me.sosedik.kiterino.world.block.CauldronLevels.getPixelContentHeight(Math.min(level + 1, me.sosedik.kiterino.world.block.CauldronLevels.lava.maxLevel()), me.sosedik.kiterino.world.block.CauldronLevels.lava.maxLevel())))
++    );
++    // Kiterino end - Configurable cauldron levels
+ 
+     @Override
+     public MapCodec<LavaCauldronBlock> codec() {
+@@ -26,20 +32,54 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
+ 
+     public LavaCauldronBlock(final BlockBehaviour.Properties properties) {
+         super(properties, CauldronInteractions.LAVA);
++        // Kiterino start - Configurable cauldron levels - Full by default, like vanilla lava cauldrons
++        if (me.sosedik.kiterino.world.block.CauldronLevels.lavaHasLevels()) {
++            this.registerDefaultState(this.stateDefinition.any().setValue(LayeredCauldronBlock.LEVEL, me.sosedik.kiterino.world.block.CauldronLevels.lava.maxLevel()));
++        }
++        // Kiterino end - Configurable cauldron levels
+     }
+ 
++    // Kiterino start - Configurable cauldron levels
++    @Override
++    protected void createBlockStateDefinition(final net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
++        if (me.sosedik.kiterino.world.block.CauldronLevels.lavaHasLevels()) {
++            builder.add(LayeredCauldronBlock.LEVEL);
++        }
++    }
++
++    @Override
++    protected boolean canReceiveStalactiteDrip(final net.minecraft.world.level.material.Fluid fluid) {
++        return fluid == net.minecraft.world.level.material.Fluids.LAVA && me.sosedik.kiterino.world.block.CauldronLevels.lavaHasLevels();
++    }
++
++    @Override
++    protected void receiveStalactiteDrip(final BlockState state, final Level level, final BlockPos pos, final net.minecraft.world.level.material.Fluid fluid) {
++        if (this.isFull(state)) {
++            return;
++        }
++
++        BlockState newState = me.sosedik.kiterino.world.block.CauldronLevels.addLevels(state, me.sosedik.kiterino.world.block.CauldronLevels.lava.naturalFillLevels());
++        if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) {
++            return;
++        }
++        level.gameEvent(net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE, pos, net.minecraft.world.level.gameevent.GameEvent.Context.of(newState));
++        level.levelEvent(LevelEvent.SOUND_DRIP_LAVA_INTO_CAULDRON, pos, 0);
++    }
++    // Kiterino end - Configurable cauldron levels
++
+     @Override
+     protected double getContentHeight(final BlockState state) {
+-        return 0.9375;
++        return me.sosedik.kiterino.world.block.CauldronLevels.getContentHeight(state); // Kiterino - Configurable cauldron levels
+     }
+ 
+     @Override
+     public boolean isFull(final BlockState state) {
+-        return true;
++        return me.sosedik.kiterino.world.block.CauldronLevels.isFull(state); // Kiterino - Configurable cauldron levels
+     }
+ 
+     @Override
+     protected VoxelShape getEntityInsideCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Entity entity) {
++        if (state.hasProperty(LayeredCauldronBlock.LEVEL)) return FILLED_SHAPES[state.getValue(LayeredCauldronBlock.LEVEL) - 1]; // Kiterino - Configurable cauldron levels
+         return FILLED_SHAPE;
+     }
+ 
+@@ -61,6 +101,6 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
+ 
+     @Override
+     protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+-        return 3;
++        return me.sosedik.kiterino.world.block.CauldronLevels.lavaHasLevels() ? me.sosedik.kiterino.world.block.CauldronLevels.getAnalogOutputSignal(state) : 3; // Kiterino - Configurable cauldron levels
+     }
+ }
+diff --git a/net/minecraft/world/level/block/LayeredCauldronBlock.java b/net/minecraft/world/level/block/LayeredCauldronBlock.java
+index 49781ad04cbcc861f4e5fbf04a6213c43b4bb544..e49e7711a86fd0e70159310dc212378f7639f3d3 100644
+--- a/net/minecraft/world/level/block/LayeredCauldronBlock.java
++++ b/net/minecraft/world/level/block/LayeredCauldronBlock.java
+@@ -39,9 +39,13 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL_CAULDRON;
+     private static final int BASE_CONTENT_HEIGHT = 6;
+     private static final double HEIGHT_PER_LEVEL = 3.0;
+-    private static final VoxelShape[] FILLED_SHAPES = Util.make(
+-        () -> Block.boxes(2, level -> Shapes.or(AbstractCauldronBlock.SHAPE, Block.column(12.0, 4.0, getPixelContentHeight(level + 1))))
+-    );
++    // Kiterino start - Configurable cauldron levels
++    // private static final VoxelShape[] FILLED_SHAPES = Util.make(
++    //     () -> Block.boxes(2, level -> Shapes.or(AbstractCauldronBlock.SHAPE, Block.column(12.0, 4.0, getPixelContentHeight(level + 1))))
++    // );
++    private final VoxelShape[] filledShapes;
++    private final me.sosedik.kiterino.world.block.CauldronLevels.Settings levels;
++    // Kiterino end - Configurable cauldron levels
+     private final Biome.Precipitation precipitationType;
+ 
+     @Override
+@@ -55,11 +59,15 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+         super(properties, interactionMap);
+         this.precipitationType = precipitationType;
+         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 1));
++        // Kiterino start - Configurable cauldron levels
++        this.levels = precipitationType == Biome.Precipitation.SNOW ? me.sosedik.kiterino.world.block.CauldronLevels.powderSnow : me.sosedik.kiterino.world.block.CauldronLevels.water;
++        this.filledShapes = Block.boxes(LEVEL.max - 1, level -> Shapes.or(AbstractCauldronBlock.SHAPE, Block.column(12.0, 4.0, getPixelContentHeight(Math.min(level + 1, this.levels.maxLevel())))));
++        // Kiterino end - Configurable cauldron levels
+     }
+ 
+     @Override
+     public boolean isFull(final BlockState state) {
+-        return state.getValue(LEVEL) == 3;
++        return state.getValue(LEVEL) >= this.levels.maxLevel(); // Kiterino - Configurable cauldron levels
+     }
+ 
+     @Override
+@@ -72,13 +80,13 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+         return getPixelContentHeight(state.getValue(LEVEL)) / 16.0;
+     }
+ 
+-    private static double getPixelContentHeight(final int level) {
+-        return 6.0 + level * 3.0;
++    private double getPixelContentHeight(final int level) { // Kiterino - Configurable cauldron levels - static -> instance
++        return me.sosedik.kiterino.world.block.CauldronLevels.getPixelContentHeight(Math.min(level, this.levels.maxLevel()), this.levels.maxLevel()); // Kiterino - Configurable cauldron levels
+     }
+ 
+     @Override
+     protected VoxelShape getEntityInsideCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Entity entity) {
+-        return FILLED_SHAPES[state.getValue(LEVEL) - 1];
++        return this.filledShapes[state.getValue(LEVEL) - 1]; // Kiterino - Configurable cauldron levels
+     }
+ 
+     @Override
+@@ -110,7 +118,10 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+     // CraftBukkit start
+     private boolean handleEntityOnFireInside(final BlockState state, final Level level, final BlockPos pos, @org.jspecify.annotations.Nullable Entity entity) {
+         if (this.precipitationType == Biome.Precipitation.SNOW) {
+-            return lowerFillLevel(Blocks.WATER_CAULDRON.defaultBlockState().setValue(LEVEL, state.getValue(LEVEL)), level, pos, entity, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.EXTINGUISH); // CraftBukkit
++            // Kiterino start - Configurable cauldron levels - Melted snow keeps its fullness
++            int meltedLevel = me.sosedik.kiterino.world.block.CauldronLevels.rescale(me.sosedik.kiterino.world.block.CauldronLevels.getLevel(state), this.levels.maxLevel(), me.sosedik.kiterino.world.block.CauldronLevels.water.maxLevel());
++            return lowerFillLevel(me.sosedik.kiterino.world.block.CauldronLevels.withLevel(Blocks.WATER_CAULDRON, meltedLevel), level, pos, entity, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.EXTINGUISH); // CraftBukkit
++            // Kiterino end - Configurable cauldron levels
+         } else {
+             return lowerFillLevel(state, level, pos, entity, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.EXTINGUISH); // CraftBukkit
+         }
+@@ -123,8 +134,16 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+ 
+     public static boolean lowerFillLevel(BlockState state, Level level, BlockPos pos, @org.jspecify.annotations.Nullable Entity entity, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason reason) {
+         // Paper end - Call CauldronLevelChangeEvent
+-        int newLevel = state.getValue(LEVEL) - 1;
+-        BlockState newState = newLevel == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, newLevel);
++        // Kiterino start - Configurable cauldron levels
++        me.sosedik.kiterino.world.block.CauldronLevels.Settings settings = me.sosedik.kiterino.world.block.CauldronLevels.of(state);
++        return lowerFillLevel(state, level, pos, entity, reason, settings == null ? 1 : settings.useLevels());
++    }
++
++    public static boolean lowerFillLevel(BlockState state, Level level, BlockPos pos, @org.jspecify.annotations.Nullable Entity entity, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason reason, int levels) {
++        // int newLevel = state.getValue(LEVEL) - 1;
++        // BlockState newState = newLevel == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, newLevel);
++        BlockState newState = me.sosedik.kiterino.world.block.CauldronLevels.addLevels(state, -levels);
++        // Kiterino end - Configurable cauldron levels
+         // Paper start - Call CauldronLevelChangeEvent
+         boolean success = org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, entity, reason);
+         if (success) level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(newState));
+@@ -134,8 +153,8 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+ 
+     @Override
+     public void handlePrecipitation(final BlockState state, final Level level, final BlockPos pos, final Biome.Precipitation precipitation) {
+-        if (CauldronBlock.shouldHandlePrecipitation(level, precipitation) && state.getValue(LEVEL) != 3 && precipitation == this.precipitationType) {
+-            BlockState newState = state.cycle(LEVEL);
++        if (CauldronBlock.shouldHandlePrecipitation(level, precipitation) && !this.isFull(state) && precipitation == this.precipitationType) { // Kiterino - Configurable cauldron levels
++            BlockState newState = me.sosedik.kiterino.world.block.CauldronLevels.addLevels(state, this.levels.naturalFillLevels()); // Kiterino - Configurable cauldron levels
+             // CraftBukkit start
+             if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) {
+                 return;
+@@ -147,7 +166,7 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+ 
+     @Override
+     protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+-        return state.getValue(LEVEL);
++        return me.sosedik.kiterino.world.block.CauldronLevels.getAnalogOutputSignal(state); // Kiterino - Configurable cauldron levels
+     }
+ 
+     @Override
+@@ -158,7 +177,7 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
+     @Override
+     protected void receiveStalactiteDrip(final BlockState state, final Level level, final BlockPos pos, final Fluid fluid) {
+         if (!this.isFull(state)) {
+-            BlockState newState = state.setValue(LEVEL, state.getValue(LEVEL) + 1);
++            BlockState newState = me.sosedik.kiterino.world.block.CauldronLevels.addLevels(state, this.levels.naturalFillLevels()); // Kiterino - Configurable cauldron levels
+             // CraftBukkit start
+             if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) {
+                 return;
+diff --git a/net/minecraft/world/level/block/state/properties/BlockStateProperties.java b/net/minecraft/world/level/block/state/properties/BlockStateProperties.java
+index 512c79914da8d5c20bf7967f282efeaa523b3abe..82c1d9de570843c0bb3d7a0de43b12ff86d51476 100644
+--- a/net/minecraft/world/level/block/state/properties/BlockStateProperties.java
++++ b/net/minecraft/world/level/block/state/properties/BlockStateProperties.java
+@@ -108,7 +108,7 @@ public class BlockStateProperties {
+     public static final int MIN_LEVEL_CAULDRON = 1;
+     public static final int MAX_LEVEL_3 = 3;
+     public static final int MAX_LEVEL_8 = 8;
+-    public static final IntegerProperty LEVEL_CAULDRON = IntegerProperty.create("level", 1, 3);
++    public static final IntegerProperty LEVEL_CAULDRON = IntegerProperty.create("level", 1, me.sosedik.kiterino.world.block.CauldronLevels.maxPropertyLevel()); // Kiterino - Configurable cauldron levels
+     public static final IntegerProperty LEVEL_COMPOSTER = IntegerProperty.create("level", 0, 8);
+     public static final IntegerProperty LEVEL_FLOWING = IntegerProperty.create("level", 1, 8);
+     public static final IntegerProperty LEVEL_HONEY = IntegerProperty.create("honey_level", 0, 5);
+diff --git a/net/minecraft/world/level/chunk/PalettedContainer.java b/net/minecraft/world/level/chunk/PalettedContainer.java
+index e4626d5a79d20a465134538a4b84dd65baca3012..7047ec318e456a80245dda4f21e04d92d7a98e3b 100644
+--- a/net/minecraft/world/level/chunk/PalettedContainer.java
++++ b/net/minecraft/world/level/chunk/PalettedContainer.java
+@@ -486,9 +486,20 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+         }
+ 
+         public int getSerializedSize(final IdMap<T> globalMap) {
++            // Kiterino start - Configurable cauldron levels - Global palette data is sent with the client's bits
++            if (this.palette instanceof GlobalPalette<T> && globalMap == (Object) net.minecraft.world.level.block.Block.CLIENT_BLOCK_STATE_REGISTRY) {
++                return 1 + this.palette.getSerializedSize(globalMap) + new SimpleBitStorage(networkBits(globalMap), this.storage.getSize()).getRaw().length * 8;
++            }
++            // Kiterino end - Configurable cauldron levels
+             return 1 + this.palette.getSerializedSize(globalMap) + this.storage.getRaw().length * 8;
+         }
+ 
++        // Kiterino start - Configurable cauldron levels
++        private static int networkBits(final IdMap<?> networkMap) {
++            return net.minecraft.util.Mth.ceillog2(networkMap.size());
++        }
++        // Kiterino end - Configurable cauldron levels
++
+         public void write(final FriendlyByteBuf buffer, final IdMap<T> globalMap, final IdMap<T> networkMap, final io.papermc.paper.antixray.@Nullable ChunkPacketInfo<T> chunkPacketInfo, final int chunkSectionIndex) { // Paper - Anti-Xray - Add chunk packet info // Kiterino - Separate client block state ids - add networkMap
+             buffer.writeByte(this.storage.getBits());
+             this.palette.write(buffer, networkMap); // Kiterino - Separate client block state ids
+@@ -514,7 +525,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+          * clients have to receive the disguised ones instead.
+          */
+         private long[] remapGlobalStorage(final IdMap<T> globalMap, final IdMap<T> networkMap) {
+-            BitStorage remapped = new SimpleBitStorage(this.storage.getBits(), this.storage.getSize());
++            BitStorage remapped = new SimpleBitStorage(networkBits(networkMap), this.storage.getSize()); // Kiterino - Configurable cauldron levels - client's bits
+             for (int i = 0; i < this.storage.getSize(); i++) {
+                 T value = globalMap.byId(this.storage.get(i));
+                 remapped.set(i, value == null ? 0 : Math.max(0, networkMap.getId(value)));
+diff --git a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
+index 7d29fdc6548324d97ec34d476b5b48ec0bdba0d2..69c7ec163f2e92504847ee117fd2e5e93a98357e 100644
+--- a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
++++ b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
+@@ -154,6 +154,7 @@ public record SerializableChunkData(
+             }
+         });
+         // Paper end - Do not let the server load chunks from newer versions
++        me.sosedik.kiterino.world.block.CauldronLevels.rescaleChunkTag(chunkData); // Kiterino - Configurable cauldron levels
+         ChunkPos chunkPos = new ChunkPos(chunkData.getIntOr("xPos", 0), chunkData.getIntOr("zPos", 0)); // Paper - guard against serializing mismatching coordinates; diff on change, see ChunkSerializer#getChunkCoordinate
+         long lastUpdateTime = chunkData.getLongOr("LastUpdate", 0L);
+         long inhabitedTime = chunkData.getLongOr("InhabitedTime", 0L);
+@@ -560,6 +561,7 @@ public record SerializableChunkData(
+         tag.putLong("LastUpdate", this.lastUpdateTime); // Paper - Diff on change
+         tag.putLong("InhabitedTime", this.inhabitedTime);
+         tag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(this.chunkStatus).toString());
++        me.sosedik.kiterino.world.block.CauldronLevels.writeChunkTag(tag); // Kiterino - Configurable cauldron levels
+         tag.storeNullable("blending_data", BlendingData.Packed.CODEC, this.blendingData);
+         tag.storeNullable("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
+         if (!this.upgradeData.isEmpty()) {

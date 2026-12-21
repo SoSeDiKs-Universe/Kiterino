@@ -5,10 +5,10 @@ Subject: [PATCH] Floating paintings
 
 
 diff --git a/net/minecraft/world/entity/decoration/painting/Painting.java b/net/minecraft/world/entity/decoration/painting/Painting.java
-index a9998d3e8d79a147e21085bff41964050e1b6e7c..4f7b7218fe122bf17f172723a2a8dc5c9653d60c 100644
+index a9998d3e8d79a147e21085bff41964050e1b6e7c..b7d8768f6f70d1a6c76881ecd29767dff743bddc 100644
 --- a/net/minecraft/world/entity/decoration/painting/Painting.java
 +++ b/net/minecraft/world/entity/decoration/painting/Painting.java
-@@ -47,6 +47,64 @@ public class Painting extends HangingEntity {
+@@ -47,6 +47,74 @@ public class Painting extends HangingEntity {
          super(type, level);
      }
  
@@ -36,28 +36,38 @@ index a9998d3e8d79a147e21085bff41964050e1b6e7c..4f7b7218fe122bf17f172723a2a8dc5c
 +    }
 +
 +    /**
-+     * Places the painting at the given origin, shifting it vertically if it would otherwise be placed inside blocks.
-+     * Prefers the centered position, then shifting up, then shifting down;
-+     * the painting always keeps covering the origin block.
++     * Places the painting at the given origin, shifting it if it would otherwise be placed inside blocks.
++     * Prefers the smallest shift, then shifting up over down; the painting always keeps covering the origin block.
 +     *
 +     * @param origin the targeted block position
 +     * @param requireSupport whether the painting needs non-air blocks behind it
 +     * @return whether a fitting position was found; if not, the painting is left at the origin
 +     */
-+    public boolean fitVertically(BlockPos origin, boolean requireSupport) {
++    public boolean fit(BlockPos origin, boolean requireSupport) {
 +        this.pos = origin;
 +        this.recalculateBoundingBox();
 +        if (!level().kiterinoConfig.floatingPaintings) {
 +            return canBePlaced(requireSupport);
 +        }
 +
-+        int height = this.getVariant().value().height();
-+        for (int i = 0; i < height * 2 - 1; i++) {
-+            int shift = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1); // 0, 1, -1, 2, -2, ...
-+            this.pos = origin.above(shift);
++        PaintingVariant variant = this.getVariant().value();
++        Direction left = this.getDirection().getCounterClockWise();
++        List<int[]> shifts = new ArrayList<>();
++        for (int dy = -variant.height() + 1; dy < variant.height(); dy++) {
++            for (int dx = -variant.width() + 1; dx < variant.width(); dx++) {
++                shifts.add(new int[]{dx, dy});
++            }
++        }
++        // Smallest shift first, then prefer going up, then less vertical movement
++        shifts.sort(java.util.Comparator.<int[]>comparingInt(shift -> Math.abs(shift[0]) + Math.abs(shift[1]))
++            .thenComparingInt(shift -> shift[1] < 0 ? 1 : 0)
++            .thenComparingInt(shift -> Math.abs(shift[1])));
++
++        net.minecraft.world.phys.AABB originBox = new net.minecraft.world.phys.AABB(origin).deflate(1.0E-7);
++        for (int[] shift : shifts) {
++            this.pos = origin.relative(left, shift[0]).above(shift[1]);
 +            this.recalculateBoundingBox();
-+            net.minecraft.world.phys.AABB box = this.getBoundingBox();
-+            if (box.minY > origin.getY() + 1.0E-7 || box.maxY < origin.getY() + 1 - 1.0E-7) continue; // Must cover the origin
++            if (!this.getBoundingBox().intersects(originBox)) continue; // Must cover the origin
 +
 +            if (canBePlaced(requireSupport)) {
 +                return true;
@@ -73,25 +83,25 @@ index a9998d3e8d79a147e21085bff41964050e1b6e7c..4f7b7218fe122bf17f172723a2a8dc5c
      @Override
      protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
          super.defineSynchedData(entityData);
-@@ -101,7 +159,7 @@ public class Painting extends HangingEntity {
+@@ -101,7 +169,7 @@ public class Painting extends HangingEntity {
          candidate.setDirection(direction);
          potentialVariants.removeIf(variant -> {
              candidate.setVariant((Holder<PaintingVariant>)variant);
 -            return !candidate.survives();
-+            return !candidate.fitVertically(pos, true); // Kiterino - Floating paintings
++            return !candidate.fit(pos, true); // Kiterino - Floating paintings - the size is still based on the wall behind
          });
          if (potentialVariants.isEmpty()) {
              return Optional.empty();
-@@ -116,6 +174,7 @@ public class Painting extends HangingEntity {
+@@ -116,6 +184,7 @@ public class Painting extends HangingEntity {
  
          candidate.setVariant(selectedVariant.get());
          candidate.setDirection(direction);
-+        candidate.fitVertically(pos, true); // Kiterino - Floating paintings
++        if (!candidate.fit(pos, false)) candidate.fit(pos, true); // Kiterino - Floating paintings - prefer free space for the chosen size
          return Optional.of(candidate);
      }
  
 diff --git a/net/minecraft/world/item/HangingEntityItem.java b/net/minecraft/world/item/HangingEntityItem.java
-index e3d81dc449545d6ce25c2f2cb46d521cc6a2a422..ebfa1d4906a35205da1820bdfac075cff3ed77c7 100644
+index e3d81dc449545d6ce25c2f2cb46d521cc6a2a422..0d800ad0cb567ffc52699c2dfe284d57a028c318 100644
 --- a/net/minecraft/world/item/HangingEntityItem.java
 +++ b/net/minecraft/world/item/HangingEntityItem.java
 @@ -62,6 +62,11 @@ public class HangingEntityItem extends Item {
@@ -100,7 +110,7 @@ index e3d81dc449545d6ce25c2f2cb46d521cc6a2a422..ebfa1d4906a35205da1820bdfac075cf
          EntityType.<HangingEntity>appendDefaultStackConfig(entity1 -> {if (!level.purpurConfig.persistentDroppableEntityDisplayNames) entity1.setCustomName(null);}, level, itemInHand, player).apply(entity); // Purpur - Apply display names from item forms of entities to entities and vice versa
 +        // Kiterino start - Floating paintings
 +        if (entity instanceof Painting painting && itemInHand.has(net.minecraft.core.component.DataComponents.PAINTING_VARIANT)) {
-+            painting.fitVertically(blockPos, false); // The variant is fixed, so make it fit instead
++            painting.fit(blockPos, false); // The variant is fixed, so make it fit instead
 +        }
 +        // Kiterino end - Floating paintings
          if (entity.survives()) {

@@ -5,7 +5,7 @@ Subject: [PATCH] Support custom shears
 
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 7eeea799b3caca7ba54a711b5e0078f5b199e4c2..e57f2ab56ed7bdb348b2994ba9baec389df2e03c 100644
+index 0f4bc89627a70968e3d48189b5db30da457360d6..17faf3332ace522eb7b24e22e6ceeee6eea587f0 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 @@ -1832,7 +1832,7 @@ public class ServerGamePacketListenerImpl
@@ -18,10 +18,10 @@ index 7eeea799b3caca7ba54a711b5e0078f5b199e4c2..e57f2ab56ed7bdb348b2994ba9baec38
          Identifier itemModelReference = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
          if (itemModelReference != null && itemModelReference.equals(this.player.level().purpurConfig.dontRunWithScissorsItemModelReference)) return true;
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index e0860b3f10d20f1e3212beb33c50ee4e64aab6bf..b09b48f7bc60f1b877107659d59b4d84d2cc51c4 100644
+index aeeda5d58df2446b706edbe88611df431f8e6d8e..6d9ed4562df15d65703ab92c66bd7bcb5f196841 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -3266,11 +3266,11 @@ public abstract class Entity
+@@ -3271,11 +3271,11 @@ public abstract class Entity
          }
  
          ItemStack heldItem = player.getItemInHand(hand);

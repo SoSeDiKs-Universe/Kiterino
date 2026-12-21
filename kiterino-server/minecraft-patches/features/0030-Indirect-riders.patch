@@ -1,0 +1,289 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 04:03:35 +0200
+Subject: [PATCH] Indirect riders
+
+A player riding a mob that rides another entity steers that entity as well, as long as its usual steering requirements (e.g., a saddle) are met or ignored. Vanilla rideables use their ridden movement for this, simulated server-side, as the client only controls vehicles it rides directly.
+
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index 6d9ed4562df15d65703ab92c66bd7bcb5f196841..dd4b32f88689fe4f34fb1f10e6986b1b70072ef0 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -3593,6 +3593,7 @@ public abstract class Entity
+             this.rider = player;
+         }
+         // Purpur end - Ridables
++        this.ignoresIndirectRiderRequirements = false; // Kiterino - Indirect riders
+     }
+ 
+     // Paper start - Force entity dismount during teleportation
+@@ -3640,6 +3641,7 @@ public abstract class Entity
+             this.rider = null;
+         }
+         // Purpur end - Ridables
++        this.ignoresIndirectRiderRequirements = false; // Kiterino - Indirect riders
+ 
+         if (this.passengers.size() == 1 && this.passengers.get(0) == passenger) {
+             this.passengers = ImmutableList.of();
+@@ -5659,8 +5661,60 @@ public abstract class Entity
+ 
+     @Nullable
+     public Player getRider() {
+-        return rider;
++        // Kiterino start - Indirect riders
++        if (this.rider != null) return this.rider;
++
++        return this.getIndirectRider();
++        // Kiterino end - Indirect riders
++    }
++
++    // Kiterino start - Indirect riders
++    public boolean ignoresIndirectRiderRequirements;
++
++    /**
++     * Gets the player steering this entity through its passenger,
++     * i.e., the rider of the mob that is riding this entity.
++     * <p>
++     * Unlike direct riders, indirect riders are only resolved
++     * while the entity's steering requirements are met
++     * (unless {@link #ignoresIndirectRiderRequirements} is set).
++     *
++     * @return the indirect rider
++     */
++    public @Nullable Player getIndirectRider() {
++        if (this.rider != null) return null;
++
++        Entity passenger = this.getFirstPassenger();
++        if (passenger == null) return null;
++
++        Player indirectRider = passenger.getRider();
++        if (indirectRider == null) return null;
++        if (!this.ignoresIndirectRiderRequirements && !this.canBeSteeredByIndirectRider(indirectRider)) return null;
++
++        return indirectRider;
++    }
++
++    /**
++     * Checks whether the indirect rider meets the requirements to steer this entity,
++     * mirroring the vanilla requirements for players (e.g., a saddle)
++     *
++     * @param indirectRider indirect rider
++     * @return whether the indirect rider can steer this entity
++     */
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return true;
++    }
++
++    /**
++     * Checks whether this entity moves the same way as when ridden by a player
++     * while steered by an indirect rider, instead of using its move controller
++     *
++     * @return whether this entity uses ridden movement for indirect riders
++     */
++    public boolean usesRiddenMovementForIndirectRider() {
++        return false;
+     }
++    // Kiterino end - Indirect riders
+ 
+     public boolean isRidable() {
+         return false;
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 1bf9fe4e4494007350e1d9ddc438a14cb979f70b..fe1aa6c63dc097e0cf91286cdad3a3bda6209b3d 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -3432,6 +3432,29 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         }
+     }
+ 
++    // Kiterino start - Indirect riders
++    private boolean indirectRiderJumping;
++
++    private void travelIndirectlyRidden(final net.minecraft.server.level.ServerPlayer controller, final Vec3 selfInput) {
++        net.minecraft.world.entity.player.Input input = controller.getLastClientInput();
++        boolean jumpPressed = input.jump() && !this.indirectRiderJumping;
++        this.indirectRiderJumping = input.jump();
++        if (jumpPressed && this instanceof PlayerRideableJumping jumping && jumping.canJump()) {
++            jumping.onPlayerJump(100);
++            jumping.handleStartJump(100);
++        }
++
++        // Ridden movement reads the controller's impulses, which are not simulated server-side
++        float xxa = controller.xxa;
++        float zza = controller.zza;
++        controller.xxa = input.left() == input.right() ? 0.0F : (input.left() ? 1.0F : -1.0F);
++        controller.zza = input.forward() == input.backward() ? 0.0F : (input.forward() ? 1.0F : -1.0F);
++        this.travelRidden(controller, selfInput);
++        controller.xxa = xxa;
++        controller.zza = zza;
++    }
++    // Kiterino end - Indirect riders
++
+     private void travelRidden(final Player controller, final Vec3 selfInput) {
+         Vec3 riddenInput = this.getRiddenInput(controller, selfInput);
+         this.tickRidden(controller, riddenInput);
+@@ -3942,6 +3965,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+ 
+         if (this.getControllingPassenger() instanceof Player controller && this.isAlive()) {
+             this.travelRidden(controller, input);
++        // Kiterino start - Indirect riders
++        } else if (this.isAlive() && this.usesRiddenMovementForIndirectRider() && this.getIndirectRider() instanceof net.minecraft.server.level.ServerPlayer indirectRider) {
++            this.travelIndirectlyRidden(indirectRider, input);
++        // Kiterino end - Indirect riders
+         } else if (this.canSimulateMovement() && this.isEffectiveAi()) {
+             this.travel(input);
+         }
+diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
+index 64a626285cdfdbd846b7f12fcad3922402861242..2a67feceb915ccbeb113cae15ea1bd79167f97b4 100644
+--- a/net/minecraft/world/entity/Mob.java
++++ b/net/minecraft/world/entity/Mob.java
+@@ -871,9 +871,10 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+         profiler.pop();
+         profiler.push("controls");
+         profiler.push("move");
+-        this.moveControl.tick();
++        boolean indirectlyRidden = this.usesRiddenMovementForIndirectRider() && this.getIndirectRider() != null; // Kiterino - Indirect riders
++        if (!indirectlyRidden) this.moveControl.tick(); // Kiterino - Indirect riders
+         profiler.popPush("look");
+-        this.lookControl.tick();
++        if (!indirectlyRidden) this.lookControl.tick(); // Kiterino - Indirect riders
+         profiler.popPush("jump");
+         this.jumpControl.tick();
+         profiler.pop();
+diff --git a/net/minecraft/world/entity/animal/equine/AbstractHorse.java b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
+index 5d182965efb394fff8aea1be093fbab3d7000b9d..98efa43373522f970dddd09dc274b7272a5c1914 100644
+--- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
++++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
+@@ -1033,6 +1033,18 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+         return inventorySlot >= 0 && inventorySlot < this.inventory.getContainerSize() ? this.inventory.getSlot(inventorySlot) : super.getSlot(slot);
+     }
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return this.isSaddled();
++    }
++
++    @Override
++    public boolean usesRiddenMovementForIndirectRider() {
++        return true;
++    }
++    // Kiterino end - Indirect riders
++
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+         return this.isSaddled() && this.getFirstPassenger() instanceof Player passenger ? passenger : super.getControllingPassenger();
+diff --git a/net/minecraft/world/entity/animal/equine/Llama.java b/net/minecraft/world/entity/animal/equine/Llama.java
+index 591209f54549a7ca03e669b7d7fa69bd5bf7cbc9..0b7fb5e0a125fdf8cd65a599fc735897f719447f 100644
+--- a/net/minecraft/world/entity/animal/equine/Llama.java
++++ b/net/minecraft/world/entity/animal/equine/Llama.java
+@@ -127,6 +127,18 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+         return super.isWearingBodyArmor() || this.isTamed();
+     }
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return false;
++    }
++
++    @Override
++    public boolean usesRiddenMovementForIndirectRider() {
++        return false;
++    }
++    // Kiterino end - Indirect riders
++
+     @Nullable
+     @Override
+     public LivingEntity getControllingPassenger() {
+diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
+index 0c56a19f0de0fa811a61b24a998fe2efce56d78a..fdadc07e65128c2a60b337646ac312f075f2d002 100644
+--- a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
++++ b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
+@@ -385,6 +385,18 @@ public class HappyGhast extends Animal {
+         return this.getPassengers().size() < 4;
+     }
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return this.isWearingBodyArmor() && !this.isOnStillTimeout();
++    }
++
++    @Override
++    public boolean usesRiddenMovementForIndirectRider() {
++        return true;
++    }
++    // Kiterino end - Indirect riders
++
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+         return this.isWearingBodyArmor() && !this.isOnStillTimeout() && this.getFirstPassenger() instanceof Player player
+diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+index 3f6bbe4d1b8d1e7e438d978139ea5c0fa6ba1912..e5ce5a83f0955ccb4ee8c24a5ae155fde6c214d5 100644
+--- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
++++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+@@ -171,6 +171,18 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+         return !this.isVehicle();
+     }
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return this.isSaddled();
++    }
++
++    @Override
++    public boolean usesRiddenMovementForIndirectRider() {
++        return true;
++    }
++    // Kiterino end - Indirect riders
++
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+         return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger(); // Kiterino - Ridable nautiluses - riders without a saddle steer server-side, the client doesn't see the nautilus as saddled
+diff --git a/net/minecraft/world/entity/animal/pig/Pig.java b/net/minecraft/world/entity/animal/pig/Pig.java
+index cdc607098084000c4727b3d1cc67882ca4908e47..b56bb94784a46f299db5b2836b7100cb7452b749 100644
+--- a/net/minecraft/world/entity/animal/pig/Pig.java
++++ b/net/minecraft/world/entity/animal/pig/Pig.java
+@@ -157,6 +157,18 @@ public class Pig extends Animal implements ItemSteerable {
+         return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.25);
+     }
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return this.isSaddled() && indirectRider.isHolding(Items.CARROT_ON_A_STICK);
++    }
++
++    @Override
++    public boolean usesRiddenMovementForIndirectRider() {
++        return true;
++    }
++    // Kiterino end - Indirect riders
++
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+         return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.CARROT_ON_A_STICK)
+diff --git a/net/minecraft/world/entity/monster/Strider.java b/net/minecraft/world/entity/monster/Strider.java
+index fd5bbc626e8329d72561c88924ac3364e4759b67..ee191d30b3ea4500ea21e064ce39344c17109ce6 100644
+--- a/net/minecraft/world/entity/monster/Strider.java
++++ b/net/minecraft/world/entity/monster/Strider.java
+@@ -260,6 +260,18 @@ public class Strider extends Animal implements ItemSteerable {
+         return level.isUnobstructed(this);
+     }
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
++        return this.isSaddled() && indirectRider.isHolding(Items.WARPED_FUNGUS_ON_A_STICK);
++    }
++
++    @Override
++    public boolean usesRiddenMovementForIndirectRider() {
++        return true;
++    }
++    // Kiterino end - Indirect riders
++
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+         return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.WARPED_FUNGUS_ON_A_STICK)

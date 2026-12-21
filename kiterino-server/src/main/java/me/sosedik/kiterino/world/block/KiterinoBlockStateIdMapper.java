@@ -36,6 +36,10 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
     public static int lastVanillaBlockStateId = 0;
 
     private final IdMap<BlockState> registry;
+    // Kiterino start - Configurable cauldron levels
+    private volatile int @Nullable [] clientIds;
+    private volatile BlockState @Nullable [] clientStates;
+    // Kiterino end - Configurable cauldron levels
 
     /**
      * Creates a client view over the given registry.
@@ -58,22 +62,92 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
     public int getId(BlockState value) {
         if (!(value.getBlock() instanceof KiterinoBlock kiterinoBlock)) {
             value = replaceVanillaState(value); // Kiterino - Fake some vanilla block states
-            return this.registry.getId(value);
+            return toClientId(this.registry.getId(value)); // Kiterino - Configurable cauldron levels
         }
 
         org.bukkit.block.BlockState bukkitState = kiterinoBlock.serializeBlockToClient(value);
-        return bukkitState == null ? this.registry.getId(value) : this.registry.getId(((CraftBlockState) bukkitState).getHandle());
+        // Kiterino start - Configurable cauldron levels
+        if (bukkitState == null) return toClientId(this.registry.getId(value));
+
+        BlockState clientState = ((CraftBlockState) bukkitState).getHandle();
+        if (!(clientState.getBlock() instanceof KiterinoBlock)) clientState = replaceVanillaState(clientState);
+        return toClientId(this.registry.getId(clientState));
+        // Kiterino end - Configurable cauldron levels
     }
 
     @Override
     public @Nullable BlockState byId(int id) {
-        return this.registry.byId(id);
+        // Kiterino start - Configurable cauldron levels
+        BlockState[] states = clientStates();
+        if (states == null) return this.registry.byId(id);
+        return id >= 0 && id < states.length ? states[id] : null;
+        // Kiterino end - Configurable cauldron levels
     }
 
     @Override
     public int size() {
-        return this.registry.size();
+        // Kiterino start - Configurable cauldron levels
+        BlockState[] states = clientStates();
+        return states == null ? this.registry.size() : states.length;
+        // Kiterino end - Configurable cauldron levels
     }
+
+    // Kiterino start - Configurable cauldron levels
+    /**
+     * Converts a server-side id into the id the client knows.
+     * Vanilla blocks may have server-only states (e.g., extra cauldron levels),
+     * which shift the ids of all states registered after them;
+     * clients only know the vanilla states, so these are numbered without the server-only ones.
+     *
+     * @param serverId server-side id of a client-known state
+     * @return client-side id
+     */
+    private int toClientId(int serverId) {
+        if (serverId < 0) return serverId;
+
+        int[] ids = this.clientIds;
+        if (ids == null) {
+            if (clientStates() == null) return serverId;
+            ids = this.clientIds;
+            if (ids == null) return serverId;
+        }
+        if (serverId >= ids.length) return serverId; // Custom block states are always disguised; can't happen
+
+        int clientId = ids[serverId];
+        return clientId < 0 ? 0 : clientId;
+    }
+
+    /**
+     * Builds the client ids once all vanilla states are registered
+     *
+     * @return states by client ids, or {@code null} if the vanilla states aren't registered yet
+     */
+    private BlockState @Nullable [] clientStates() {
+        BlockState[] states = this.clientStates;
+        if (states != null) return states;
+        if (lastVanillaBlockStateId <= 0) return null;
+
+        synchronized (this) {
+            if (this.clientStates != null) return this.clientStates;
+
+            int[] ids = new int[lastVanillaBlockStateId + 1];
+            var known = new java.util.ArrayList<BlockState>(ids.length);
+            for (int serverId = 0; serverId < ids.length; serverId++) {
+                BlockState state = this.registry.byId(serverId);
+                if (state == null || !CauldronLevels.isClientKnown(state)) {
+                    ids[serverId] = -1;
+                    continue;
+                }
+
+                ids[serverId] = known.size();
+                known.add(state);
+            }
+            this.clientIds = ids;
+            this.clientStates = states = known.toArray(BlockState[]::new);
+            return states;
+        }
+    }
+    // Kiterino end - Configurable cauldron levels
 
     @Override
     public Iterator<BlockState> iterator() {
@@ -104,6 +178,7 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
      * @return state to show to clients
      */
     public static BlockState replaceVanillaState(BlockState value) {
+        if (CauldronLevels.of(value) != null) return CauldronLevels.toClientState(value); // Kiterino - Configurable cauldron levels
         if (value.is(Blocks.NOTE_BLOCK)) {
             return value.setValue(NoteBlock.INSTRUMENT, NoteBlockInstrument.BANJO)
                     .setValue(NoteBlock.NOTE, 0)
