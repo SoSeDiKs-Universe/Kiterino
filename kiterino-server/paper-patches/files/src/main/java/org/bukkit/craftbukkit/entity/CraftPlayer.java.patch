@@ -9,6 +9,25 @@
              return false;
          }
  
+@@ -1439,6 +_,18 @@
+     @Deprecated
+     @Override
+     public void updateInventory() {
++        // Kiterino start - Keep cursor item in creative inventory
++        // The cursor of the creative inventory is only known to the client, sending the full contents would clear it
++        final net.minecraft.world.inventory.AbstractContainerMenu menu = this.getHandle().containerMenu;
++        if (menu == this.getHandle().inventoryMenu && this.getHandle().hasInfiniteMaterials()) {
++            for (int slot = 0; slot < menu.slots.size(); slot++) {
++                final net.minecraft.world.item.ItemStack item = menu.getSlot(slot).getItem();
++                menu.setRemoteSlot(slot, item);
++                this.getHandle().connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), slot, item.copy()));
++            }
++            return;
++        }
++        // Kiterino end - Keep cursor item in creative inventory
+         this.getHandle().containerMenu.sendAllDataToRemote();
+     }
+ 
 @@ -3489,4 +_,139 @@
          this.getHandle().fixedPose = false;
          this.getHandle().updatePlayerPose();
