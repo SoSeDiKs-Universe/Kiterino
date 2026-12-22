@@ -1,0 +1,180 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Tue, 22 Dec 2026 18:45:38 +0200
+Subject: [PATCH] Steering possessed mounts
+
+
+diff --git a/net/minecraft/world/entity/animal/camel/Camel.java b/net/minecraft/world/entity/animal/camel/Camel.java
+index 98ec32699e9322714620f563842dabc0c2bc1e52..ea31d14191816f8648ddcb6f95f76ac84b7794e8 100644
+--- a/net/minecraft/world/entity/animal/camel/Camel.java
++++ b/net/minecraft/world/entity/animal/camel/Camel.java
+@@ -204,6 +204,7 @@ public class Camel extends AbstractHorse {
+         ProfilerFiller profiler = Profiler.get();
+         profiler.push("camelBrain");
+         Brain<Camel> brain = this.getBrain();
++        if (!this.isRiderControlled()) // Kiterino - Steer unsaddled horses - only use brain if no rider
+         brain.tick(level, this);
+         profiler.pop();
+         profiler.push("camelActivityUpdate");
+@@ -733,26 +734,45 @@ public class Camel extends AbstractHorse {
+         }
+     }
+ 
+-    private class CamelLookControl extends LookControl {
++    private class CamelLookControl extends org.purpurmc.purpur.controller.LookControllerWASD { // Kiterino - Steer unsaddled horses
+         private CamelLookControl() {
+             super(Camel.this);
+         }
+ 
+         @Override
+         public void tick() {
++            // Kiterino start - Steer unsaddled horses
++            if (Camel.this.isRiderControlled()) {
++                if (!Camel.this.refuseToMove()) this.purpurTick(Camel.this.getRider());
++                return;
++            }
++            // Kiterino end - Steer unsaddled horses
+             if (!Camel.this.hasControllingPassenger()) {
+-                super.tick();
++                this.vanillaTick(); // Kiterino - Steer unsaddled horses
+             }
+         }
+     }
+ 
+-    private static class CamelMoveControl<T extends Camel> extends MoveControl<T> {
++    private static class CamelMoveControl<T extends Camel> extends org.purpurmc.purpur.controller.MoveControllerWASD<T> { // Kiterino - Steer unsaddled horses
+         public CamelMoveControl(final T camel) {
+             super(camel);
+         }
+ 
+         @Override
+         public void tick() {
++            // Kiterino start - Steer unsaddled horses
++            if (this.mob.isRiderControlled()) {
++                if (!this.mob.refuseToMove()) {
++                    this.purpurTick(this.mob.getRider());
++                    return;
++                }
++                this.mob.setForwardMot(0F);
++                if (this.mob.isCamelSitting() && !this.mob.isInPoseTransition() && ((net.minecraft.server.level.ServerPlayer) this.mob.getRider()).getLastClientInput().forward()) {
++                    this.mob.standUp();
++                }
++                return;
++            }
++            // Kiterino end - Steer unsaddled horses
+             if (this.operation == MoveControl.Operation.MOVE_TO
+                 && !this.mob.isLeashed()
+                 && this.mob.isCamelSitting()
+@@ -761,7 +781,7 @@ public class Camel extends AbstractHorse {
+                 this.mob.standUp();
+             }
+ 
+-            super.tick();
++            this.vanillaTick(); // Kiterino - Steer unsaddled horses
+         }
+     }
+ }
+diff --git a/net/minecraft/world/entity/animal/equine/AbstractHorse.java b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
+index 98efa43373522f970dddd09dc274b7272a5c1914..12cb34d5709c8543ba4050bb964ed17c80003300 100644
+--- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
++++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
+@@ -1036,7 +1036,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+     // Kiterino start - Indirect riders
+     @Override
+     protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
+-        return this.isSaddled();
++        return this.hasSaddleEquipped(); // hasSaddleEquipped, as isSaddled counts riders and would end up here again
+     }
+ 
+     @Override
+@@ -1047,8 +1047,19 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+ 
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+-        return this.isSaddled() && this.getFirstPassenger() instanceof Player passenger ? passenger : super.getControllingPassenger();
++        return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof Player passenger ? passenger : super.getControllingPassenger(); // Kiterino - Steer unsaddled horses - riders without a saddle steer server-side, the client doesn't see the horse as saddled
++    }
++
++    // Kiterino start - Steer unsaddled horses
++    /**
++     * Checks whether the horse is steered by its (Purpur) rider, not counting indirect ones.
++     *
++     * @return whether the horse is steered by its rider
++     */
++    public boolean isRiderControlled() {
++        return this.rider != null && this.isControllable() && !(this.getControllingPassenger() instanceof Player);
+     }
++    // Kiterino end - Steer unsaddled horses
+ 
+     private @Nullable Vec3 getDismountLocationInDirection(final Vec3 direction, final LivingEntity passenger) {
+         double targetX = this.getX() + direction.x;
+diff --git a/net/minecraft/world/entity/animal/equine/Llama.java b/net/minecraft/world/entity/animal/equine/Llama.java
+index 0b7fb5e0a125fdf8cd65a599fc735897f719447f..72cd30ee3e543ddb4a89229dfb7747305013d835 100644
+--- a/net/minecraft/world/entity/animal/equine/Llama.java
++++ b/net/minecraft/world/entity/animal/equine/Llama.java
+@@ -124,7 +124,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+ 
+     @Override
+     public boolean isSaddled() {
+-        return super.isWearingBodyArmor() || this.isTamed();
++        return super.isWearingBodyArmor() || this.isTamed() || this.hasRider(); // Kiterino - Steer unsaddled horses
+     }
+ 
+     // Kiterino start - Indirect riders
+diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+index e5ce5a83f0955ccb4ee8c24a5ae155fde6c214d5..cff1e7df621db7bc2c0d9624ae581ddedb4777d1 100644
+--- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
++++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+@@ -174,7 +174,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+     // Kiterino start - Indirect riders
+     @Override
+     protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
+-        return this.isSaddled();
++        return this.hasSaddleEquipped(); // hasSaddleEquipped, as isSaddled counts riders and would end up here again
+     }
+ 
+     @Override
+diff --git a/net/minecraft/world/entity/animal/pig/Pig.java b/net/minecraft/world/entity/animal/pig/Pig.java
+index b56bb94784a46f299db5b2836b7100cb7452b749..7e3266df68f8fc2b46030c058fade1b8b1f1e7ac 100644
+--- a/net/minecraft/world/entity/animal/pig/Pig.java
++++ b/net/minecraft/world/entity/animal/pig/Pig.java
+@@ -160,7 +160,7 @@ public class Pig extends Animal implements ItemSteerable {
+     // Kiterino start - Indirect riders
+     @Override
+     protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
+-        return this.isSaddled() && indirectRider.isHolding(Items.CARROT_ON_A_STICK);
++        return this.hasSaddleEquipped() && indirectRider.isHolding(Items.CARROT_ON_A_STICK); // hasSaddleEquipped, as isSaddled counts riders and would end up here again
+     }
+ 
+     @Override
+@@ -171,7 +171,7 @@ public class Pig extends Animal implements ItemSteerable {
+ 
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+-        return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.CARROT_ON_A_STICK)
++        return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.CARROT_ON_A_STICK) // Kiterino - Steer unsaddled horses - riders without a saddle steer server-side
+             ? player
+             : super.getControllingPassenger();
+     }
+diff --git a/net/minecraft/world/entity/monster/Strider.java b/net/minecraft/world/entity/monster/Strider.java
+index ee191d30b3ea4500ea21e064ce39344c17109ce6..64e9f1e7320c807d66d23b1c4e675bf686f9b776 100644
+--- a/net/minecraft/world/entity/monster/Strider.java
++++ b/net/minecraft/world/entity/monster/Strider.java
+@@ -263,7 +263,7 @@ public class Strider extends Animal implements ItemSteerable {
+     // Kiterino start - Indirect riders
+     @Override
+     protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
+-        return this.isSaddled() && indirectRider.isHolding(Items.WARPED_FUNGUS_ON_A_STICK);
++        return this.hasSaddleEquipped() && indirectRider.isHolding(Items.WARPED_FUNGUS_ON_A_STICK); // hasSaddleEquipped, as isSaddled counts riders and would end up here again
+     }
+ 
+     @Override
+@@ -274,7 +274,7 @@ public class Strider extends Animal implements ItemSteerable {
+ 
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+-        return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.WARPED_FUNGUS_ON_A_STICK)
++        return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.WARPED_FUNGUS_ON_A_STICK) // Kiterino - Steer unsaddled horses - riders without a saddle steer server-side
+             ? player
+             : super.getControllingPassenger();
+     }
