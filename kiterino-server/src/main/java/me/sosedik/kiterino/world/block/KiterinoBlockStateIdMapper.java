@@ -70,7 +70,8 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
         if (bukkitState == null) return toClientId(this.registry.getId(value));
 
         BlockState clientState = ((CraftBlockState) bukkitState).getHandle();
-        if (!(clientState.getBlock() instanceof KiterinoBlock)) clientState = replaceVanillaState(clientState);
+        // Other vanilla states are kept as is, custom blocks disguise as the variants freed by replaceVanillaState
+        if (CauldronLevels.of(clientState) != null) clientState = CauldronLevels.toClientState(clientState);
         return toClientId(this.registry.getId(clientState));
         // Kiterino end - Configurable cauldron levels
     }
