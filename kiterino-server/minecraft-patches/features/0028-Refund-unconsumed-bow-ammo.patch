@@ -1,0 +1,113 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sun, 20 Dec 2026 00:20:44 +0200
+Subject: [PATCH] Refund unconsumed bow ammo
+
+
+diff --git a/net/minecraft/world/item/BowItem.java b/net/minecraft/world/item/BowItem.java
+index dbf3ce0750c5154fd9a0933c53c9dac827a650db..509ad8a098f663275702a44651b8180cd2a0a59a 100644
+--- a/net/minecraft/world/item/BowItem.java
++++ b/net/minecraft/world/item/BowItem.java
+@@ -42,9 +42,17 @@ public class BowItem extends ProjectileWeaponItem {
+                 return false;
+             }
+ 
++            ProjectileWeaponItem.AmmoSource ammoSource = ProjectileWeaponItem.AmmoSource.of(player, projectile); // Kiterino - Better EntityShootBowEvent cancellation
+             List<ItemStack> firedProjectiles = draw(itemStack, projectile, player, !projectile.has(net.minecraft.core.component.DataComponents.INTANGIBLE_PROJECTILE)); // Kiterino - Infinite projectiles
+             if (level instanceof ServerLevel serverLevel && !firedProjectiles.isEmpty()) {
++                // Kiterino start - Better EntityShootBowEvent cancellation
++                ProjectileWeaponItem.DRAWN_AMMO_SOURCE.set(ammoSource);
++                try {
+ 	            if (!this.shoot(serverLevel, player, player.getUsedItemHand(), itemStack, firedProjectiles, pow * 3.0F, (float) serverLevel.purpurConfig.bowProjectileOffset, pow == 1.0F, null, pow)) return false; // Paper - Pass draw strength // Purpur - Projectile offset config // Kiterino - Better EntityShootBowEvent cancellation
++                } finally {
++                    ProjectileWeaponItem.DRAWN_AMMO_SOURCE.remove();
++                }
++                // Kiterino end - Better EntityShootBowEvent cancellation
+             }
+ 
+             level.playSound(
+diff --git a/net/minecraft/world/item/ProjectileWeaponItem.java b/net/minecraft/world/item/ProjectileWeaponItem.java
+index d78ee648df7ebed9ada8f8f3b48e1586f2efb74d..4fa2b8f16d0db9046524590ee95d39175cb19b79 100644
+--- a/net/minecraft/world/item/ProjectileWeaponItem.java
++++ b/net/minecraft/world/item/ProjectileWeaponItem.java
+@@ -70,8 +70,15 @@ public abstract class ProjectileWeaponItem extends Item {
+                 org.bukkit.event.entity.EntityShootBowEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callEntityShootBowEvent(shooter, weapon, projectile, projectileEntity, hand, drawStrength, true);
+                 if (event.isCancelled()) {
+                     event.getProjectile().remove();
++                    this.refundProjectile(shooter, projectile); // Kiterino - Better EntityShootBowEvent cancellation
+                     return false; // Kiterino - Better EntityShootBowEvent cancellation
+                 }
++                // Kiterino start - Better EntityShootBowEvent cancellation
++                if (!event.shouldConsumeItem() && this.refundProjectile(shooter, projectile)) {
++                    if (event.getProjectile() instanceof org.bukkit.entity.AbstractArrow arrow)
++                        arrow.setPickupStatus(org.bukkit.entity.AbstractArrow.PickupStatus.CREATIVE_ONLY);
++                }
++                // Kiterino end - Better EntityShootBowEvent cancellation
+ 
+                 if (event.getProjectile() == projectileEntity.getBukkitEntity()) {
+                     if (Projectile.spawnProjectile(
+@@ -92,6 +99,64 @@ public abstract class ProjectileWeaponItem extends Item {
+         return true; // Kiterino - Better EntityShootBowEvent cancellation
+     }
+ 
++    // Kiterino start - Better EntityShootBowEvent cancellation
++    /**
++     * Gives the bow's drawn ammo back (bows take it before the shoot event),
++     * crossbows' ammo is used up on loading instead
++     *
++     * @return whether the ammo was given back
++     */
++    private boolean refundProjectile(final LivingEntity shooter, final ItemStack projectile) {
++        if (!(this instanceof BowItem)) return false;
++        if (projectile.has(DataComponents.INTANGIBLE_PROJECTILE)) return false;
++        if (!(shooter instanceof net.minecraft.world.entity.player.Player player)) return false;
++
++        ItemStack refund = projectile.copy();
++        AmmoSource source = DRAWN_AMMO_SOURCE.get();
++        if (source != null && source.refund(player, refund)) return true;
++
++        if (!player.getInventory().add(refund))
++            player.drop(refund, false, net.minecraft.util.Prediction.SERVER_ONLY);
++        return true;
++    }
++
++    public static final ThreadLocal<@Nullable AmmoSource> DRAWN_AMMO_SOURCE = new ThreadLocal<>();
++
++    /**
++     * The inventory slot the bow's ammo is drawn from, so that refunded ammo goes back into it
++     *
++     * @param stack the drawn stack (still in the slot unless it was used up)
++     * @param slot the inventory slot
++     */
++    public record AmmoSource(ItemStack stack, int slot) {
++
++        public static @Nullable AmmoSource of(final net.minecraft.world.entity.player.Player player, final ItemStack projectile) {
++            net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
++            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
++                if (inventory.getItem(slot) == projectile) return new AmmoSource(projectile, slot);
++            }
++            return null;
++        }
++
++        private boolean refund(final net.minecraft.world.entity.player.Player player, final ItemStack refund) {
++            net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
++            ItemStack current = inventory.getItem(this.slot);
++            if (current == this.stack && !current.isEmpty()) {
++                if (!ItemStack.isSameItemSameComponents(current, refund)) return false;
++                if (current.getCount() + refund.getCount() > current.getMaxStackSize()) return false;
++
++                current.grow(refund.getCount());
++                return true;
++            }
++            if (!current.isEmpty()) return false;
++
++            inventory.setItem(this.slot, refund);
++            return true;
++        }
++
++    }
++    // Kiterino end - Better EntityShootBowEvent cancellation
++
+     protected int getDurabilityUse(final ItemStack projectile) {
+         return 1;
+     }

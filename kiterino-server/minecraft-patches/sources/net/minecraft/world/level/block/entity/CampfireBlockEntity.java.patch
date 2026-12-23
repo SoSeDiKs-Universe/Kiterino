@@ -63,12 +63,12 @@
 +            for (int i = 0; i < this.items.size(); i++) {
 +                ItemStack original = this.items.get(i);
 +                var context = new me.sosedik.kiterino.modifier.item.context.packet.BaseItemContext(me.sosedik.kiterino.modifier.item.context.ItemModifierContextType.CAMPFIRE, null);
-+                var contextBox = new me.sosedik.kiterino.modifier.item.ItemContextBox(null, context, original.asBukkitCopy());
++                var contextBox = new me.sosedik.kiterino.modifier.item.ItemContextBox(null, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
 +                var bukkitItem = me.sosedik.kiterino.modifier.item.ItemModifier.modifyItem(contextBox);
 +                if (bukkitItem == null) {
 +                    items.set(i, original);
 +                } else {
-+                    items.set(i, ItemStack.fromBukkitCopy(bukkitItem));
++                    items.set(i, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bukkitItem));
 +                }
 +            }
 +            ContainerHelper.saveAllItems(output, items, true);

@@ -12,7 +12,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.ComposterBlock;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.UnknownNullability;
@@ -27,7 +26,6 @@ import java.util.Map;
 public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
 
     protected Map<DataComponentType, @Nullable Object> components = new HashMap<>();
-    protected @Nullable Float compostChance;
     protected @Nullable Item nmsItem;
     protected @Nullable KiterinoItemModifier modifier; // Kiterino - Implement packet item faker for injected items
 
@@ -55,11 +53,6 @@ public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
     @Override
     public <T> @Nullable T getData(DataComponentType.Valued<T> type) {
         return (T) this.components.get(type);
-    }
-
-    @Override
-    public @Nullable Float compostChance() {
-        return this.compostChance;
     }
 
     @Override
@@ -117,12 +110,6 @@ public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
         }
 
         @Override
-        public Builder compostChance(@Nullable Float levelIncreaseChance) {
-            this.compostChance = levelIncreaseChance;
-            return this;
-        }
-
-        @Override
         public Builder nmsItem(@Nullable Object nmsItem) {
             if (!(nmsItem instanceof Item item)) throw new IllegalArgumentException("NMS item must extend Item");
             this.nmsItem = item;
@@ -174,13 +161,12 @@ public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
                 });
                 item = new Item(properties);
             }
-            if (this.compostChance != null) ComposterBlock.add(this.compostChance, item);
             KiterinoItemModifierImpl.MODIFIER_IMPL.add(new org.bukkit.NamespacedKey(this.itemKey.getNamespace(), this.itemKey.getPath()), buildModifier(item)); // Kiterino - Implement packet item faker for injected items
             return item;
         }
 
         private void setData(Item.Properties properties, PaperDataComponentType<Object, Object> type, @Nullable Object value) {
-            properties.component(type.getHandle(), type.getAdapter().toVanilla(value, type.getHolder()));
+            properties.component(type.getHandle(), type.getConverter().toVanilla(value));
         }
 
     }

@@ -1,6 +1,6 @@
 --- a/src/main/java/io/papermc/paper/plugin/bootstrap/BootstrapContext.java
 +++ b/src/main/java/io/papermc/paper/plugin/bootstrap/BootstrapContext.java
-@@ -23,4 +_,29 @@
+@@ -21,4 +_,29 @@
       * @return the lifecycle event manager
       */
      LifecycleEventManager<BootstrapContext> getLifecycleManager();

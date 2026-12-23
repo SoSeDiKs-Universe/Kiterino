@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -1397,7 +_,7 @@
+@@ -1398,7 +_,7 @@
          }
          // Minecraft does not currently support teleporting players between worlds with passengers.
          // It causes them to be dismounted, and causes weird behavior.
@@ -9,7 +9,7 @@
              return false;
          }
  
-@@ -1439,6 +_,18 @@
+@@ -1440,6 +_,18 @@
      @Deprecated
      @Override
      public void updateInventory() {
@@ -28,9 +28,9 @@
          this.getHandle().containerMenu.sendAllDataToRemote();
      }
  
-@@ -3489,4 +_,139 @@
-         this.getHandle().fixedPose = false;
-         this.getHandle().updatePlayerPose();
+@@ -3506,4 +_,139 @@
+     public PlayerPostEffects postEffects() {
+         return new PaperPlayerPostEffects(this.getHandle());
      }
 +
 +    // Kiterino start - Red tint API

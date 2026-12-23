@@ -6,7 +6,6 @@ import me.sosedik.kiterino.modifier.item.KiterinoItemModifier;
 import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.Range;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,13 +41,6 @@ public interface ItemRegistryEntity {
      */
     @Deprecated
     <T> @Nullable T getData(DataComponentType.Valued<T> type);
-
-    /**
-     * Provides the item's compost chance.
-     *
-     * @return the item's compost chance
-     */
-    @Nullable Float compostChance();
 
     /**
      * Provides the item's nms implementation.
@@ -118,15 +110,6 @@ public interface ItemRegistryEntity {
         @Contract(value = "_ -> this", mutates = "this")
         @Deprecated
         Builder setData(DataComponentType.NonValued type);
-
-        /**
-         * Configures the item's compost chance.
-         *
-         * @param levelIncreaseChance the item's compost chance
-         * @return this builder
-         */
-        @Contract(value = "_ -> this", mutates = "this")
-        Builder compostChance(@Range(from = 0L, to = 1L) @Nullable Float levelIncreaseChance);
 
         /**
          * Configures the item's nms implementation.

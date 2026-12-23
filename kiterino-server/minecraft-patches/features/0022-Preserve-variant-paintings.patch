@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Wed, 11 Feb 2026 14:11:16 +0200
+Subject: [PATCH] Preserve variant paintings
+
+
+diff --git a/net/minecraft/world/entity/decoration/painting/Painting.java b/net/minecraft/world/entity/decoration/painting/Painting.java
+index 937bca638dc5c1e88aa110c378b4e88ffb36f2a7..f9431d28179b6bed3f9b7154705d03a28dba4a9f 100644
+--- a/net/minecraft/world/entity/decoration/painting/Painting.java
++++ b/net/minecraft/world/entity/decoration/painting/Painting.java
+@@ -43,6 +43,8 @@ public class Painting extends HangingEntity {
+     );
+     public static final float DEPTH = 0.0625F;
+ 
++    public boolean placedWithoutVariant = true; // Kiterino - Preserve variant paintings
++
+     public Painting(final EntityType<? extends Painting> type, final Level level) {
+         super(type, level);
+     }
+@@ -152,6 +154,7 @@ public class Painting extends HangingEntity {
+     protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+         if (type == DataComponents.PAINTING_VARIANT) {
+             this.setVariant(castComponentValue(DataComponents.PAINTING_VARIANT, value));
++            this.placedWithoutVariant = false; // Kiterino - Preserve variant paintings
+             return true;
+         } else {
+             return super.applyImplicitComponent(type, value);
+@@ -207,6 +210,7 @@ public class Painting extends HangingEntity {
+         output.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
+         super.addAdditionalSaveData(output);
+         VariantUtils.writeVariant(output, this.getVariant());
++        output.putBoolean("Kiterino.placed_without_variant", this.placedWithoutVariant); // Kiterino - Preserve variant paintings
+     }
+ 
+     @Override
+@@ -215,6 +219,7 @@ public class Painting extends HangingEntity {
+         super.readAdditionalSaveData(input);
+         this.setDirection(direction);
+         VariantUtils.readVariant(input, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
++        this.placedWithoutVariant = input.getBooleanOr("Kiterino.placed_without_variant", true); // Kiterino - Preserve variant paintings
+     }
+ 
+     @Override
+@@ -254,6 +259,11 @@ public class Painting extends HangingEntity {
+             if (!(causedBy instanceof Player player && player.hasInfiniteMaterials())) {
+                 ItemStack itemStack = new ItemStack(Items.PAINTING);
+                 itemStack.set(DataComponents.CUSTOM_NAME, this.level().purpurConfig.persistentDroppableEntityDisplayNames ? this.getCustomName() : null); // Purpur - Apply display names from item forms of entities to entities and vice versa
++                // Kiterino start - Preserve variant paintings
++                if (level.kiterinoConfig.preservePaintingVariants && !this.placedWithoutVariant) {
++                    itemStack.set(DataComponents.PAINTING_VARIANT, getVariant());
++                }
++                // Kiterino end - Preserve variant paintings
+                 this.spawnAtLocation(level, itemStack);
+             }
+         }

@@ -1,0 +1,109 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Wed, 23 Dec 2026 04:23:22 +0200
+Subject: [PATCH] Multiple examples in predicate recipe choices
+
+
+diff --git a/src/main/java/org/bukkit/inventory/PredicateRecipeChoiceImpl.java b/src/main/java/org/bukkit/inventory/PredicateRecipeChoiceImpl.java
+index 30971690773d447550a86cb1986b71dcc7ec8ae0..34d52608fda29723472ac35ac97195602b23fcf0 100644
+--- a/src/main/java/org/bukkit/inventory/PredicateRecipeChoiceImpl.java
++++ b/src/main/java/org/bukkit/inventory/PredicateRecipeChoiceImpl.java
+@@ -1,29 +1,42 @@
+ package org.bukkit.inventory;
+ 
+ import com.google.common.base.Preconditions;
++import java.util.List;
+ import java.util.function.Predicate;
+ import org.jspecify.annotations.NullMarked;
+ 
+ @NullMarked
+-record PredicateRecipeChoiceImpl(Predicate<? super ItemStack> stackPredicate, ItemStack exampleStack) implements RecipeChoice.PredicateChoice {
++record PredicateRecipeChoiceImpl(Predicate<? super ItemStack> stackPredicate, List<ItemStack> exampleStacks) implements RecipeChoice.PredicateChoice { // Kiterino - Multiple examples in predicate recipe choices
+ 
+     public PredicateRecipeChoiceImpl {
+         Preconditions.checkArgument(stackPredicate != null, "The item predicate cannot be null");
+-        Preconditions.checkArgument(exampleStack != null, "The example stack cannot be null");
+-        Preconditions.checkArgument(!exampleStack.isEmpty(), "Cannot have empty/air example stack");
+-
+-        exampleStack = exampleStack.clone();
++        // Kiterino start - Multiple examples in predicate recipe choices
++        Preconditions.checkArgument(exampleStacks != null && !exampleStacks.isEmpty(), "Must have at least one example stack");
++        for (final ItemStack exampleStack : exampleStacks) {
++            Preconditions.checkArgument(exampleStack != null, "The example stack cannot be null");
++            Preconditions.checkArgument(!exampleStack.isEmpty(), "Cannot have empty/air example stack");
++        }
++
++        exampleStacks = exampleStacks.stream().map(ItemStack::clone).toList();
++        // Kiterino end - Multiple examples in predicate recipe choices
+     }
+ 
+     @Override
+     public ItemStack getItemStack() {
+-        return this.exampleStack.clone();
++        return this.exampleStacks.getFirst().clone(); // Kiterino - Multiple examples in predicate recipe choices
++    }
++
++    // Kiterino start - Multiple examples in predicate recipe choices
++    @Override
++    public List<ItemStack> getExampleStacks() {
++        return this.exampleStacks.stream().map(ItemStack::clone).toList();
+     }
++    // Kiterino end - Multiple examples in predicate recipe choices
+ 
+     @SuppressWarnings({"MethodDoesntCallSuperMethod", "FunctionalExpressionCanBeFolded"})
+     @Override
+     public PredicateRecipeChoiceImpl clone() {
+-        return new PredicateRecipeChoiceImpl(this.stackPredicate::test, this.exampleStack);
++        return new PredicateRecipeChoiceImpl(this.stackPredicate::test, this.exampleStacks); // Kiterino - Multiple examples in predicate recipe choices
+     }
+ 
+     @Override
+diff --git a/src/main/java/org/bukkit/inventory/RecipeChoice.java b/src/main/java/org/bukkit/inventory/RecipeChoice.java
+index e8555782de9a5ef32f916997a3cab99ff8818285..9ad9ed6644faaa2bd719d367ce1293f336c3e4a5 100644
+--- a/src/main/java/org/bukkit/inventory/RecipeChoice.java
++++ b/src/main/java/org/bukkit/inventory/RecipeChoice.java
+@@ -114,9 +114,29 @@ public interface RecipeChoice extends Predicate<ItemStack>, Cloneable {
+      */
+     @Contract(value = "_, _ -> new", pure = true)
+     static PredicateChoice predicateChoice(Predicate<? super ItemStack> stackPredicate, ItemStack exampleStack) {
+-        return new PredicateRecipeChoiceImpl(stackPredicate, exampleStack);
++        return new PredicateRecipeChoiceImpl(stackPredicate, List.of(exampleStack)); // Kiterino - Multiple examples in predicate recipe choices
+     }
+ 
++    // Kiterino start - Multiple examples in predicate recipe choices
++    /**
++     * Creates a recipe choice that will be valid only if an item matches the
++     * given predicate.
++     * <p>
++     * <b>Note:</b> Mutating the {@link ItemStack} within the predicate is not
++     * supported.
++     *
++     * @param stackPredicate the predicate to match against.
++     * @param exampleStacks  example {@link ItemStack}s to be cycled through in
++     *                       the recipe book. Cannot be empty or contain
++     *                       empty/air stacks.
++     * @return a new PredicateChoice
++     */
++    @Contract(value = "_, _ -> new", pure = true)
++    static PredicateChoice predicateChoice(Predicate<? super ItemStack> stackPredicate, List<ItemStack> exampleStacks) {
++        return new PredicateRecipeChoiceImpl(stackPredicate, exampleStacks);
++    }
++    // Kiterino end - Multiple examples in predicate recipe choices
++
+     /**
+      * Gets a single item stack representative of this stack choice.
+      *
+@@ -408,5 +428,13 @@ public interface RecipeChoice extends Predicate<ItemStack>, Cloneable {
+     @ApiStatus.NonExtendable
+     interface PredicateChoice extends RecipeChoice {
+ 
++        // Kiterino start - Multiple examples in predicate recipe choices
++        /**
++         * Gets the example stacks to be shown in the recipe book.
++         *
++         * @return copies of the example stacks
++         */
++        List<ItemStack> getExampleStacks();
++        // Kiterino end - Multiple examples in predicate recipe choices
+     }
+ }

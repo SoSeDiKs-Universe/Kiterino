@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Tue, 18 Nov 2025 16:27:06 +0200
+Subject: [PATCH] Expose leftover items in events
+
+
+diff --git a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
+index c97881ab9d21612c308a2b542c9edca32596da32..67e849e00e4d5b7e80c32aa9a2bc64a7dc11072a 100644
+--- a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
+@@ -231,6 +231,12 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
+                                 org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(fuel),
+                                 newLitTime
+                             );
++                            // Kiterino start - Expose leftover items in events
++                            ItemStackTemplate craftingRemainder = fuel.getItem().getCraftingRemainder();
++                            if (craftingRemainder != null) {
++                                burnEvent.setRemainingItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(craftingRemainder.create()));
++                            }
++                            // Kiterino end - Expose leftover items in events
+                             if (!burnEvent.callEvent()) return;
+                             newLitTime = burnEvent.getBurnTime();
+                             // CraftBukkit end
+@@ -246,7 +252,17 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
+ 
+                             if (newLitTime > 0 && burnEvent.isBurning()) { // CraftBukkit - respect event output
+                                 if (burnEvent.willConsumeFuel()) { // Paper - add consumeFuel to FurnaceBurnEvent
+-                                consumeFuel(level, pos, entity.items, fuel);
++                                    // Kiterino start - Expose leftover items in events
++                                    org.bukkit.inventory.ItemStack remainingItem = burnEvent.getRemainingItem();
++                                    ItemStack craftingRemainderItem = remainingItem == null ? ItemStack.EMPTY : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(remainingItem);
++                                    fuel.shrink(1);
++                                    if (fuel.isEmpty()) {
++                                        entity.items.set(1, craftingRemainderItem); // Kiterino - Expose leftover items in events
++                                    }
++                                    else if (!craftingRemainderItem.isEmpty()) {
++                                        net.minecraft.world.Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), craftingRemainderItem);
++                                    }
++                                    // Kiterino end - Expose leftover items in events
+                                 } // Paper - add consumeFuel to FurnaceBurnEvent
+                                 isLit = true;
+                                 changed = true;
+diff --git a/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java b/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
+index bc59b6e738f28666f561118399c0a028ba6c95e6..a9f397a16dbd9a9e3cc9d0c2fbc36d286ce535ba 100644
+--- a/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/BrewingStandBlockEntity.java
+@@ -297,6 +297,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
+         }
+ 
+         // Paper start - call BrewEvent
++        ItemStackTemplate remainder = ingredient.getItem().getCraftingRemainder(); // Kiterino - Expose leftover items in events
+         if (owner != null) {
+             org.bukkit.event.inventory.BrewEvent event = new org.bukkit.event.inventory.BrewEvent(
+                 org.bukkit.craftbukkit.block.CraftBlock.at(level, pos),
+@@ -304,9 +305,18 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
+                 brewResults,
+                 entity.fuel
+             );
++            // Kiterino start - Expose leftover items in events
++            if (remainder != null) {
++                event.setRemainingItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(remainder.create()));
++            }
++            // Kiterino end - Expose leftover items in events
+             if (!event.callEvent()) {
+                 return;
+             }
++            // Kiterino start - Expose leftover items in events
++            org.bukkit.inventory.ItemStack remainingItem = event.getRemainingItem();
++            remainder = org.bukkit.inventory.ItemStack.isEmpty(remainingItem) ? null : ItemStackTemplate.fromNonEmptyStack(org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(remainingItem)); // Empty or air means no remainder
++            // Kiterino end - Expose leftover items in events
+ 
+             for (int dest = 0; dest < 3; dest++) {
+                 if (dest < brewResults.size()) {
+@@ -318,8 +328,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
+         }
+         // Paper end - call BrewEvent
+ 
+-        ItemStackTemplate remainder = ingredient.getItem().getCraftingRemainder();
+         ingredient.shrink(1);
++        // ItemStackTemplate remainder = ingredient.getItem().getCraftingRemainder(); // Kiterino - Moved up - Expose leftover items in events
+         if (remainder != null) {
+             if (ingredient.isEmpty()) {
+                 ingredient = remainder.create();

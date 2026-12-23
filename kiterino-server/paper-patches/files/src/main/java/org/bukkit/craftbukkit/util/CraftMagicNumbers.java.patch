@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
 +++ b/src/main/java/org/bukkit/craftbukkit/util/CraftMagicNumbers.java
-@@ -143,11 +_,11 @@
+@@ -139,11 +_,11 @@
  
      static {
          for (Block block : BuiltInRegistries.BLOCK) {
@@ -14,7 +14,7 @@
          }
  
          for (Material material : Material.values()) {
-@@ -164,6 +_,14 @@
+@@ -160,6 +_,14 @@
              });
          }
      }

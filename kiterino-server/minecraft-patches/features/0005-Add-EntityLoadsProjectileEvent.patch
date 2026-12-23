@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Mon, 13 Jun 2022 00:12:32 +0300
+Subject: [PATCH] Add EntityLoadsProjectileEvent
+
+
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index d0520c8b2d096d3ca9839ca6eb237cffe494a30d..39e1172b50a767edd210c60ec6d1f4b1b52dd26a 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -4991,6 +4991,23 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         return ItemStack.EMPTY;
+     }
+ 
++    // Kiterino start - Add EntityLoadsProjectileEvent
++    public ItemStack getProjectile(ItemStack weapon, ItemStack projectile, Predicate<ItemStack> projectileValidator) {
++        var event = new me.sosedik.kiterino.event.entity.EntityLoadsProjectileEvent(
++            (org.bukkit.entity.LivingEntity) this.getBukkitEntity(),
++            CraftItemStack.asBukkitMirror(weapon),
++            CraftItemStack.asBukkitMirror(projectile),
++            bukkitItem -> projectileValidator.test(CraftItemStack.asNMSCopy(bukkitItem))
++        );
++        event.callEvent();
++        var item = event.getProjectile();
++        if (item.isEmpty()) {
++            return ItemStack.EMPTY;
++        }
++        return item instanceof CraftItemStack craftItem && craftItem.handle != null ? craftItem.handle : CraftItemStack.asNMSCopy(item);
++    }
++    // Kiterino end - Add EntityLoadsProjectileEvent
++
+     public static @EntityEvent.Value byte entityEventForEquipmentBreak(final EquipmentSlot equipmentSlot) {
+         return switch (equipmentSlot) {
+             case MAINHAND -> EntityEvent.MAINHAND_BREAK;
+diff --git a/net/minecraft/world/entity/monster/Monster.java b/net/minecraft/world/entity/monster/Monster.java
+index 6bb556106b13e683dc9063ea678d94016422bc99..b2ce74739a38b14adfc010f62ed09ebf9508c7ae 100644
+--- a/net/minecraft/world/entity/monster/Monster.java
++++ b/net/minecraft/world/entity/monster/Monster.java
+@@ -156,7 +156,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
+         if (heldWeapon.getItem() instanceof ProjectileWeaponItem) {
+             Predicate<ItemStack> supportedProjectiles = ((ProjectileWeaponItem)heldWeapon.getItem()).getSupportedHeldProjectiles();
+             ItemStack heldProjectile = ProjectileWeaponItem.getHeldProjectile(this, supportedProjectiles);
+-            return heldProjectile.isEmpty() ? new ItemStack(Items.ARROW) : heldProjectile;
++            return getProjectile(heldWeapon, heldProjectile.isEmpty() ? new ItemStack(Items.ARROW) : heldProjectile, supportedProjectiles); // Kiterino - Add EntityLoadsProjectileEvent
+         } else {
+             return ItemStack.EMPTY;
+         }
+diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
+index 12254c44e897def3de8850858a6eda3bea62f443..8c1b008c1c3fb338501b3dab8764791f986eb580 100644
+--- a/net/minecraft/world/entity/player/Player.java
++++ b/net/minecraft/world/entity/player/Player.java
+@@ -2160,7 +2160,7 @@ public abstract class Player extends Avatar implements ContainerUser {
+         Predicate<ItemStack> supportedProjectiles = ((ProjectileWeaponItem)heldWeapon.getItem()).getSupportedHeldProjectiles().and(item -> this.tryReadyArrow(heldWeapon, item, anyEventCancelled)); // Paper - PlayerReadyArrowEvent
+         ItemStack heldProjectile = ProjectileWeaponItem.getHeldProjectile(this, supportedProjectiles);
+         if (!heldProjectile.isEmpty()) {
+-            return heldProjectile;
++	        return getProjectile(heldWeapon, heldProjectile, supportedProjectiles); // Kiterino - Add EntityLoadsProjectileEvent
+         }
+ 
+         supportedProjectiles = ((ProjectileWeaponItem)heldWeapon.getItem()).getAllSupportedProjectiles().and(item -> this.tryReadyArrow(heldWeapon, item, anyEventCancelled)); // Paper - PlayerReadyArrowEvent
+@@ -2168,12 +2168,12 @@ public abstract class Player extends Avatar implements ContainerUser {
+         for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+             ItemStack itemStack = this.inventory.getItem(i);
+             if (supportedProjectiles.test(itemStack)) {
+-                return itemStack;
++	            return getProjectile(heldWeapon, itemStack, supportedProjectiles); // Kiterino - Add EntityLoadsProjectileEvent
+             }
+         }
+ 
+         if (anyEventCancelled.booleanValue() && !this.abilities.instabuild && this instanceof final ServerPlayer player) this.resyncUsingItem(player); // Paper - resync if no item matched the Predicate
+-        return this.hasInfiniteMaterials() ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
++	    return getProjectile(heldWeapon, this.hasInfiniteMaterials() ? new ItemStack(Items.ARROW) : ItemStack.EMPTY, supportedProjectiles); // Kiterino - Add EntityLoadsProjectileEvent
+     }
+ 
+     @Override

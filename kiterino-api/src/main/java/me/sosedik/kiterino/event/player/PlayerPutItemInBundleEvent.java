@@ -62,6 +62,8 @@ public class PlayerPutItemInBundleEvent extends PlayerInteractBundleEvent implem
     }
 
     /**
+     * Gets the cancellation state of this event.
+     *
      * @return if cancelled, the item won't try to be put into the bundle
      */
     @Override

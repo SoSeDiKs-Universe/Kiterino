@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/Material.java
 +++ b/src/main/java/org/bukkit/Material.java
-@@ -3116,8 +_,19 @@
+@@ -3241,8 +_,19 @@
          if (filtered.startsWith(NamespacedKey.MINECRAFT + ":")) {
              filtered = filtered.substring((NamespacedKey.MINECRAFT + ":").length());
          }
@@ -20,7 +20,7 @@
  
          filtered = filtered.replaceAll("\\s+", "_").replaceAll("\\W", "");
          return getMaterial(filtered, legacyName);
-@@ -3774,4 +_,16 @@
+@@ -3899,4 +_,16 @@
          }
      }
      // Purpur end - ItemStack convenience methods

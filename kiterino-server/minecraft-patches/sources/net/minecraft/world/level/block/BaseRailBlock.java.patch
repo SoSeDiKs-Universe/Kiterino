@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/BaseRailBlock.java
 +++ b/net/minecraft/world/level/block/BaseRailBlock.java
-@@ -57,7 +_,7 @@
+@@ -53,7 +_,7 @@
  
      @Override
      protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
@@ -9,7 +9,7 @@
      }
  
      @Override
-@@ -93,9 +_,12 @@
+@@ -89,9 +_,12 @@
      }
  
      private static boolean shouldBeRemoved(final BlockPos pos, final Level level, final RailShape shape) {

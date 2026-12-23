@@ -1,14 +1,6 @@
 --- a/net/minecraft/world/level/block/NoteBlock.java
 +++ b/net/minecraft/world/level/block/NoteBlock.java
-@@ -41,6 +_,7 @@
-     public static final IntegerProperty NOTE = BlockStateProperties.NOTE;
-     public static final int NOTE_VOLUME = 3;
- 
-+
-     @Override
-     public MapCodec<NoteBlock> codec() {
-         return CODEC;
-@@ -108,12 +_,25 @@
+@@ -101,12 +_,25 @@
      }
  
      private void playNote(final @Nullable Entity source, final BlockState state, final Level level, final BlockPos pos) {
@@ -36,24 +28,24 @@
      @Override
      protected InteractionResult useItemOn(
          final ItemStack itemStack,
-@@ -132,7 +_,15 @@
+@@ -125,7 +_,15 @@
      @Override
      protected InteractionResult useWithoutItem(BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
          if (!level.isClientSide()) {
--            if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableNoteblockUpdates) state = state.cycle(NoteBlock.NOTE); // Paper - prevent noteblock note from updating
+-            if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableNoteblockUpdates) state = state.cycle(NOTE); // Paper - prevent noteblock note from updating
 +            // Kiterino start - Reverse note block playing
 +            if (!io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableNoteblockUpdates) {
 +                if (level.kiterinoConfig.reverseNoteBlockPlaying && player.isShiftKeyDown()) {
-+                    state = state.cycleBackwards(NoteBlock.NOTE);
++                    state = state.cycleBackwards(NOTE);
 +                } else {
-+                    state = state.cycle(NoteBlock.NOTE); // Paper - prevent noteblock note from updating
++                    state = state.cycle(NOTE); // Paper - prevent noteblock note from updating
 +                }
 +            }
 +            // Kiterino end - Reverse note block playing
-             level.setBlock(pos, state, Block.UPDATE_ALL);
+             level.setBlockAndUpdate(pos, state);
              this.playNote(player, state, level, pos);
              player.awardStat(Stats.TUNE_NOTEBLOCK);
-@@ -157,7 +_,8 @@
+@@ -150,7 +_,8 @@
      protected boolean triggerEvent(final BlockState state, final Level level, final BlockPos pos, final int b0, final int b1) {
          NoteBlockInstrument instrument = state.getValue(INSTRUMENT);
          // Paper start - move NotePlayEvent call to fix instrument/note changes

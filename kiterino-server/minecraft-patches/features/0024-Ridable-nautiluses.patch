@@ -1,0 +1,119 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 02:06:16 +0200
+Subject: [PATCH] Ridable nautiluses
+
+Lets Purpur riders (e.g. set via Entity#setRider) steer unsaddled nautiluses with WASD and open their inventory, pausing the brain while ridden.
+
+diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
+index bc43c8633c54b4796855c393989182091b326b85..86ededc9793bc6ceadc938e6bf17673573229360 100644
+--- a/net/minecraft/world/entity/Mob.java
++++ b/net/minecraft/world/entity/Mob.java
+@@ -988,6 +988,15 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+         return this.hasValidEquippableItemForSlot(EquipmentSlot.SADDLE) || hasRider(); // Kiterino - Allow riders to control mobs without a saddle
+     }
+ 
++    // Kiterino start - Ridable nautiluses
++    /**
++     * Checks whether this mob wears a saddle, unlike {@link #isSaddled()} not counting riders
++     */
++    public boolean hasSaddleEquipped() {
++        return this.hasValidEquippableItemForSlot(EquipmentSlot.SADDLE);
++    }
++    // Kiterino end - Ridable nautiluses
++
+     public boolean isWearingBodyArmor() {
+         return this.hasValidEquippableItemForSlot(EquipmentSlot.BODY);
+     }
+diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+index b81fafedc2c6ff0e3eff12cee9c35f4a83b8682d..515d5394fe2dad5a7fb59a8f94beb135024c3ef2 100644
+--- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
++++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
+@@ -89,7 +89,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+ 
+     protected AbstractNautilus(final EntityType<? extends AbstractNautilus> type, final Level level) {
+         super(type, level);
+-        this.moveControl = new SmoothSwimmingMoveControl<>(this, 85, 10, 0.011F, 0.0F, true);
++        this.moveControl = new NautilusMoveControl<>(this, 85, 10, 0.011F, 0.0F, true); // Kiterino - Ridable nautiluses
+         this.lookControl = new SmoothSwimmingLookControl(this, 10);
+         this.setPathfindingMalus(PathType.WATER, 0.0F);
+         this.createInventory();
+@@ -173,7 +173,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+ 
+     @Override
+     public @Nullable LivingEntity getControllingPassenger() {
+-        return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger();
++        return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger(); // Kiterino - Ridable nautiluses - riders without a saddle steer server-side, the client doesn't see the nautilus as saddled
+     }
+ 
+     @Override
+@@ -507,7 +507,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+ 
+     @Override
+     public void openCustomInventoryScreen(final Player player) {
+-        if (!this.level().isClientSide() && (!this.isVehicle() || this.hasPassenger(player)) && this.isTame()) {
++        if (!this.level().isClientSide() && (!this.isVehicle() || this.hasPassenger(player)) && (this.isTame() || this.getRider() == player)) { // Kiterino - Ridable nautiluses
+             player.openNautilusInventory(this, this.inventory);
+         }
+     }
+@@ -538,4 +538,36 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+     public boolean requiresCustomPersistence() {
+         return super.requiresCustomPersistence() || this.isTame();
+     }
++
++    // Kiterino start - Ridable nautiluses
++    /**
++     * Checks whether the nautilus is steered by its (Purpur) rider.
++     *
++     * @return whether the nautilus is steered by its rider
++     */
++    public boolean isRiderControlled() {
++        return this.getRider() != null && this.isControllable() && !(this.getControllingPassenger() instanceof Player);
++    }
++
++    private static class NautilusMoveControl<T extends AbstractNautilus> extends SmoothSwimmingMoveControl<T> {
++
++        private final org.purpurmc.purpur.controller.WaterMoveControllerWASD<T> waterController;
++
++        public NautilusMoveControl(final T nautilus, final int maxTurnX, final int maxTurnY, final float inWaterSpeedModifier, final float outsideWaterSpeedModifier, final boolean applyGravity) {
++            super(nautilus, maxTurnX, maxTurnY, inWaterSpeedModifier, outsideWaterSpeedModifier, applyGravity);
++            this.waterController = new org.purpurmc.purpur.controller.WaterMoveControllerWASD<>(nautilus);
++        }
++
++        @Override
++        public void tick() {
++            if (this.mob.isRiderControlled()) {
++                this.waterController.purpurTick(this.mob.getRider());
++                return;
++            }
++
++            super.tick();
++        }
++
++    }
++    // Kiterino end - Ridable nautiluses
+ }
+diff --git a/net/minecraft/world/entity/animal/nautilus/Nautilus.java b/net/minecraft/world/entity/animal/nautilus/Nautilus.java
+index a0c281237355b675997fc0f4445ff2bd103cc649..b7c94771f4811da81e652b007848ccfc73dd1b00 100644
+--- a/net/minecraft/world/entity/animal/nautilus/Nautilus.java
++++ b/net/minecraft/world/entity/animal/nautilus/Nautilus.java
+@@ -109,6 +109,7 @@ public class Nautilus extends AbstractNautilus {
+     protected void customServerAiStep(final ServerLevel level) {
+         ProfilerFiller profiler = Profiler.get();
+         profiler.push("nautilusBrain");
++        if (!this.isRiderControlled()) // Kiterino - Ridable nautiluses - only use brain if no rider
+         this.getBrain().tick(level, this);
+         profiler.pop();
+         profiler.push("nautilusActivityUpdate");
+diff --git a/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java b/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
+index 9aed9eb7a7c3b3fb653d6fed5f8d79f7c32b2b94..378c720eb9c9cadd097bd584ee176720a1732893 100644
+--- a/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
++++ b/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
+@@ -102,6 +102,7 @@ public class ZombieNautilus extends AbstractNautilus {
+     protected void customServerAiStep(final ServerLevel level) {
+         ProfilerFiller profiler = Profiler.get();
+         profiler.push("zombieNautilusBrain");
++        if (!this.isRiderControlled()) // Kiterino - Ridable nautiluses - only use brain if no rider
+         this.getBrain().tick(level, this);
+         profiler.pop();
+         profiler.push("zombieNautilusActivityUpdate");

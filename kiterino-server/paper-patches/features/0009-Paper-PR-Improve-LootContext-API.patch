@@ -135,7 +135,7 @@ index 0000000000000000000000000000000000000000..5af7ca5c44e4d422d897b51ad7f97665
 +    }
 +}
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftLootTable.java b/src/main/java/org/bukkit/craftbukkit/CraftLootTable.java
-index f1a616432ea732d5a316113ae19a6e0e1ef3dd17..4355df36f9619b8c77bd145c65598beb8232ea96 100644
+index 6dfa847c7fcc9cbce858128ed08f94243d3f6a08..3a736ff8a5d1290c4dcb9f0ca071463a645330d8 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftLootTable.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftLootTable.java
 @@ -101,7 +101,22 @@ public class CraftLootTable implements org.bukkit.loot.LootTable {
@@ -172,7 +172,7 @@ index f1a616432ea732d5a316113ae19a6e0e1ef3dd17..4355df36f9619b8c77bd145c65598beb
 +                .luck(info.getLuck());
 +        for (final ContextKey<?> nmsParam : io.papermc.paper.loot.PaperLootContextKey.KEY_BI_MAP.keySet()) {
 +            if (info.hasParameter(nmsParam)) {
-+                io.papermc.paper.loot.PaperLootContextKey.applyToApiBuilder(builder, nmsParam, info.getParameter(nmsParam));
++                io.papermc.paper.loot.PaperLootContextKey.applyToApiBuilder(builder, nmsParam, info.getOptional(nmsParam));
 +            }
 +        }
 +        return builder.build();
@@ -180,14 +180,14 @@ index f1a616432ea732d5a316113ae19a6e0e1ef3dd17..4355df36f9619b8c77bd145c65598beb
 +    @Deprecated @io.papermc.paper.annotation.DoNotUse
 +    public static LootContext convertLegacyContext(net.minecraft.world.level.storage.loot.LootContext info) {
 +        // Paper end - Improve LootContext API
-         Vec3 position = info.getOptionalParameter(LootContextParams.ORIGIN);
+         Vec3 position = info.getOptional(LootContextParams.ORIGIN);
          if (position == null) {
-             position = info.getOptionalParameter(LootContextParams.THIS_ENTITY).position(); // Every vanilla context has origin or this_entity, see LootContextParamSets
+             position = info.getOptional(LootContextParams.THIS_ENTITY).position(); // Every vanilla context has origin or this_entity, see LootContextParamSets
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
-index a8e70a6cd486f48528230f24de1244256daae90b..c9854d196de2adb1bedde6885cc1a2f29985db79 100644
+index 7c6e6dbcc8096a2e7c6946041cf45c74edd873c4..79d21a7b917d8bdff71d25a23beccf5bfd1b140c 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
-@@ -240,6 +240,13 @@ public final class CraftBlockStates {
+@@ -239,6 +239,13 @@ public final class CraftBlockStates {
          return CraftBlockStates.getBlockState(null, pos, state, blockEntity);
      }
  
@@ -198,6 +198,6 @@ index a8e70a6cd486f48528230f24de1244256daae90b..c9854d196de2adb1bedde6885cc1a2f2
 +    }
 +    // Paper end - Improve LootContext API
 +
-     // See BlockStateFactory#createBlockState(World, BlockPos, BlockState, BlockEntity)
+     // See BlockStateFactory#createBlockState(World, BlockPos, BlockState, BlockEntity, boolean)
      public static CraftBlockState getBlockState(World world, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, BlockEntity blockEntity) {
-         Material material = CraftBlockType.minecraftToBukkit(state.getBlock());
+         return CraftBlockStates.getBlockState(world, pos, state, blockEntity, true);

@@ -6,7 +6,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Called for:
+ * Called when a side item remains. Sources are:
  * <ul>
  * <li>Recipe leftovers.</li>
  * <li>Wet sponge producing water bucket.</li>

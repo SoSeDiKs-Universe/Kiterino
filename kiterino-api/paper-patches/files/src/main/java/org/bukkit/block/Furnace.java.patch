@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/block/Furnace.java
 +++ b/src/main/java/org/bukkit/block/Furnace.java
-@@ -135,4 +_,16 @@
+@@ -136,4 +_,16 @@
      @NotNull
      @Override
      public FurnaceInventory getSnapshotInventory();

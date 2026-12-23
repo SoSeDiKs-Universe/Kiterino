@@ -6,11 +6,11 @@ Subject: [PATCH] Paper PR - Player standing on position API
 https://github.com/PaperMC/Paper/pull/9298
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index 51403f117ffd667ffe8208b1cb565f541221f892..ea7cc6491e6581118d06927990b679cf943dcbdc 100644
+index fe13c576b390369c50ba35a83e53734a3307cb4a..10bbe29e9676c33952214c182896d3a09c2bfca5 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -1397,6 +1397,20 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
-         return this.getHandleRaw().get(PaperDataComponentType.bukkitToMinecraft(type)) != null;
+@@ -1484,6 +1484,20 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+             .removeIf(entry -> entry.getKey().namespace().equals(nameSpaced.namespace()));
      }
  
 +    // Kiterino start - Paper PR - Player standing on position API

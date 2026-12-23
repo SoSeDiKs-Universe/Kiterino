@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 22 Jun 2024 23:47:13 +0300
+Subject: [PATCH] Add EntityStartUsingItemEvent
+
+
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 39e1172b50a767edd210c60ec6d1f4b1b52dd26a..025a7b0cf4db9b82973af94debd452ef75124244 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -4478,8 +4478,19 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         ItemStack itemStack = this.getItemInHand(hand);
+         if ((!itemStack.isEmpty() && !this.isUsingItem()) || forceUpdate) { // Paper - Prevent consuming the wrong itemstack
+             this.useItem = itemStack;
++            // Kiterino start - Add EntityStartUsingItemEvent
++            int useDuration = itemStack.getUseDuration(this);
++            if (!forceUpdate || !this.isUsingItem()) { // Paper's forced update when completing the use only refreshes the used item, it's not a new use
++                var event = new me.sosedik.kiterino.event.entity.EntityStartUsingItemEvent((org.bukkit.entity.LivingEntity) this.getBukkitEntity(), CraftItemStack.asBukkitMirror(itemStack), useDuration);
++                if (!event.callEvent()) {
++                    stopUsingItem();
++                    return;
++                }
++                useDuration = event.getUseDuration();
++            }
++            // Kiterino end - Add EntityStartUsingItemEvent
+             // Paper start - lag compensate eating
+-            this.useItemRemaining = this.totalEatTimeTicks = itemStack.getUseDuration(this);
++            this.useItemRemaining = this.totalEatTimeTicks = useDuration; // Kiterino - Add EntityStartUsingItemEvent
+             this.eatStartTime = System.nanoTime();
+             // Paper end - lag compensate eating
+             if (!this.level().isClientSide()) {

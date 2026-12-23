@@ -1,0 +1,173 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jake Potrebic <jake.m.potrebic@gmail.com>
+Date: Sat, 26 Feb 2022 16:43:33 -0800
+Subject: [PATCH] Paper PR - Add FillBottleEvents for player and dispenser
+
+https://github.com/PaperMC/Paper/pull/7513
+
+Adds 2 events, PlayerFillBottleEvent and BlockFillBottleEvent. These
+events do not have a common superclass due to needing to extend
+PlayerEvent and BlockEvent respectively.
+
+TODO: Add a common interface between Block and AreaEffectCloud,
+something like BottleSource to add a "source" field to each event to get
+the source of the bottle fill, water block, cauldron, beehive, or
+AreaEffectCloud.
+
+Co-authored-by: Dmitry Sidorov <jonmagon@gmail.com>
+
+diff --git a/net/minecraft/core/cauldron/CauldronInteractions.java b/net/minecraft/core/cauldron/CauldronInteractions.java
+index 80b4905bc7b9c67a0d4355e5de3b3cdb46fcb061..bd6b14ba54fa8d666d82cae6dcb9dbda4f0df164 100644
+--- a/net/minecraft/core/cauldron/CauldronInteractions.java
++++ b/net/minecraft/core/cauldron/CauldronInteractions.java
+@@ -86,13 +86,24 @@ public class CauldronInteractions {
+         );
+         WATER.put(Items.GLASS_BOTTLE, (state, level, pos, player, hand, itemInHand, hitDirection) -> { // Paper - add hitDirection
+             if (!level.isClientSide()) {
++                // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemInHand, PotionContents.createItemStack(Items.POTION, Potions.WATER));
++                if (event.isCancelled()) {
++                    player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                    return InteractionResult.PASS; // PASS to not increment statistics
++                }
++                final ItemStack resultItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getResultItem());
++                if (resultItem.is(itemInHand.getItem())) {
++                    player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                }
++                // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                 // CraftBukkit start
+                 if (!LayeredCauldronBlock.lowerFillLevel(state, level, pos, player, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.BOTTLE_FILL)) {
+                     return InteractionResult.SUCCESS;
+                 }
+                 // CraftBukkit end
+                 Item usedItem = itemInHand.getItem();
+-                player.setItemInHand(hand, ItemUtils.createFilledResult(itemInHand, player, PotionContents.createItemStack(Items.POTION, Potions.WATER)));
++                player.setItemInHand(hand, ItemUtils.createFilledResult(itemInHand, player, resultItem)); // Kiterino - Paper PR - Add FillBottleEvents for player and dispenser
+                 player.awardStat(Stats.USE_CAULDRON);
+                 player.awardStat(Stats.ITEM_USED.get(usedItem));
+                 // LayeredCauldronBlock.lowerFillLevel(state, level, pos); // CraftBukkit
+diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
+index ca046e44445c68f430ac1936b1f6312386cd5569..a351b9b76836f60c7a5cc565ebbd33541b6a85e0 100644
+--- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
++++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
+@@ -473,10 +473,16 @@ public interface DispenseItemBehavior {
+                             return result;
+                         }
+                         // Paper end - Call BlockDispenseEvent
++                        // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                        final io.papermc.paper.event.block.BlockFillBottleEvent bottleEvent = org.bukkit.craftbukkit.event.CraftEventFactory.callBlockFillBottleEvent(level, source.pos(), dispensed, new ItemStack(Items.HONEY_BOTTLE));
++                        if (bottleEvent.isCancelled()) {
++                            return dispensed;
++                        }
++                        // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                         ((BeehiveBlock)state.getBlock())
+                             .releaseBeesAndResetHoneyLevel(level, state, target, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                         this.setSuccess(true);
+-                        return this.takeLiquid(source, dispensed, new ItemStack(Items.HONEY_BOTTLE));
++                        return this.takeLiquid(source, dispensed, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bottleEvent.getResultItem())); // Kiterino - Paper PR - Add FillBottleEvents for player and dispenser
+                     } else if (level.getFluidState(target).is(FluidTags.WATER)) {
+                         // Paper start - Call BlockDispenseEvent
+                         ItemStack result = org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockDispenseEvent(source, target, dispensed, this);
+@@ -484,8 +490,14 @@ public interface DispenseItemBehavior {
+                             return result;
+                         }
+                         // Paper end - Call BlockDispenseEvent
++                        // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                        final io.papermc.paper.event.block.BlockFillBottleEvent bottleEvent = org.bukkit.craftbukkit.event.CraftEventFactory.callBlockFillBottleEvent(level, source.pos(), dispensed, PotionContents.createItemStack(Items.POTION, Potions.WATER));
++                        if (bottleEvent.isCancelled()) {
++                            return dispensed;
++                        }
++                        // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                         this.setSuccess(true);
+-                        return this.takeLiquid(source, dispensed, PotionContents.createItemStack(Items.POTION, Potions.WATER));
++                        return this.takeLiquid(source, dispensed, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bottleEvent.getResultItem())); // Kiterino - Paper PR - Add FillBottleEvents for player and dispenser
+                     } else {
+                         return super.execute(source, dispensed);
+                     }
+diff --git a/net/minecraft/world/item/BottleItem.java b/net/minecraft/world/item/BottleItem.java
+index 83c4c614ccc3a219d4e27d9e17d0fc61ec6e4dd9..528086c0f977d73dd55380ba52d8d3582359cd2b 100644
+--- a/net/minecraft/world/item/BottleItem.java
++++ b/net/minecraft/world/item/BottleItem.java
+@@ -33,6 +33,17 @@ public class BottleItem extends Item {
+         );
+         ItemStack itemStack = player.getItemInHand(hand);
+         if (!clouds.isEmpty()) {
++            // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++            final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemStack, new ItemStack(Items.DRAGON_BREATH));
++            if (event.isCancelled()) {
++                player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                return InteractionResult.PASS;
++            }
++            final ItemStack resultItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getResultItem());
++            if (resultItem.is(itemStack.getItem())) {
++                player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++            }
++            // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+             AreaEffectCloud cloud = clouds.get(0);
+             cloud.setRadius(cloud.getRadius() - 0.5F);
+             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL_DRAGONBREATH, SoundSource.NEUTRAL, 1.0F, 1.0F);
+@@ -41,7 +52,7 @@ public class BottleItem extends Item {
+                 CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(serverPlayer, itemStack, cloud);
+             }
+ 
+-            return InteractionResult.SUCCESS.heldItemTransformedTo(this.turnBottleIntoItem(itemStack, player, new ItemStack(Items.DRAGON_BREATH)));
++            return InteractionResult.SUCCESS.heldItemTransformedTo(this.turnBottleIntoItem(itemStack, player, resultItem)); // Kiterino - Paper PR - Add FillBottleEvents for player and dispenser
+         } else {
+             BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+             if (hitResult.getType() == HitResult.Type.MISS) {
+@@ -55,10 +66,21 @@ public class BottleItem extends Item {
+                 }
+ 
+                 if (level.getFluidState(pos).is(FluidTags.WATER)) {
++                        // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                        final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemStack, PotionContents.createItemStack(Items.POTION, Potions.WATER));
++                        if (event.isCancelled()) {
++                            player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                            return InteractionResult.PASS;
++                        }
++                        final ItemStack resultItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getResultItem());
++                        if (resultItem.is(itemStack.getItem())) {
++                            player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                        }
++                        // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                     level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                     level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+                     return InteractionResult.SUCCESS
+-                        .heldItemTransformedTo(this.turnBottleIntoItem(itemStack, player, PotionContents.createItemStack(Items.POTION, Potions.WATER)));
++                            .heldItemTransformedTo(this.turnBottleIntoItem(itemStack, player, resultItem)); // Kiterino - Paper PR - Add FillBottleEvents for player and dispenser
+                 }
+             }
+ 
+diff --git a/net/minecraft/world/level/block/BeehiveBlock.java b/net/minecraft/world/level/block/BeehiveBlock.java
+index a6d6e4acc5b46f869aa17b743d558e708c185f7e..c381aada0bda27697b0726716151077257b45321 100644
+--- a/net/minecraft/world/level/block/BeehiveBlock.java
++++ b/net/minecraft/world/level/block/BeehiveBlock.java
+@@ -175,12 +175,25 @@ public class BeehiveBlock extends BaseEntityBlock {
+                 hiveEmptied = true;
+                 level.gameEvent(player, GameEvent.SHEAR, pos);
+             } else if (itemStack.is(Items.GLASS_BOTTLE)) {
++                // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                final io.papermc.paper.event.player.PlayerFillBottleEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFillBottleEvent(player, hand, itemStack, new ItemStack(Items.HONEY_BOTTLE));
++                if (event.isCancelled()) {
++                    player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                    return InteractionResult.PASS;
++                }
++                final ItemStack resultItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getResultItem());
++                if (resultItem.is(itemStack.getItem())) {
++                    player.containerMenu.sendAllDataToRemote(); // client expects the itemstack to be used
++                }
++                // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                 itemStack.shrink(1);
+                 level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                 if (itemStack.isEmpty()) {
+-                    player.setItemInHand(hand, new ItemStack(Items.HONEY_BOTTLE));
+-                } else if (!player.getInventory().add(new ItemStack(Items.HONEY_BOTTLE))) {
+-                    player.drop(new ItemStack(Items.HONEY_BOTTLE), false, Prediction.PREDICTED);
++                    // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
++                    player.setItemInHand(hand, resultItem);
++                } else if (!player.getInventory().add(resultItem)) {
++                    player.drop(resultItem, false, Prediction.PREDICTED);
++                    // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser
+                 }
+ 
+                 hiveEmptied = true;

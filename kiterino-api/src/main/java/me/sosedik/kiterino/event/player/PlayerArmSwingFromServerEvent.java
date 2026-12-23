@@ -40,6 +40,8 @@ public class PlayerArmSwingFromServerEvent extends PlayerAnimationEvent implemen
     }
 
     /**
+     * Gets the cancellation state of this event.
+     *
      * @return if cancelled, the hand will not be swung
      */
     @Override

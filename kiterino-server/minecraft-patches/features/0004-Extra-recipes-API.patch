@@ -5,7 +5,7 @@ Subject: [PATCH] Extra recipes API
 
 
 diff --git a/net/minecraft/world/item/crafting/BlastingRecipe.java b/net/minecraft/world/item/crafting/BlastingRecipe.java
-index c09b5fe3fa709129919c93f41b82879bcc464d10..64e40d27185a0351282cb94cd56940c84a5bbc5d 100644
+index c4cc4099c64a14202fb23e1ac5c8698da4a54f0a..2d8159fb030dc8579a140238596aebfc24ff8fa4 100644
 --- a/net/minecraft/world/item/crafting/BlastingRecipe.java
 +++ b/net/minecraft/world/item/crafting/BlastingRecipe.java
 @@ -54,6 +54,7 @@ public class BlastingRecipe extends AbstractCookingRecipe {
@@ -17,7 +17,7 @@ index c09b5fe3fa709129919c93f41b82879bcc464d10..64e40d27185a0351282cb94cd56940c8
          return recipe;
      }
 diff --git a/net/minecraft/world/item/crafting/CampfireCookingRecipe.java b/net/minecraft/world/item/crafting/CampfireCookingRecipe.java
-index a7d8a869cdd47b9c4780eff400e7615396b21f93..9c15f66bbe8fa49ec81835f14eb4059d94420028 100644
+index 8acfc16e9c5cc763fcd9692ba13bd2475ecd6e51..001242337e042662448b8a05086a530bfcbfefaf 100644
 --- a/net/minecraft/world/item/crafting/CampfireCookingRecipe.java
 +++ b/net/minecraft/world/item/crafting/CampfireCookingRecipe.java
 @@ -51,6 +51,7 @@ public class CampfireCookingRecipe extends AbstractCookingRecipe {
@@ -41,7 +41,7 @@ index af19d0ba60f094fc2a6a23ffbef2f9125ae58bc7..f14c5093f499365126d78c4af3e8cc15
          return recipe;
      }
 diff --git a/net/minecraft/world/item/crafting/ShapedRecipe.java b/net/minecraft/world/item/crafting/ShapedRecipe.java
-index 7ebac76135580738e7d115f925ca9a1556b9ba13..85beef8aaea7fb1d4cf192fba05704825a85d27e 100644
+index 4eb6ab091ff19de3925fc08a635764b02c0ffeac..5f847c7b892772d691b2998c6cf6b686ce86f292 100644
 --- a/net/minecraft/world/item/crafting/ShapedRecipe.java
 +++ b/net/minecraft/world/item/crafting/ShapedRecipe.java
 @@ -39,6 +39,7 @@ public class ShapedRecipe extends NormalCraftingRecipe {
@@ -75,7 +75,7 @@ index 7ebac76135580738e7d115f925ca9a1556b9ba13..85beef8aaea7fb1d4cf192fba0570482
          switch (this.pattern.height()) {
              case 1:
 diff --git a/net/minecraft/world/item/crafting/ShapelessRecipe.java b/net/minecraft/world/item/crafting/ShapelessRecipe.java
-index fb7eaa2a9c4b49b494e33ec7066b7850aa581842..fbe4a4b861c14c325b14d05b22b7e89fd68c6a91 100644
+index e48e145a11f1d658878ccb6c8feb7775f3d0aa61..3bea2f36c0d41143c2e896a9202098723d57134b 100644
 --- a/net/minecraft/world/item/crafting/ShapelessRecipe.java
 +++ b/net/minecraft/world/item/crafting/ShapelessRecipe.java
 @@ -38,6 +38,7 @@ public class ShapelessRecipe extends NormalCraftingRecipe {
@@ -128,7 +128,7 @@ index 443ab1e86cb8f551d224f36cd766dd59a8133201..77b8141561d0eb8b810dd06462dc283a
      public SingleItemRecipe(final Recipe.CommonInfo commonInfo, final Ingredient input, final ItemStackTemplate result) {
          this.commonInfo = commonInfo;
 diff --git a/net/minecraft/world/item/crafting/SmeltingRecipe.java b/net/minecraft/world/item/crafting/SmeltingRecipe.java
-index 6608fe9655e3dbe75bb6cedfda37ff7a86699795..732ded89f16b6fd27b0fefb019b82026bbde23ef 100644
+index f691f73b9f5b7db4b67ae20440432dd670ae382b..678923ab766517e66d9f3bfc8e579f684b7bac85 100644
 --- a/net/minecraft/world/item/crafting/SmeltingRecipe.java
 +++ b/net/minecraft/world/item/crafting/SmeltingRecipe.java
 @@ -55,6 +55,7 @@ public class SmeltingRecipe extends AbstractCookingRecipe {
@@ -140,7 +140,7 @@ index 6608fe9655e3dbe75bb6cedfda37ff7a86699795..732ded89f16b6fd27b0fefb019b82026
          return recipe;
      }
 diff --git a/net/minecraft/world/item/crafting/SmokingRecipe.java b/net/minecraft/world/item/crafting/SmokingRecipe.java
-index 40d72718798a577edcfec21dfce43dabdd81bd17..271c8694fd4eb4bf6550913bd3feeb03a186c2fe 100644
+index 9049d1acd7ce9bfbcc6af8ec75e9f2dc419c81c5..26db06dc7168bba90cd6c5f319a791225bd51ee4 100644
 --- a/net/minecraft/world/item/crafting/SmokingRecipe.java
 +++ b/net/minecraft/world/item/crafting/SmokingRecipe.java
 @@ -51,6 +51,7 @@ public class SmokingRecipe extends AbstractCookingRecipe {
@@ -152,18 +152,18 @@ index 40d72718798a577edcfec21dfce43dabdd81bd17..271c8694fd4eb4bf6550913bd3feeb03
          return recipe;
      }
 diff --git a/net/minecraft/world/item/crafting/TransmuteRecipe.java b/net/minecraft/world/item/crafting/TransmuteRecipe.java
-index 6e7292aa9db776f36b6d49024997fc44821a445b..1057bdc03e14f0fffda0d32af505a829fc7b2c6f 100644
+index 15db9ab39acbb533adbedcf849daaa2f42f1ba21..c1227b33530e7e2202d3186e5e9f2fd5d12aab3a 100644
 --- a/net/minecraft/world/item/crafting/TransmuteRecipe.java
 +++ b/net/minecraft/world/item/crafting/TransmuteRecipe.java
-@@ -60,6 +60,7 @@ public class TransmuteRecipe extends NormalCraftingRecipe {
+@@ -62,6 +62,7 @@ public class TransmuteRecipe extends NormalCraftingRecipe {
      private final MinMaxBounds.Ints materialCount;
-     private final ItemStackTemplate result;
+     private final TransmuteResult result;
      private final boolean addMaterialCountToResult;
 +    public boolean special = false; // Kiterino - Extra recipes API
  
      public TransmuteRecipe(
          final Recipe.CommonInfo commonInfo,
-@@ -201,10 +202,21 @@ public class TransmuteRecipe extends NormalCraftingRecipe {
+@@ -213,15 +214,26 @@ public class TransmuteRecipe extends NormalCraftingRecipe {
          return this.materialCount.max().orElse(8);
      }
  
@@ -177,9 +177,14 @@ index 6e7292aa9db776f36b6d49024997fc44821a445b..1057bdc03e14f0fffda0d32af505a829
      // CraftBukkit start
      @Override
      public org.bukkit.inventory.Recipe toBukkitRecipe(org.bukkit.NamespacedKey id) {
--        return new org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe(id, org.bukkit.craftbukkit.inventory.CraftItemType.minecraftToBukkit(this.result.item().value()), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.input), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.material));
+-        return new org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe(
 +        // Kiterino start - Extra recipes API
-+        org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe recipe = new org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe(id, org.bukkit.craftbukkit.inventory.CraftItemType.minecraftToBukkit(this.result.item().value()), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.input), org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.material));
++        org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe recipe = new org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe(
+             id,
+             org.bukkit.craftbukkit.inventory.CraftItemType.minecraftToBukkit(this.result.item().orElseGet(() -> this.input.values.iterator().next()).value()),
+             org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.input),
+             org.bukkit.craftbukkit.inventory.CraftRecipe.toChoice(this.material)
+         );
 +        recipe.setSpecial(isSpecial());
 +        return recipe;
 +        // Kiterino end - Extra recipes API

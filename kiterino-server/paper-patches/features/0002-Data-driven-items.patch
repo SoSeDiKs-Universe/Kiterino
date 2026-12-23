@@ -5,10 +5,10 @@ Subject: [PATCH] Data-driven items
 
 
 diff --git a/src/main/java/io/papermc/paper/registry/PaperRegistries.java b/src/main/java/io/papermc/paper/registry/PaperRegistries.java
-index 17cf4ecbd97bf655a61a476119b7a1a00996aafd..35e60cdb22251b857c0f9c3cfab3f60c48b2c17c 100644
+index 99755383605b7bd625b50c8cb5d8ff145160bcc4..0d13b4da22f5c3e1d0c39412ba0ea86d6e57f732 100644
 --- a/src/main/java/io/papermc/paper/registry/PaperRegistries.java
 +++ b/src/main/java/io/papermc/paper/registry/PaperRegistries.java
-@@ -118,7 +118,7 @@ public final class PaperRegistries {
+@@ -127,7 +127,7 @@ public final class PaperRegistries {
              start(Registries.STRUCTURE_TYPE, RegistryKey.STRUCTURE_TYPE).craft(StructureType.class, CraftStructureType::new).build(),
              start(Registries.MOB_EFFECT, RegistryKey.MOB_EFFECT).craft(PotionEffectType.class, CraftPotionEffectType::new).build(),
              start(Registries.BLOCK, RegistryKey.BLOCK).craft(BlockType.class, CraftBlockType::new).build(),
@@ -18,7 +18,7 @@ index 17cf4ecbd97bf655a61a476119b7a1a00996aafd..35e60cdb22251b857c0f9c3cfab3f60c
              start(Registries.VILLAGER_TYPE, RegistryKey.VILLAGER_TYPE).craft(Villager.Type.class, CraftVillager.CraftType::new).build(),
              start(Registries.MAP_DECORATION_TYPE, RegistryKey.MAP_DECORATION_TYPE).craft(MapCursor.Type.class, CraftMapCursor.CraftType::new).build(),
 diff --git a/src/main/java/io/papermc/paper/registry/data/util/Conversions.java b/src/main/java/io/papermc/paper/registry/data/util/Conversions.java
-index 4625d82e65146a0017619411d5f740a89f4caf17..41f9b61bcd66ed4cf2c03623838d052921417e31 100644
+index 16adfdcc98e9ef6be29a6b327711f2233aa4a44a..e0330cdae4e17e39dc6272b6479fc6803b0e85b7 100644
 --- a/src/main/java/io/papermc/paper/registry/data/util/Conversions.java
 +++ b/src/main/java/io/papermc/paper/registry/data/util/Conversions.java
 @@ -99,4 +99,23 @@ public class Conversions {

@@ -5,10 +5,10 @@ Subject: [PATCH] Rebrand
 
 
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfo.java b/src/main/java/io/papermc/paper/ServerBuildInfo.java
-index 780444eb8eb916ebe09f16092a70919bd99655cc..274e3d5f6b7b40073a94d0c4dee639c1e56fcd66 100644
+index d3b58c479f51b3cf3be04e1f5f08148b97ae8290..8b7388d5677099b0548a81d99af0d626eebb9b8c 100644
 --- a/src/main/java/io/papermc/paper/ServerBuildInfo.java
 +++ b/src/main/java/io/papermc/paper/ServerBuildInfo.java
-@@ -23,6 +23,14 @@ public interface ServerBuildInfo {
+@@ -24,6 +24,14 @@ public interface ServerBuildInfo {
       */
      Key BRAND_PURPUR_ID = Key.key("purpurmc", "purpur");
      // Purpur end

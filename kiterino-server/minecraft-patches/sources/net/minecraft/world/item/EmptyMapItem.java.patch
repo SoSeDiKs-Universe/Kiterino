@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/EmptyMapItem.java
 +++ b/net/minecraft/world/item/EmptyMapItem.java
-@@ -22,6 +_,11 @@
+@@ -23,6 +_,11 @@
              player.awardStat(Stats.ITEM_USED.get(this));
              serverLevel.playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0F, 1.0F);
              ItemStack map = MapItem.create(serverLevel, player.getBlockX(), player.getBlockZ(), (byte)0, true, false);
@@ -10,5 +10,5 @@
 +                tag.put("kiterino", kiterinoTag);
 +            }); // Kiterino end - Render Nether (ceiling) maps at dynamic height
              // Paper start - PlayerMapFilledEvent
-             io.papermc.paper.event.player.PlayerMapFilledEvent event = new io.papermc.paper.event.player.PlayerMapFilledEvent((org.bukkit.entity.Player) player.getBukkitEntity(), emptyMap, org.bukkit.craftbukkit.inventory.CraftItemStack.asCraftMirror(map));
+             io.papermc.paper.event.player.PlayerMapFilledEvent event = new io.papermc.paper.event.player.PlayerMapFilledEvent((org.bukkit.entity.Player) player.getBukkitEntity(), emptyMap, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(map));
              event.callEvent();

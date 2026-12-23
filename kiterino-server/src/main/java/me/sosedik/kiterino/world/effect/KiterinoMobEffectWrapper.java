@@ -43,12 +43,12 @@ public class KiterinoMobEffectWrapper extends MobEffect {
 
     @Override
     public boolean applyEffectTick(ServerLevel world, LivingEntity entity, int amplifier) {
-        return this.mobEffect.applyEffectTick(entity.getBukkitLivingEntity(), amplifier);
+        return this.mobEffect.applyEffectTick((org.bukkit.entity.LivingEntity) entity.getBukkitEntity(), amplifier);
     }
 
     @Override
     public void applyInstantaneousEffect(ServerLevel world, @Nullable Entity source, @Nullable Entity attacker, LivingEntity target, int amplifier, double proximity) {
-        this.mobEffect.applyInstantaneousEffect(source == null ? null : source.getBukkitEntity(), attacker == null ? null : attacker.getBukkitEntity(), target.getBukkitLivingEntity(), amplifier, proximity);
+        this.mobEffect.applyInstantaneousEffect(source == null ? null : source.getBukkitEntity(), attacker == null ? null : attacker.getBukkitEntity(), (org.bukkit.entity.LivingEntity) target.getBukkitEntity(), amplifier, proximity);
     }
 
     @Override
@@ -58,24 +58,24 @@ public class KiterinoMobEffectWrapper extends MobEffect {
 
     @Override
     public void onEffectStarted(LivingEntity entity, int amplifier) {
-        this.mobEffect.onEffectStarted(entity.getBukkitLivingEntity(), amplifier);
+        this.mobEffect.onEffectStarted((org.bukkit.entity.LivingEntity) entity.getBukkitEntity(), amplifier);
     }
 
     @Override
     public void onEffectAdded(LivingEntity entity, int amplifier) {
-        this.mobEffect.onEffectAdded(entity.getBukkitLivingEntity(), amplifier);
+        this.mobEffect.onEffectAdded((org.bukkit.entity.LivingEntity) entity.getBukkitEntity(), amplifier);
     }
 
     @Override
     public void onMobRemoved(ServerLevel world, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
         if (reason == Entity.RemovalReason.KILLED) {
-            this.mobEffect.onMobKilled(entity.getBukkitLivingEntity(), amplifier);
+            this.mobEffect.onMobKilled((org.bukkit.entity.LivingEntity) entity.getBukkitEntity(), amplifier);
         }
     }
 
     @Override
     public void onMobHurt(ServerLevel world, LivingEntity entity, int amplifier, DamageSource source, float amount) {
-        this.mobEffect.onMobHurt(entity.getBukkitLivingEntity(), amplifier, new CraftDamageSource(source), amount);
+        this.mobEffect.onMobHurt((org.bukkit.entity.LivingEntity) entity.getBukkitEntity(), amplifier, new CraftDamageSource(source), amount);
     }
 
     @Override

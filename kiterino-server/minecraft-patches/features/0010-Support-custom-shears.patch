@@ -1,0 +1,206 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Tue, 29 Apr 2025 02:18:02 +0300
+Subject: [PATCH] Support custom shears
+
+
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index d0f90c151060448b0c6ffe55c0c58ffd41b35757..1180f9f9f7e5d34315bfacf8690153086b5c96f2 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -1860,7 +1860,7 @@ public class ServerGamePacketListenerImpl
+ 
+     // Purpur start - Dont run with scissors!
+     public boolean isScissors(ItemStack stack) {
+-        if (!stack.is(Items.SHEARS)) return false;
++        if (!(stack.getItem() instanceof net.minecraft.world.item.ShearsItem)) return false; // Kiterino - Support custom shears
+ 
+         Identifier itemModelReference = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+         if (itemModelReference != null && itemModelReference.equals(this.player.level().purpurConfig.dontRunWithScissorsItemModelReference)) return true;
+diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
+index 5d137f1ec1f8e394f29dd2c126f5556a7d0fc851..fdd45737eecf3b078c5d67ed513312d9b1578aa7 100644
+--- a/net/minecraft/world/entity/Entity.java
++++ b/net/minecraft/world/entity/Entity.java
+@@ -3347,11 +3347,11 @@ public abstract class Entity
+         }
+ 
+         ItemStack heldItem = player.getItemInHand(hand);
+-        if (heldItem.is(Items.SHEARS) && this.shearOffAllLeashConnections(player, hand)) { // Paper - PlayerUnleashEntityEvent - pass used hand
++        if (heldItem.getItem() instanceof net.minecraft.world.item.ShearsItem && this.shearOffAllLeashConnections(player, hand)) { // Paper - PlayerUnleashEntityEvent - pass used hand // Kiterino - Support custom shears
+             heldItem.hurtAndBreak(1, player, hand);
+             return InteractionResult.SUCCESS;
+         } else if (this instanceof Mob target
+-            && heldItem.is(Items.SHEARS)
++            && heldItem.getItem() instanceof net.minecraft.world.item.ShearsItem // Kiterino - Support custom shears
+             && target.canShearEquipment(player)
+             && !player.isSecondaryUseActive()
+             && target.attemptToShearEquipment(player, hand, heldItem)) {
+diff --git a/net/minecraft/world/entity/animal/cow/MushroomCow.java b/net/minecraft/world/entity/animal/cow/MushroomCow.java
+index be5425c9f48413e8b3c4fd805e0156436ca87c60..226fe48929d8c6ec074b01681b0fb365de33c05e 100644
+--- a/net/minecraft/world/entity/animal/cow/MushroomCow.java
++++ b/net/minecraft/world/entity/animal/cow/MushroomCow.java
+@@ -185,7 +185,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
+ 
+             this.playSound(milkSound, 1.0F, 1.0F);
+             return InteractionResult.SUCCESS;
+-        } else if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
++        } else if (itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem && this.readyForShearing()) { // Kiterino - Support custom shears
+             if (this.level() instanceof ServerLevel level) {
+                 // Paper start - call PlayerShearEntityEvent
+                 java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
+diff --git a/net/minecraft/world/entity/animal/golem/CopperGolem.java b/net/minecraft/world/entity/animal/golem/CopperGolem.java
+index a1efa57441a3390b3606db92ad722a86d61e4768..df8235f810cc845bbca744105be9786bba5de59e 100644
+--- a/net/minecraft/world/entity/animal/golem/CopperGolem.java
++++ b/net/minecraft/world/entity/animal/golem/CopperGolem.java
+@@ -276,7 +276,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
+         }
+ 
+         Level level = this.level();
+-        if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
++        if (itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem && this.readyForShearing()) { // Kiterino - Support custom shears
+             if (level instanceof ServerLevel serverLevel) {
+                 // Paper start - call PlayerShearEntityEvent
+                 java.util.List<ItemStack> drops = this.generateDefaultDrops(serverLevel, itemStack);
+diff --git a/net/minecraft/world/entity/animal/golem/SnowGolem.java b/net/minecraft/world/entity/animal/golem/SnowGolem.java
+index ed1f6122c8a4d25fea174aefac3db5351241237e..c189c077c787dc90942a5b3fea6737e22890934f 100644
+--- a/net/minecraft/world/entity/animal/golem/SnowGolem.java
++++ b/net/minecraft/world/entity/animal/golem/SnowGolem.java
+@@ -189,7 +189,7 @@ public class SnowGolem extends AbstractGolem implements RangedAttackMob, Shearab
+     @Override
+     protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+         ItemStack itemStack = player.getItemInHand(hand);
+-        if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
++        if (itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem && this.readyForShearing()) { // Kiterino - Support custom shears
+             if (this.level() instanceof ServerLevel level) {
+                 // Paper start - call PlayerShearEntityEvent
+                 java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
+diff --git a/net/minecraft/world/entity/animal/sheep/Sheep.java b/net/minecraft/world/entity/animal/sheep/Sheep.java
+index c062cff71a6d2ecc5bf9492715a6c9947b5129ea..7b40c6fa832f9a6963f1ed328ae19346f8a08524 100644
+--- a/net/minecraft/world/entity/animal/sheep/Sheep.java
++++ b/net/minecraft/world/entity/animal/sheep/Sheep.java
+@@ -210,7 +210,7 @@ public class Sheep extends Animal implements Shearable {
+     @Override
+     public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+         ItemStack itemStack = player.getItemInHand(hand);
+-        if (itemStack.is(Items.SHEARS)) {
++        if (itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem) { // Kiterino - Support custom shears
+             if (this.level() instanceof ServerLevel level && this.readyForShearing()) {
+                 // Paper start - call PlayerShearEntityEvent
+                 java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
+diff --git a/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java b/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java
+index ab44beed7767ebe73053df2b6ddd3b2f2fb391b6..a4ee3b76288f5fb548be51c0d886b9d706b5f0d0 100644
+--- a/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java
++++ b/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java
+@@ -77,7 +77,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
+             return InteractionResult.SUCCESS;
+         }
+ 
+-        if (player.getItemInHand(hand).is(Items.SHEARS)) {
++        if (player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.ShearsItem) { // Kiterino - Support custom shears
+             InteractionResult result = super.interact(player, hand, location);
+             if (result instanceof InteractionResult.Success success && success.wasItemInteraction()) {
+                 return result;
+diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
+index 352ac8a25e291dbe9bbb6bfaa5ad9c76801367d0..2d5fdabf81146bcbbe744bb3c1bcf02b07b5caca 100644
+--- a/net/minecraft/world/entity/item/PrimedTnt.java
++++ b/net/minecraft/world/entity/item/PrimedTnt.java
+@@ -261,7 +261,8 @@ public class PrimedTnt extends Entity implements TraceableEntity {
+         if (world instanceof ServerLevel serverWorld && level().purpurConfig.shearsCanDefuseTnt) {
+             final net.minecraft.world.item.ItemStack inHand = player.getItemInHand(hand);
+ 
+-            if (!inHand.is(net.minecraft.world.item.Items.SHEARS) || !player.getBukkitEntity().hasPermission("purpur.tnt.defuse") ||
++            if (!(inHand.getItem() instanceof net.minecraft.world.item.ShearsItem) || // Kiterino - Support custom shears
++                    !player.getBukkitEntity().hasPermission("purpur.tnt.defuse") ||
+                     serverWorld.getRandom().nextFloat() > serverWorld.purpurConfig.shearsCanDefuseTntChance) return net.minecraft.world.InteractionResult.PASS;
+ 
+             net.minecraft.world.entity.item.ItemEntity tntItem = new net.minecraft.world.entity.item.ItemEntity(serverWorld, getX(), getY(), getZ(),
+diff --git a/net/minecraft/world/entity/monster/cubemob/SulfurCube.java b/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
+index e34de449f0133ab371c630cb2e8c5266ae5ffe50..e81806a06dfa673fd07e9b2144d0f74d66cd6c01 100644
+--- a/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
++++ b/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
+@@ -540,7 +540,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
+             }
+ 
+             if (!this.canExplode() || !heldItem.is(Items.FLINT_AND_STEEL) && !heldItem.is(Items.FIRE_CHARGE)) {
+-                if (heldItem.is(Items.SHEARS) && this.readyForShearing()) {
++                if (heldItem.getItem() instanceof net.minecraft.world.item.ShearsItem && this.readyForShearing()) { // Kiterino - Support custom shears
+                     if (this.level() instanceof ServerLevel level) {
+                         ItemStack itemStackToShear = this.getItemBySlot(EquipmentSlot.BODY);
+                         // Paper start - call PlayerShearEntityEvent
+diff --git a/net/minecraft/world/entity/monster/skeleton/Bogged.java b/net/minecraft/world/entity/monster/skeleton/Bogged.java
+index cece76ba9a5c58cc811af1fec415f8e7cd81b3b3..b62119b937831e1157fdacbe04a43964ef5c6fd4 100644
+--- a/net/minecraft/world/entity/monster/skeleton/Bogged.java
++++ b/net/minecraft/world/entity/monster/skeleton/Bogged.java
+@@ -102,7 +102,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
+     @Override
+     protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+         ItemStack itemStack = player.getItemInHand(hand);
+-        if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
++        if (itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem && this.readyForShearing()) { // Kiterino - Support custom shears
+             if (this.level() instanceof ServerLevel level) {
+                 // Paper start - call PlayerShearEntityEvent
+                 java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
+diff --git a/net/minecraft/world/level/block/BeehiveBlock.java b/net/minecraft/world/level/block/BeehiveBlock.java
+index c381aada0bda27697b0726716151077257b45321..400913fd636d264bad8e3d2a5a315331d961172d 100644
+--- a/net/minecraft/world/level/block/BeehiveBlock.java
++++ b/net/minecraft/world/level/block/BeehiveBlock.java
+@@ -156,7 +156,7 @@ public class BeehiveBlock extends BaseEntityBlock {
+         boolean hiveEmptied = false;
+         if (honeyLevel >= 5) {
+             Item item = itemStack.getItem();
+-            if (level instanceof ServerLevel serverLevel && itemStack.is(Items.SHEARS)) {
++            if (level instanceof ServerLevel serverLevel && itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem) { // Kiterino - Support custom shears
+                 // Paper start - Add PlayerShearBlockEvent
+                 List<org.bukkit.inventory.ItemStack> drops = new java.util.ArrayList<>();
+                 dropFromBlockInteractLootTable(
+diff --git a/net/minecraft/world/level/block/DispenserBlock.java b/net/minecraft/world/level/block/DispenserBlock.java
+index f777b67e0d90c1bb25c3aeef8e5b1710ab8ac96e..bf140efcf9f492c497404b2c992b680c43b7d839 100644
+--- a/net/minecraft/world/level/block/DispenserBlock.java
++++ b/net/minecraft/world/level/block/DispenserBlock.java
+@@ -112,6 +112,11 @@ public class DispenserBlock extends BaseEntityBlock {
+         }
+ 
+         DispenseItemBehavior behavior = DISPENSER_REGISTRY.get(itemStack.getItem());
++        // Kiterino start - Support custom shears
++        if (behavior == null && itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem) {
++            behavior = DISPENSER_REGISTRY.get(net.minecraft.world.item.Items.SHEARS);
++        }
++        // Kiterino end - Support custom shears
+         return behavior != null ? behavior : getDefaultDispenseMethod(itemStack);
+     }
+ 
+diff --git a/net/minecraft/world/level/block/PumpkinBlock.java b/net/minecraft/world/level/block/PumpkinBlock.java
+index 19ebbb507817aeb8a61004a6cae36d19330de44e..fd41048b3f43919cc8f169b1934dd37f30853d3d 100644
+--- a/net/minecraft/world/level/block/PumpkinBlock.java
++++ b/net/minecraft/world/level/block/PumpkinBlock.java
+@@ -35,7 +35,7 @@ public class PumpkinBlock extends Block {
+         final InteractionHand hand,
+         final BlockHitResult hitResult
+     ) {
+-        if (!itemStack.is(Items.SHEARS)) {
++        if (!(itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem)) { // Kiterino - Support custom shears
+             return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
+         } else if (level instanceof ServerLevel serverLevel) {
+             Direction clickedDirection = hitResult.getDirection();
+@@ -75,7 +75,7 @@ public class PumpkinBlock extends Block {
+             level.setBlock(pos, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, direction), Block.UPDATE_ALL_IMMEDIATE);
+             itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+             level.gameEvent(player, GameEvent.SHEAR, pos);
+-            player.awardStat(Stats.ITEM_USED.get(Items.SHEARS));
++            player.awardStat(Stats.ITEM_USED.get(itemStack.getItem())); // Kiterino - Support custom shears
+             return InteractionResult.SUCCESS;
+         } else {
+             return InteractionResult.SUCCESS;
+diff --git a/net/minecraft/world/level/block/TripWireBlock.java b/net/minecraft/world/level/block/TripWireBlock.java
+index 51c5b039e5c4da0273077fe405ab1c3c377ceb23..2459d705788ec557f096cd5b2cfc3fb495d87cee 100644
+--- a/net/minecraft/world/level/block/TripWireBlock.java
++++ b/net/minecraft/world/level/block/TripWireBlock.java
+@@ -107,7 +107,7 @@ public class TripWireBlock extends Block {
+     @Override
+     public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+         if (io.papermc.paper.configuration.GlobalConfiguration.get().blockUpdates.disableTripwireUpdates) return state; // Paper - prevent disarming tripwires
+-        if (!level.isClientSide() && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
++        if (!level.isClientSide() && !player.getMainHandItem().isEmpty() && player.getMainHandItem().getItem() instanceof net.minecraft.world.item.ShearsItem) { // Kiterino - Support custom shears
+             level.setBlock(pos, state.setValue(DISARMED, true), Block.UPDATE_NONE);
+             level.gameEvent(player, GameEvent.SHEAR, pos);
+         }

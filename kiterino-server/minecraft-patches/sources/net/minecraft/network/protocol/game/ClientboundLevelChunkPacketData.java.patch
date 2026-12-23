@@ -1,6 +1,6 @@
 --- a/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
 +++ b/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
-@@ -62,6 +_,11 @@
+@@ -82,6 +_,11 @@
          int totalTileEntities = 0; // Paper - Handle oversized block entities in chunks
  
          for (Entry<BlockPos, BlockEntity> entry : levelChunk.getBlockEntities().entrySet()) {

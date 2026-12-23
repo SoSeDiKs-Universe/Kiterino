@@ -1,0 +1,209 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sun, 16 Nov 2025 23:45:31 +0200
+Subject: [PATCH] Extra bucketable mobs
+
+
+diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
+index 893301a6ac77ec422c957eb4cf67be66f9084c98..b821ad6c9e1d5f16da4cb1a53bebaf005cbdd70c 100644
+--- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
++++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
+@@ -205,7 +205,8 @@ public interface DispenseItemBehavior {
+                 boolean willEmptyContentsSolidBucketItem = bucket instanceof net.minecraft.world.item.SolidBucketItem && level.isInWorldBounds(target) && state.isAir();
+                 /* Taken from BucketItem#emptyContents */
+                 boolean willEmptyBucketItem = bucket instanceof final net.minecraft.world.item.BucketItem bucketItem && bucketItem.getContent() instanceof net.minecraft.world.level.material.FlowingFluid && (state.isAir() || state.canBeReplaced(bucketItem.getContent()) || (state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlockContainer liquidBlockContainer && liquidBlockContainer.canPlaceLiquid(null, level, target, state, bucketItem.getContent())));
+-                if (willEmptyContentsSolidBucketItem || willEmptyBucketItem) {
++                boolean willPlaceCustomMob = bucket instanceof net.minecraft.world.item.MobBucketItem bucketItem && bucketItem.getContent() == net.minecraft.world.level.material.Fluids.EMPTY; // Kiterino - Extra bucketable mobs
++                if (willEmptyContentsSolidBucketItem || willEmptyBucketItem || willPlaceCustomMob) { // Kiterino - Extra bucketable mobs
+                 // Paper end - correctly check if the bucket place will succeed
+                     org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
+                     org.bukkit.inventory.ItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(dispensed.copyWithCount(1)); // Paper - single item in event
+@@ -249,6 +250,7 @@ public interface DispenseItemBehavior {
+                 }
+             }
+         };
++        net.minecraft.world.item.MobBucketItem.BUCKET_DISPENSE_BEHAVIOR = filledBucketBehavior; // Kiterino - Extra bucketable mobs
+         DispenserBlock.registerBehavior(Items.LAVA_BUCKET, filledBucketBehavior);
+         DispenserBlock.registerBehavior(Items.WATER_BUCKET, filledBucketBehavior);
+         DispenserBlock.registerBehavior(Items.POWDER_SNOW_BUCKET, filledBucketBehavior);
+diff --git a/net/minecraft/world/entity/Bucketable.java b/net/minecraft/world/entity/Bucketable.java
+index f88d8791c3deb1ec0e022e4b422c7d73da8f1893..cdae36faccb3c2eb013c3f7ff5dd882a8c1fe817 100644
+--- a/net/minecraft/world/entity/Bucketable.java
++++ b/net/minecraft/world/entity/Bucketable.java
+@@ -28,6 +28,30 @@ public interface Bucketable {
+ 
+     SoundEvent getPickupSound();
+ 
++    // Kiterino start - Extra bucketable mobs
++    default net.minecraft.world.item.Item getPickBucket() {
++        return Items.WATER_BUCKET;
++    }
++
++    default boolean canPickup(LivingEntity entity) {
++        return true;
++    }
++
++    default void saveToBucketTag(LivingEntity entity, ItemStack stack) {
++        saveToBucketTag(stack);
++    }
++
++    default void loadFromBucketTag(LivingEntity entity, CompoundTag tag) {
++        loadFromBucketTag(tag);
++    }
++
++    default void setFromBucket(LivingEntity entity, boolean fromBucket) {
++        if (entity instanceof Bucketable bucketable) {
++            bucketable.setFromBucket(fromBucket);
++        }
++    }
++    // Kiterino end - Extra bucketable mobs
++
+     @Deprecated
+     static void saveDefaultDataToBucketTag(final Mob entity, final ItemStack bucket) {
+         bucket.copyFrom(DataComponents.CUSTOM_NAME, entity);
+@@ -75,15 +99,37 @@ public interface Bucketable {
+         tag.getFloat("Health").ifPresent(entity::setHealth);
+     }
+ 
+-    static <T extends LivingEntity & Bucketable> Optional<InteractionResult> bucketMobPickup(
++    static <T extends LivingEntity> Optional<InteractionResult> bucketMobPickup( // Kiterino - Extra bucketable mobs
+         final Player player, final InteractionHand hand, final T pickupEntity
+     ) {
+         ItemStack itemStack = player.getItemInHand(hand);
+-        if (pickupEntity.canBePickedUpWithBucket(itemStack) && pickupEntity.isAlive()) {
++        // Kiterino start - Extra bucketable mobs
++        java.util.List<Bucketable> bucketables = net.minecraft.world.item.MobBucketItem.EXTRA_BUCKETABLE_RULES.get(pickupEntity.getType());
++        if (bucketables == null) {
++            if (pickupEntity instanceof Bucketable bucketable) {
++                return bucketMobPickup(player, itemStack, hand, pickupEntity, bucketable);
++            }
++            return Optional.empty();
++        }
++        for (Bucketable bucketable : bucketables) {
++            Optional<InteractionResult> result = bucketMobPickup(player, itemStack, hand, pickupEntity, bucketable);
++            if (result.isPresent()) {
++                return result;
++            }
++        }
++        if (pickupEntity instanceof Bucketable bucketable) { // No rule matched, so fall back to the mob's own bucketing
++            return bucketMobPickup(player, itemStack, hand, pickupEntity, bucketable);
++        }
++        return Optional.empty();
++    }
++
++    static <T extends LivingEntity> Optional<InteractionResult> bucketMobPickup(Player player, ItemStack itemStack, InteractionHand hand, T pickupEntity, Bucketable bucketable) {
++        // Kiterino end - Extra bucketable mobs
++        if (bucketable.canBePickedUpWithBucket(itemStack) && pickupEntity.isAlive() && bucketable.canPickup(pickupEntity)) { // Kiterino - Extra bucketable mobs
+             // CraftBukkit start
+             // pickupEntity.playSound(pickupEntity.getPickupSound(), 1.0F, 1.0F); // CraftBukkit - moved down
+-            ItemStack bucket = pickupEntity.getBucketItemStack();
+-            pickupEntity.saveToBucketTag(bucket);
++            ItemStack bucket = bucketable.getBucketItemStack(); // Kiterino - Extra bucketable mobs
++            bucketable.saveToBucketTag(pickupEntity, bucket); // Kiterino - Extra bucketable mobs
+             org.bukkit.event.player.PlayerBucketEntityEvent playerBucketFishEvent = org.bukkit.craftbukkit.event.CraftEventFactory.callPlayerFishBucketEvent(pickupEntity, player, itemStack, bucket, hand);
+             bucket = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(playerBucketFishEvent.getEntityBucket());
+             if (playerBucketFishEvent.isCancelled()) {
+@@ -97,7 +143,7 @@ public interface Bucketable {
+                 pickupEntity.resendPossiblyDesyncedEntityData((ServerPlayer) player); // Paper
+                 return Optional.of(InteractionResult.FAIL);
+             }
+-            pickupEntity.playSound(pickupEntity.getPickupSound(), 1.0F, 1.0F);
++            pickupEntity.playSound(bucketable.getPickupSound(), 1.0F, 1.0F); // Kiterino - Extra bucketable mobs
+             // CraftBukkit end
+             ItemStack result = ItemUtils.createFilledResult(itemStack, player, bucket, false);
+             player.setItemInHand(hand, result);
+@@ -118,6 +164,6 @@ public interface Bucketable {
+     }
+ 
+     default boolean canBePickedUpWithBucket(final ItemStack itemStack) {
+-        return itemStack.getItem() == Items.WATER_BUCKET;
++        return itemStack.getItem() == this.getPickBucket(); // Kiterino - Extra bucketable mobs
+     }
+ }
+diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
+index 23253c4d14974d3c04415fd2cbb725dea80fbfbf..bc43c8633c54b4796855c393989182091b326b85 100644
+--- a/net/minecraft/world/entity/Mob.java
++++ b/net/minecraft/world/entity/Mob.java
+@@ -1388,6 +1388,12 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+     }
+ 
+     protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
++        // Kiterino start - Extra bucketable mobs // TODO Client sends block interact after, which auto releases the mob; currently worked around in a plugin
++        // Optional<InteractionResult> result = net.minecraft.world.entity.animal.Bucketable.bucketMobPickup(player, hand, this);
++        // if (result.isPresent()) {
++        //     return result.get();
++        // }
++        // Kiterino end - Extra bucketable mobs
+         return tryRide(player, hand); // Purpur - Ridables
+     }
+ 
+diff --git a/net/minecraft/world/item/BucketItem.java b/net/minecraft/world/item/BucketItem.java
+index ced15bceb2a55db33c3ec0a90af90aa1923624bc..92afcbc281b956ba6e0db108830cf3b82aa4eda7 100644
+--- a/net/minecraft/world/item/BucketItem.java
++++ b/net/minecraft/world/item/BucketItem.java
+@@ -66,11 +66,12 @@ public class BucketItem extends Item implements DispensibleContainerItem {
+                     CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, placePos, itemStack);
+                 }
+ 
++                player.swing(hand, itemStack.getInteractAnimation(), true); // Kiterino - Extra bucketable mobs
+                 player.awardStat(Stats.ITEM_USED.get(this));
+                 ItemStack emptyResult = ItemUtils.createFilledResult(itemStack, player, getEmptySuccessItem(itemStack, player));
+                 return InteractionResult.SUCCESS.heldItemTransformedTo(emptyResult);
+             } else {
+-                if (this.content == Fluids.EMPTY) {
++                if (this.content == Fluids.EMPTY && !(this instanceof MobBucketItem)) { // Kiterino - Extra bucketable mobs
+                     BlockState blockState = level.getBlockState(pos);
+                     if (blockState.getBlock() instanceof BucketPickup bucketPickupBlock) {
+                         // CraftBukkit start
+diff --git a/net/minecraft/world/item/MobBucketItem.java b/net/minecraft/world/item/MobBucketItem.java
+index 85baba30fc1ec169eda549ce76fe454084f4323c..fddfbc44f9ca3de37ae36589efd1c1ba47a7c307 100644
+--- a/net/minecraft/world/item/MobBucketItem.java
++++ b/net/minecraft/world/item/MobBucketItem.java
+@@ -21,6 +21,14 @@ import net.minecraft.world.phys.BlockHitResult;
+ import org.jspecify.annotations.Nullable;
+ 
+ public class MobBucketItem extends BucketItem {
++    // Kiterino start - Extra bucketable mobs
++    public static net.minecraft.core.dispenser.DispenseItemBehavior BUCKET_DISPENSE_BEHAVIOR;
++    public static final java.util.Map<EntityType<? extends Mob>, java.util.List<Bucketable>> EXTRA_BUCKETABLE_RULES = new java.util.HashMap<>();
++    public MobBucketItem bucketable(Bucketable bucketable) {
++        EXTRA_BUCKETABLE_RULES.computeIfAbsent(this.type, k -> new java.util.ArrayList<>()).add(bucketable);
++        return this;
++    }
++    // Kiterino end - Extra bucketable mobs
+     private final EntityType<? extends Mob> type;
+     private final SoundEvent emptySound;
+ 
+@@ -45,10 +53,29 @@ public class MobBucketItem extends BucketItem {
+ 
+     private void spawn(final ServerLevel level, final ItemStack itemStack, final BlockPos spawnPos) {
+         Mob mob = this.type.create(level, EntityType.createDefaultStackConfig(level, itemStack, null), spawnPos, EntitySpawnReason.BUCKET, true, false);
+-        if (mob instanceof Bucketable bucketable) {
++        // Kiterino start - Extra bucketable mobs
++        Bucketable bucketable = null;
++        java.util.List<Bucketable> bucketables = EXTRA_BUCKETABLE_RULES.get(this.type);
++        if (bucketables != null) {
++            for (Bucketable b : bucketables) {
++                if (b.getBucketItemStack().is(itemStack.getItem())) {
++                    bucketable = b;
++                    break;
++                }
++            }
++        }
++        if (bucketable == null && mob instanceof Bucketable b) {
++            bucketable = b;
++        }
++        if (bucketable != null) {
++            // Kiterino end - Extra bucketable mobs
+             CustomData entityData = itemStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
+-            bucketable.loadFromBucketTag(entityData.copyTag());
+-            bucketable.setFromBucket(true);
++            // Kiterino start - Extra bucketable mobs
++            if (mob != null) { // Rules are shared objects, so the data has to go onto the mob itself
++                bucketable.loadFromBucketTag(mob, entityData.copyTag());
++                bucketable.setFromBucket(mob, true);
++            }
++            // Kiterino end - Extra bucketable mobs
+         }
+ 
+         if (mob != null) {

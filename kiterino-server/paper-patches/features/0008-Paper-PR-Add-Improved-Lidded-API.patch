@@ -99,7 +99,7 @@ index 0000000000000000000000000000000000000000..edd7f3ff362e62a50afc55a2f217ddc7
 +	}
 +}
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBarrel.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBarrel.java
-index 7aa0cf0f2abdaae5fbf0264ed3342ad0a4e2a8a1..c87e6961a77d5632995c61fcd39f4398b366bd5c 100644
+index 9a8051ab9463c919e1aa0ad85d9c448ddd9b6853..7ab05188f78e2107b9861a6538b9b2f3d8d19223 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBarrel.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBarrel.java
 @@ -10,7 +10,7 @@ import org.bukkit.block.Barrel;
@@ -109,8 +109,8 @@ index 7aa0cf0f2abdaae5fbf0264ed3342ad0a4e2a8a1..c87e6961a77d5632995c61fcd39f4398
 -public class CraftBarrel extends CraftLootable<BarrelBlockEntity> implements Barrel {
 +public class CraftBarrel extends CraftLootable<BarrelBlockEntity> implements Barrel, io.papermc.paper.block.PaperLidded { // Kiterino - Paper PR - Add Improved Lidded Api
  
-     public CraftBarrel(World world, BarrelBlockEntity blockEntity) {
-         super(world, blockEntity);
+     public CraftBarrel(World world, BarrelBlockEntity blockEntity, boolean useSnapshot) {
+         super(world, blockEntity, useSnapshot);
 @@ -34,32 +34,56 @@ public class CraftBarrel extends CraftLootable<BarrelBlockEntity> implements Bar
          return new CraftInventory(this.getBlockEntity());
      }
@@ -196,7 +196,7 @@ index 7aa0cf0f2abdaae5fbf0264ed3342ad0a4e2a8a1..c87e6961a77d5632995c61fcd39f4398
 -    // Paper end - More Lidded Block API
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java b/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java
-index 904cfffdded1201cc9565919836cdbbf22915839..f118e1ecf470a56bff5fe2ed4f86c7c24456fb99 100644
+index 7a5dbab2a9794b71c7cf8764982ef5b9cab2313d..f95bdf1579690ea69890c0b4ec6bbba27b7c8594 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java
 @@ -17,7 +17,7 @@ import org.bukkit.craftbukkit.inventory.CraftInventory;
@@ -206,8 +206,8 @@ index 904cfffdded1201cc9565919836cdbbf22915839..f118e1ecf470a56bff5fe2ed4f86c7c2
 -public class CraftChest extends CraftLootable<ChestBlockEntity> implements Chest {
 +public class CraftChest extends CraftLootable<ChestBlockEntity> implements Chest, io.papermc.paper.block.PaperLidded { // Kiterino - Paper PR - Add Improved Lidded Api
  
-     public CraftChest(World world, ChestBlockEntity blockEntity) {
-         super(world, blockEntity);
+     public CraftChest(World world, ChestBlockEntity blockEntity, boolean useSnapshot) {
+         super(world, blockEntity, useSnapshot);
 @@ -59,36 +59,57 @@ public class CraftChest extends CraftLootable<ChestBlockEntity> implements Chest
          return inventory;
      }
@@ -285,7 +285,7 @@ index 904cfffdded1201cc9565919836cdbbf22915839..f118e1ecf470a56bff5fe2ed4f86c7c2
      @Override
      public boolean isBlocked() {
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java b/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java
-index 2a9243e416bb75f8e942b08a7d3d22bd6ba4df47..8e118d27adfbc056a477ec5305e31031d46a0609 100644
+index 5fd8d267818a464a4c3d564895d621e0f6e76d9c..ebdca15a7749f6827e5fc90a6b3566a9e876abd2 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java
 @@ -7,7 +7,7 @@ import org.bukkit.Location;
@@ -295,8 +295,8 @@ index 2a9243e416bb75f8e942b08a7d3d22bd6ba4df47..8e118d27adfbc056a477ec5305e31031
 -public class CraftEnderChest extends CraftBlockEntityState<EnderChestBlockEntity> implements EnderChest {
 +public class CraftEnderChest extends CraftBlockEntityState<EnderChestBlockEntity> implements EnderChest, io.papermc.paper.block.PaperLidded { // Kiterino - Paper PR - Add Improved Lidded Api
  
-     public CraftEnderChest(World world, EnderChestBlockEntity blockEntity) {
-         super(world, blockEntity);
+     public CraftEnderChest(World world, EnderChestBlockEntity blockEntity, boolean useSnapshot) {
+         super(world, blockEntity, useSnapshot);
 @@ -17,36 +17,57 @@ public class CraftEnderChest extends CraftBlockEntityState<EnderChestBlockEntity
          super(state, location);
      }
@@ -374,7 +374,7 @@ index 2a9243e416bb75f8e942b08a7d3d22bd6ba4df47..8e118d27adfbc056a477ec5305e31031
      @Override
      public boolean isBlocked() {
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftShulkerBox.java b/src/main/java/org/bukkit/craftbukkit/block/CraftShulkerBox.java
-index 2e46d8831e86d0674c5ea57d79aa8a5e94a1de54..169af3afe892ada06652f8eaf0baeb6c78487748 100644
+index 1ae64fa6fabc1cc05d565c8184d7ad0ddef05f94..9f1180483b1adf81ea8b3ae794f8910a3319b764 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftShulkerBox.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftShulkerBox.java
 @@ -11,7 +11,7 @@ import org.bukkit.block.ShulkerBox;
@@ -384,8 +384,8 @@ index 2e46d8831e86d0674c5ea57d79aa8a5e94a1de54..169af3afe892ada06652f8eaf0baeb6c
 -public class CraftShulkerBox extends CraftLootable<ShulkerBoxBlockEntity> implements ShulkerBox {
 +public class CraftShulkerBox extends CraftLootable<ShulkerBoxBlockEntity> implements ShulkerBox, io.papermc.paper.block.PaperLidded { // Kiterino - Paper PR - Add Improved Lidded Api
  
-     public CraftShulkerBox(World world, ShulkerBoxBlockEntity blockEntity) {
-         super(world, blockEntity);
+     public CraftShulkerBox(World world, ShulkerBoxBlockEntity blockEntity, boolean useSnapshot) {
+         super(world, blockEntity, useSnapshot);
 @@ -43,41 +43,64 @@ public class CraftShulkerBox extends CraftLootable<ShulkerBoxBlockEntity> implem
      }
  
@@ -474,10 +474,10 @@ index 2e46d8831e86d0674c5ea57d79aa8a5e94a1de54..169af3afe892ada06652f8eaf0baeb6c
 +
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index a6935d5c4b07886dbcf44c535d38327aab76407e..28052416291ddf72cbe4f6fcb0e02999a137a607 100644
+index 00d4f0c1e2b61365caf21c9630aefa7fc3ae84bf..696a4b9a742e0e4ec113b3ee57bed5443534a525 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -2454,4 +2454,22 @@ public class CraftEventFactory {
+@@ -2540,4 +2540,22 @@ public class CraftEventFactory {
          return event;
      }
      // Kiterino end - Paper PR - Add FillBottleEvents for player and dispenser

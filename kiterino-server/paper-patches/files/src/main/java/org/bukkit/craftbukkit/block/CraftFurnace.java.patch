@@ -1,9 +1,9 @@
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftFurnace.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftFurnace.java
 @@ -136,4 +_,22 @@
+             }
          });
      }
-     // Paper end
 +
 +    // Kiterino start - Drop stored experience API for furnaces
 +    @Override

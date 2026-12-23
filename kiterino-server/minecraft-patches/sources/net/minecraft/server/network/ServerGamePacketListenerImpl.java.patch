@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2124,7 +_,7 @@
+@@ -2183,7 +_,7 @@
  
                          this.player.gameMode.capturedBlockEntity = false;
                          BlockEntity blockEntity = this.player.level().getBlockEntity(pos);
@@ -9,7 +9,7 @@
                              this.player.connection.send(blockEntity.getUpdatePacket());
                          }
                      }
-@@ -3452,7 +_,7 @@
+@@ -3522,7 +_,7 @@
                          this.player.containerMenu.setRemoteSlotUnsafe(e.getIntKey(), e.getValue());
                      }
  

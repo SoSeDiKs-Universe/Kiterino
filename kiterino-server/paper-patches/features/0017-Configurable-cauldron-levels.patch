@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 20:38:19 +0200
+Subject: [PATCH] Configurable cauldron levels
+
+Cauldron levels in bucket and fill bottle events, levelled lava cauldron block data.
+
+diff --git a/src/generated/java/org/bukkit/craftbukkit/block/impl/CraftLayeredCauldron.java b/src/generated/java/org/bukkit/craftbukkit/block/impl/CraftLayeredCauldron.java
+index 7e82d65c20ef05623f63b0597960148eb6c06d29..6c3e14c2f6fe76dac801e2b627ac2a85d9f2e270 100644
+--- a/src/generated/java/org/bukkit/craftbukkit/block/impl/CraftLayeredCauldron.java
++++ b/src/generated/java/org/bukkit/craftbukkit/block/impl/CraftLayeredCauldron.java
+@@ -34,6 +34,9 @@ public class CraftLayeredCauldron extends CraftBlockData implements Levelled {
+ 
+     @Override
+     public int getMaximumLevel() {
+-        return LEVEL.max;
++        // Kiterino start - Configurable cauldron levels
++        me.sosedik.kiterino.world.block.CauldronLevels.Settings settings = me.sosedik.kiterino.world.block.CauldronLevels.of(this.getState());
++        return settings == null ? LEVEL.max : settings.maxLevel();
++        // Kiterino end - Configurable cauldron levels
+     }
+ }
+diff --git a/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java b/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
+index 52b107bb5702593a26d0316296c5ba33c2e414f9..7df62bd23ea28de2255d91cbdfcf7c71c791fe9e 100644
+--- a/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
++++ b/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
+@@ -329,6 +329,7 @@ public class CraftBlockData implements BlockData {
+         register(net.minecraft.world.level.block.LadderBlock.class, org.bukkit.craftbukkit.block.impl.CraftLadder::new);
+         register(net.minecraft.world.level.block.LanternBlock.class, org.bukkit.craftbukkit.block.impl.CraftLantern::new);
+         register(net.minecraft.world.level.block.LayeredCauldronBlock.class, org.bukkit.craftbukkit.block.impl.CraftLayeredCauldron::new);
++        register(net.minecraft.world.level.block.LavaCauldronBlock.class, me.sosedik.kiterino.world.block.CraftLavaCauldron::new); // Kiterino - Configurable cauldron levels
+         register(net.minecraft.world.level.block.LeafLitterBlock.class, org.bukkit.craftbukkit.block.impl.CraftLeafLitter::new);
+         register(net.minecraft.world.level.block.LeavesBlock.class, org.bukkit.craftbukkit.block.impl.CraftLeaves::new);
+         register(net.minecraft.world.level.block.LecternBlock.class, org.bukkit.craftbukkit.block.impl.CraftLectern::new);
+diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
+index 101218667a87699a5b60be2c289777fca1cd2b1f..eb18b33b4c2b7daecd6b5575ac6e74a99c49b5a5 100644
+--- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
++++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
+@@ -584,7 +584,13 @@ public class CraftEventFactory {
+     }
+ 
+     public static PlayerBucketEmptyEvent callPlayerBucketEmptyEvent(Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack itemInHand, InteractionHand hand) {
+-        return (PlayerBucketEmptyEvent) getPlayerBucketEvent(false, level, player, changed, clicked, clickedFace, itemInHand, new ItemStack(Items.BUCKET), hand); // Kiterino - Expose bucket in bucket events
++        // Kiterino start - Configurable cauldron levels
++        return callPlayerBucketEmptyEvent(level, player, changed, clicked, clickedFace, itemInHand, hand, 0);
++    }
++
++    public static PlayerBucketEmptyEvent callPlayerBucketEmptyEvent(Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack itemInHand, InteractionHand hand, int cauldronLevels) {
++        // Kiterino end - Configurable cauldron levels
++        return (PlayerBucketEmptyEvent) getPlayerBucketEvent(false, level, player, changed, clicked, clickedFace, itemInHand, new ItemStack(Items.BUCKET), hand, cauldronLevels); // Kiterino - Expose bucket in bucket events // Kiterino - Configurable cauldron levels
+     }
+ 
+     public static PlayerBucketFillEvent callPlayerBucketFillEvent(Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack itemInHand, net.minecraft.world.item.Item bucket, InteractionHand hand) {
+@@ -593,10 +599,16 @@ public class CraftEventFactory {
+     }
+     public static PlayerBucketFillEvent callPlayerBucketFillEvent(Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack itemInHand, ItemStack bucket, InteractionHand hand) {
+         // Kiterino end - Expose bucket in bucket events
+-        return (PlayerBucketFillEvent) getPlayerBucketEvent(true, level, player, clicked, changed, clickedFace, itemInHand, bucket, hand);
++        return (PlayerBucketFillEvent) getPlayerBucketEvent(true, level, player, clicked, changed, clickedFace, itemInHand, bucket, hand, 0); // Kiterino - Configurable cauldron levels
++    }
++
++    // Kiterino start - Configurable cauldron levels
++    public static PlayerBucketFillEvent callPlayerBucketFillEvent(Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack itemInHand, net.minecraft.world.item.Item bucket, InteractionHand hand, int cauldronLevels) {
++        return (PlayerBucketFillEvent) getPlayerBucketEvent(true, level, player, clicked, changed, clickedFace, itemInHand, new ItemStack(bucket), hand, cauldronLevels);
+     }
++    // Kiterino end - Configurable cauldron levels
+ 
+-    private static PlayerEvent getPlayerBucketEvent(boolean isFilling, Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack bucket, ItemStack resultingItem, InteractionHand hand) { // Kiterino - Expose bucket in bucket events
++    private static PlayerEvent getPlayerBucketEvent(boolean isFilling, Level level, net.minecraft.world.entity.player.Player player, BlockPos changed, BlockPos clicked, Direction clickedFace, ItemStack bucket, ItemStack resultingItem, InteractionHand hand, int cauldronLevels) { // Kiterino - Expose bucket in bucket events // Kiterino - Configurable cauldron levels - add cauldronLevels
+         Player cplayer = (Player) player.getBukkitEntity();
+         // CraftItemStack itemInHand = CraftItemStack.asNewCraftStack(item); // Kiterino - Expose bucket in bucket events
+         // Material bucketItem = CraftItemType.minecraftToBukkit(bucket.getItem()); // Kiterino - Expose bucket in bucket events
+@@ -614,6 +626,7 @@ public class CraftEventFactory {
+             event = new PlayerBucketEmptyEvent(cplayer, block, clickedBlock, blockFace, CraftItemStack.asBukkitCopy(bucket), CraftItemStack.asBukkitCopy(resultingItem), handSlot); // Kiterino - Expose bucket in bucket events
+             ((PlayerBucketEmptyEvent) event).setCancelled(!canBuild(level, cplayer, changed.getX(), changed.getZ()));
+         }
++        ((org.bukkit.event.player.PlayerBucketEvent) event).setCauldronLevels(cauldronLevels); // Kiterino - Configurable cauldron levels
+ 
+         event.callEvent();
+ 
+@@ -2550,7 +2563,14 @@ public class CraftEventFactory {
+ 
+     // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
+     public static io.papermc.paper.event.player.PlayerFillBottleEvent callPlayerFillBottleEvent(net.minecraft.world.entity.player.Player player, InteractionHand hand, ItemStack glassBottle, ItemStack resultItem) {
++        // Kiterino start - Configurable cauldron levels
++        return callPlayerFillBottleEvent(player, hand, glassBottle, resultItem, 0);
++    }
++
++    public static io.papermc.paper.event.player.PlayerFillBottleEvent callPlayerFillBottleEvent(net.minecraft.world.entity.player.Player player, InteractionHand hand, ItemStack glassBottle, ItemStack resultItem, int cauldronLevels) {
++        // Kiterino end - Configurable cauldron levels
+         final io.papermc.paper.event.player.PlayerFillBottleEvent event = new io.papermc.paper.event.player.PlayerFillBottleEvent(((org.bukkit.entity.Player) player.getBukkitEntity()), org.bukkit.craftbukkit.CraftEquipmentSlot.getHand(hand), CraftItemStack.asBukkitCopy(glassBottle), CraftItemStack.asBukkitMirror(resultItem));
++        event.setCauldronLevels(cauldronLevels); // Kiterino - Configurable cauldron levels
+         event.callEvent();
+         return event;
+     }

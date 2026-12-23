@@ -6,12 +6,12 @@ Subject: [PATCH] Paper PR - Player standing on position API
 https://github.com/PaperMC/Paper/pull/9298
 
 diff --git a/src/main/java/org/bukkit/entity/Entity.java b/src/main/java/org/bukkit/entity/Entity.java
-index 7a0e6822da5c912373aed3c0cbb3998d749025d2..2e7cb400259253e4c0b338a50e91235763a8e447 100644
+index 2aa0346a2d55d4db50abacfbc3892922edaf942d..af8eb44bd22b3eaa900789767367e985adc8130e 100644
 --- a/src/main/java/org/bukkit/entity/Entity.java
 +++ b/src/main/java/org/bukkit/entity/Entity.java
-@@ -1361,6 +1361,33 @@ public interface Entity extends Metadatable, CommandSender, Nameable, Persistent
-     void broadcastHurtAnimation(@NotNull java.util.Collection<Player> players);
-     // Paper end - broadcast hurt animation
+@@ -1475,6 +1475,33 @@ public interface Entity extends Metadatable, CommandSender, Nameable, Persistent
+      */
+     void removeAdditionalAlliedRule(@NotNull Namespaced namespaced);
  
 +    // Paper start - Player standing on position API
 +    /**

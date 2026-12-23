@@ -1,14 +1,14 @@
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
-@@ -723,6 +_,7 @@
+@@ -820,6 +_,7 @@
              .requiresCorrectToolForDrops()
              .strength(4.0F)
-             .pushReaction(PushReaction.DESTROY)
+             .pushReaction(PushReaction.POPPED)
 +            .ignitedByLava() // Kiterino - Flammable cobwebs
      );
      public static final Block SHORT_GRASS = register(
          BlockItemIds.SHORT_GRASS,
-@@ -3082,7 +_,9 @@
+@@ -3242,7 +_,9 @@
      );
      public static final Block PACKED_ICE = register(
          BlockItemIds.PACKED_ICE,
@@ -18,25 +18,26 @@
      );
      public static final Block SUNFLOWER = register(
          BlockItemIds.SUNFLOWER,
-@@ -5545,12 +_,12 @@
+@@ -5488,12 +_,12 @@
      public static final Block PINK_PETALS = register(
          BlockItemIds.PINK_PETALS,
-         FlowerBedBlock::new,
--        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
-+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY) // Kiterino - Replaceable petals
+         p -> new FlowerBedBlock(p, 3),
+-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED)
++        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED) // Kiterino - Replaceable petals
      );
      public static final Block WILDFLOWERS = register(
          BlockItemIds.WILDFLOWERS,
-         FlowerBedBlock::new,
--        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
-+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY) // Kiterino - Replaceable petals
+         p -> new FlowerBedBlock(p, 3),
+-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED)
++        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED) // Kiterino - Replaceable petals
      );
      public static final Block LEAF_LITTER = register(
          BlockItemIds.LEAF_LITTER,
-@@ -6016,5 +_,6 @@
-         // Make sure this stays as a method reference, else the synthetic lambda method makes this blow up
-         statesToInit.parallelStream().forEach(BlockBehaviour.BlockStateBase::initCache);
-         // Paper end - Perf: Optimize block state cache initialization
-+        me.sosedik.kiterino.world.block.KiterinoBlockStateIdMapper.lastVanillaBlockStateId = Block.BLOCK_STATE_REGISTRY.size() - 1; // Kiterino - Data-driven blocks
+@@ -5957,6 +_,7 @@
+             // Make sure this stays as a method reference, else the synthetic lambda method makes this blow up
+             statesToInit.parallelStream().forEach(BlockBehaviour.BlockStateBase::initCache);
+             // Paper end - Perf: Optimize block state cache initialization
++            me.sosedik.kiterino.world.block.KiterinoBlockStateIdMapper.lastVanillaBlockStateId = Block.BLOCK_STATE_REGISTRY.size() - 1; // Kiterino - Data-driven blocks
+         });
      }
  }

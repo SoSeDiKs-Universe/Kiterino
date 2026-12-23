@@ -9,7 +9,7 @@
  import net.minecraft.resources.ResourceKey;
  import net.minecraft.tags.BlockTags;
  import net.minecraft.world.entity.ambient.Bat;
-@@ -1198,6 +_,16 @@
+@@ -1236,6 +_,16 @@
      private static EntityType.EntityFactory<ChestRaft> chestRaftFactory(final Supplier<Item> dropItem) {
          return (entityType, level) -> new ChestRaft(entityType, level, dropItem);
      }

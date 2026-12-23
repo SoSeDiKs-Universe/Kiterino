@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/attribute/BedRule.java
 +++ b/net/minecraft/world/attribute/BedRule.java
-@@ -51,7 +_,7 @@
+@@ -55,7 +_,7 @@
          public boolean test(final Level level) {
              return switch (this) {
                  case ALWAYS -> true;

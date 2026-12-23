@@ -63,6 +63,8 @@ public class PlayerRemoveItemFromBundleEvent extends PlayerInteractBundleEvent i
     }
 
     /**
+     * Gets the cancellation state of this event.
+     *
      * @return if cancelled, the item won't be removed from the bundle
      */
     @Override

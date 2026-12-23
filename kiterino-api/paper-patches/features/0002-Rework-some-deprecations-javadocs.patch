@@ -5,10 +5,10 @@ Subject: [PATCH] Rework some deprecations/javadocs
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index edba00d2f0fc061d12f64a80cc14c9008baca9d7..22fb213856657bc0e4028d48f4962b4bf16610f1 100644
+index c29b591c459ff620557fb034340b3a0faef90090..e156474f1496f1da82af2c83a1b692650eed11b1 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2642,7 +2642,7 @@ public final class Bukkit {
+@@ -2720,7 +2720,7 @@ public final class Bukkit {
       * @return the unsafe values instance
       * @see UnsafeValues
       */
@@ -49,10 +49,10 @@ index 39cc2b9dd517dee19f09b7839a92b1119077369a..ee0efaa5ce2663ea4b0e90548e089d91
  
      Material toLegacy(Material material);
 diff --git a/src/main/java/org/bukkit/entity/Player.java b/src/main/java/org/bukkit/entity/Player.java
-index f8d82ee4c61e35b687814de28083cd18628279f1..2d37cd7e47dc64246f7bb83eb7b7d72dfee973cc 100644
+index 56d01398e0d56cab8ea81cc8cb2814337b8a3ab8..8e8ceb0b2ff8d33b667e0615e69603375adc1603 100644
 --- a/src/main/java/org/bukkit/entity/Player.java
 +++ b/src/main/java/org/bukkit/entity/Player.java
-@@ -3409,9 +3409,9 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
+@@ -3447,9 +3447,9 @@ public interface Player extends HumanEntity, Conversable, OfflinePlayer, PluginM
       * they wish.
       *
       * @return the player's locale

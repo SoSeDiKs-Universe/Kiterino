@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Wed, 19 Nov 2025 00:14:30 +0200
+Subject: [PATCH] Add SideItemRemainEvent
+
+
+diff --git a/net/minecraft/world/item/crafting/CraftingRecipe.java b/net/minecraft/world/item/crafting/CraftingRecipe.java
+index 6fbcac0adbc452482a40341fcf94c4d63666bdab..49a4df074b0b7c6904e898e587b505aee96d0294 100644
+--- a/net/minecraft/world/item/crafting/CraftingRecipe.java
++++ b/net/minecraft/world/item/crafting/CraftingRecipe.java
+@@ -29,7 +29,11 @@ public interface CraftingRecipe extends Recipe<CraftingInput> {
+         for (int slot = 0; slot < result.size(); slot++) {
+             Item item = input.getItem(slot).getItem();
+             ItemStackTemplate remainder = item.getCraftingRemainder();
+-            result.set(slot, remainder != null ? remainder.create() : ItemStack.EMPTY);
++            // Kiterino start - Add SideItemRemainEvent
++            var event = new me.sosedik.kiterino.event.item.SideItemRemainEvent(me.sosedik.kiterino.event.item.SideItemRemainEvent.Reason.CRAFTING_REMAINDER, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(input.getItem(slot)), remainder == null ? org.bukkit.inventory.ItemStack.empty() : org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(remainder.create()));
++            event.callEvent();
++            result.set(slot, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getRemainder()));
++            // Kiterino end - Add SideItemRemainEvent
+         }
+ 
+         return result;
+diff --git a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
+index 67e849e00e4d5b7e80c32aa9a2bc64a7dc11072a..5b383d2328d1bf98d323c0acea5e951aa37ace00 100644
+--- a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
+@@ -386,7 +386,14 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
+         // CraftBukkit end
+ 
+         if (inputItemStack.is(Items.WET_SPONGE) && !items.get(1).isEmpty() && items.get(1).is(Items.BUCKET)) {
+-            items.set(1, new ItemStack(Items.WATER_BUCKET));
++            // Kiterino start - Add SideItemRemainEvent
++            var event = new me.sosedik.kiterino.event.item.SideItemRemainEvent(me.sosedik.kiterino.event.item.SideItemRemainEvent.Reason.WET_SPONGE, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(items.get(1)), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(new ItemStack(Items.WATER_BUCKET)));
++            event.callEvent();
++            var bukkitItem = event.getRemainder();
++            if (!bukkitItem.isEmpty()) {
++                items.set(1, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bukkitItem));
++            }
++            // Kiterino end - Add SideItemRemainEvent
+         }
+ 
+         inputItemStack.shrink(1);

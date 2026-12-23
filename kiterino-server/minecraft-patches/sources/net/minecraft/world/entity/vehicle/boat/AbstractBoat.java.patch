@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
 +++ b/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
-@@ -769,12 +_,35 @@
+@@ -805,12 +_,35 @@
          this.lastYd = this.getDeltaMovement().y;
          if (!this.isPassenger()) {
              if (onGround) {

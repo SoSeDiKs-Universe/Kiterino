@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerPlayerGameMode.java
 +++ b/net/minecraft/server/level/ServerPlayerGameMode.java
-@@ -99,6 +_,11 @@
+@@ -106,6 +_,11 @@
      protected void setGameModeForPlayer(final GameType gameModeForPlayer, final @Nullable GameType previousGameModeForPlayer) {
          this.previousGameModeForPlayer = previousGameModeForPlayer;
          this.gameModeForPlayer = gameModeForPlayer;
@@ -12,7 +12,7 @@
          Abilities abilities = this.player.getAbilities();
          gameModeForPlayer.updatePlayerAbilities(abilities);
      }
-@@ -362,7 +_,7 @@
+@@ -393,7 +_,7 @@
                  // Block entity data is not reset by the block acks, send after destroy prediction
                  if (!this.captureSentBlockEntities) {
                      BlockEntity blockEntity = this.level.getBlockEntity(pos);

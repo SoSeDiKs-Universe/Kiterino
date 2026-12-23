@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/item/MapItem.java
 +++ b/net/minecraft/world/item/MapItem.java
-@@ -81,9 +_,10 @@
+@@ -93,9 +_,10 @@
              int playerImgX = Mth.floor(player.getX() - centerX) / scale + 64;
              int playerImgY = Mth.floor(player.getZ() - centerZ) / scale + 64;
              int radius = 128 / scale;
@@ -10,9 +10,9 @@
              }
 +            final int ceilingRenderHeight = level.kiterinoConfig.renderNetherMapsAtDynamicHeight && level.dimensionType().hasCeiling() ? getRenderHeight(player2, data) : 0; // Kiterino - Render Nether (ceiling) maps at dynamic height
  
-             MapItemSavedData.HoldingPlayer holdingPlayer = data.getHoldingPlayer(player2);
-             holdingPlayer.step++;
-@@ -109,7 +_,7 @@
+             MapItemSavedData.HoldingPlayer holdingPlayer = data.carriedByPlayers.get(player2); // Paper - Rework map holder tracking - do not create a holder without a reason
+             if (holdingPlayer == null) return; // Paper - Rework map holder tracking
+@@ -122,7 +_,7 @@
                              if (chunk != null && !chunk.isEmpty()) { // Paper - Maps shouldn't load chunks
                                  int waterDepth = 0;
                                  double averageAreaHeight = 0.0;
@@ -21,7 +21,7 @@
                                      int ceilingNoise = averagingAreaMinX + averagingAreaMinZ * 231871;
                                      ceilingNoise = ceilingNoise * ceilingNoise * 31287121 + ceilingNoise * 11;
                                      if ((ceilingNoise >> 20 & 1) == 0) {
-@@ -123,7 +_,7 @@
+@@ -136,7 +_,7 @@
                                      for (int averagingAreaDeltaX = 0; averagingAreaDeltaX < scale; averagingAreaDeltaX++) {
                                          for (int averagingAreaDeltaZ = 0; averagingAreaDeltaZ < scale; averagingAreaDeltaZ++) {
                                              blockPos.set(averagingAreaMinX + averagingAreaDeltaX, 0, averagingAreaMinZ + averagingAreaDeltaZ);
@@ -30,7 +30,7 @@
                                              BlockState state;
                                              if (columnY <= level.getMinY()) {
                                                  state = Blocks.BEDROCK.defaultBlockState();
-@@ -189,6 +_,28 @@
+@@ -202,6 +_,28 @@
              }
          }
      }

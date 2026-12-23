@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Wed, 22 Oct 2025 14:53:13 +0300
+Subject: [PATCH] Correctly handle insta break destroy progress
+
+
+diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
+index 8f715a27bdfe22d8b894e3062bf4dbeabe30465d..59fe634524740cadc95206a9677b06fa2650516e 100644
+--- a/net/minecraft/world/level/block/state/BlockBehaviour.java
++++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
+@@ -353,6 +353,11 @@ public abstract class BlockBehaviour implements FeatureElement {
+ 
+     protected float getDestroyProgress(final BlockState state, final Player player, final BlockGetter level, final BlockPos pos) {
+         float destroySpeed = state.getDestroySpeed(level, pos);
++        // Kiterino start - Correctly handle insta break destroy progress
++        if (destroySpeed == 0F) {
++            return player.getDestroySpeed(state) > 0F ? 1F : 0F;
++        }
++        // Kiterino end - Correctly handle insta break destroy progress
+         if (destroySpeed == -1.0F) {
+             return 0.0F;
+         }

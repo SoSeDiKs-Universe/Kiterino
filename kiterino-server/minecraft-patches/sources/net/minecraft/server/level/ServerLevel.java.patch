@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -847,8 +_,8 @@
+@@ -857,8 +_,8 @@
                  // Paper end - per-world time
              }
  

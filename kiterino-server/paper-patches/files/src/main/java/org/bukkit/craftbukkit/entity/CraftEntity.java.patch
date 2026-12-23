@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -432,8 +_,20 @@
+@@ -444,8 +_,20 @@
      }
  
      @Override
@@ -23,7 +23,7 @@
      }
  
      @Override
-@@ -1407,4 +_,41 @@
+@@ -1494,4 +_,41 @@
          return !getHandle().dismountsUnderwater();
      }
      // Purpur end - Ridables

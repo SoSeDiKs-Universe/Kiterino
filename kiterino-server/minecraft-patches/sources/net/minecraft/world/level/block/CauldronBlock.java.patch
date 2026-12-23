@@ -1,15 +1,15 @@
 --- a/net/minecraft/world/level/block/CauldronBlock.java
 +++ b/net/minecraft/world/level/block/CauldronBlock.java
-@@ -11,7 +_,7 @@
+@@ -10,7 +_,7 @@
  import net.minecraft.world.level.material.Fluid;
  import net.minecraft.world.level.material.Fluids;
  
 -public class CauldronBlock extends AbstractCauldronBlock {
 +public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockContainer { // Kiterino - Cauldrons can consume liquids
-     public static final MapCodec<CauldronBlock> CODEC = simpleCodec(CauldronBlock::new);
      private static final float RAIN_FILL_CHANCE = 0.05F;
      private static final float POWDER_SNOW_FILL_CHANCE = 0.1F;
-@@ -84,4 +_,38 @@
+ 
+@@ -77,4 +_,38 @@
              level.levelEvent(LevelEvent.SOUND_DRIP_LAVA_INTO_CAULDRON, pos, 0);
          }
      }

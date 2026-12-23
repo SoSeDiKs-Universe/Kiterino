@@ -41,6 +41,8 @@ public class PlayerEmptyBundleEvent extends PlayerInteractBundleEvent implements
     }
 
     /**
+     * Gets the cancellation state of this event.
+     *
      * @return if cancelled, the bundle won't drop its contents
      */
     @Override

@@ -6,10 +6,10 @@ Subject: [PATCH] Paper PR - Fire ServerListPingEvent for secondary motd send
 https://github.com/PaperMC/Paper/pull/8074
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index de96599769a32cbdf2e185715cef87c70ff01628..b22fd5bca0372b845cf266c8617ee2bee23e4369 100644
+index 1374c6af4a1580cadc9f7b54ca19e646dfaebef0..befc9920f9092fc178d3a91c73fbc42b4c9b7997 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -216,10 +216,15 @@ public abstract class PlayerList {
+@@ -218,10 +218,15 @@ public abstract class PlayerList {
          component.withStyle(ChatFormatting.YELLOW);
          Component joinMessage = component; // Paper - Adventure
          playerConnection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());

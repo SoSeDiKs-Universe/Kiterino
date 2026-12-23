@@ -1,12 +1,12 @@
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -974,10 +_,20 @@
+@@ -975,10 +_,20 @@
                          }
                          // CraftBukkit end
                          iterator.remove();
 +                        // Kiterino start - Expand custom mob effects API
 +                        if (effect.getEffect().value() instanceof me.sosedik.kiterino.world.effect.KiterinoMobEffectWrapper wrapper) {
-+                            wrapper.getWrapper().onEffectExpired(getBukkitLivingEntity(), effect.getAmplifier());
++                            wrapper.getWrapper().onEffectExpired((org.bukkit.entity.LivingEntity) this.getBukkitEntity(), effect.getAmplifier());
 +                        }
 +                        // Kiterino end - Expand custom mob effects API
                          this.onEffectsRemoved(List.of(effect));
@@ -21,19 +21,19 @@
                  }
              } catch (ConcurrentModificationException var6) {
              }
-@@ -1352,6 +_,11 @@
+@@ -1348,6 +_,11 @@
                          serverPlayer.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), effect.getEffect()));
                      }
                  }
 +                // Kiterino start - Expand custom mob effects API
 +                if (effect.getEffect().value() instanceof me.sosedik.kiterino.world.effect.KiterinoMobEffectWrapper wrapper) {
-+                    wrapper.getWrapper().onEffectRemoved(getBukkitLivingEntity(), effect.getAmplifier());
++                    wrapper.getWrapper().onEffectRemoved((org.bukkit.entity.LivingEntity) this.getBukkitEntity(), effect.getAmplifier());
 +                }
 +                // Kiterino end - Expand custom mob effects API
              }
  
              this.refreshDirtyAttributes();
-@@ -1599,10 +_,26 @@
+@@ -1612,10 +_,26 @@
                  serverPlayer.awardStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(damageBlocked * 10.0F));
              }
          }
@@ -60,7 +60,7 @@
  
          return success;
      }
-@@ -2433,6 +_,18 @@
+@@ -2450,6 +_,18 @@
                  } else if (damageSource.getEntity() instanceof ServerPlayer) {
                      ((ServerPlayer)damageSource.getEntity()).awardStat(Stats.DAMAGE_DEALT_RESISTED, Math.round(damageResisted * 10.0F));
                  }
@@ -79,7 +79,7 @@
              }
          }
  
-@@ -2552,6 +_,18 @@
+@@ -2569,6 +_,18 @@
                      } else if (source.getEntity() instanceof ServerPlayer) {
                          ((ServerPlayer)source.getEntity()).awardStat(Stats.DAMAGE_DEALT_RESISTED, Math.round(damageResisted * 10.0F));
                      }
@@ -98,7 +98,7 @@
                  }
              }
  
-@@ -2587,10 +_,20 @@
+@@ -2604,10 +_,20 @@
              if (absorbedDamage > 0.0F && absorbedDamage < 3.4028235E37F && this instanceof Player player) {
                  player.awardStat(Stats.DAMAGE_ABSORBED, Math.round(absorbedDamage * 10.0F));
              }
@@ -119,7 +119,7 @@
  
              // CraftBukkit start
              if (dmg > 0.0F || !human) {
-@@ -2601,6 +_,13 @@
+@@ -2618,6 +_,13 @@
                          ((net.minecraft.world.entity.player.Player)this).awardStat(Stats.DAMAGE_TAKEN, Math.round(dmg * 10.0F));
                      }
                  }
@@ -133,7 +133,7 @@
                  // CraftBukkit end
                  this.getCombatTracker().recordDamage(source, dmg);
                  this.setHealth(this.getHealth() - dmg);
-@@ -2620,10 +_,27 @@
+@@ -2637,10 +_,27 @@
                              serverPlayer.awardStat(Stats.DAMAGE_BLOCKED_BY_SHIELD, Math.round(damageBlocked * 10.0F));
                          }
                      }
@@ -161,15 +161,15 @@
  
                      return !io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.skipVanillaDamageTickWhenShieldBlocked; // Paper - this should always return true, however expose an unsupported setting to flip this to false to enable "shield stunning".
                  } else {
-@@ -2709,6 +_,7 @@
-                 );
-                 ServerChunkCache chunkSource = ((ServerLevel)this.level()).getChunkSource();
+@@ -2720,6 +_,7 @@
+                 ClientboundSwingAnimationPacket packet = new ClientboundSwingAnimationPacket(this, hand, animation);
+                 ServerChunkCache chunkSource = serverLevel.getChunkSource();
                  if (sendToSwingingEntity) {
 +                    if (!(this instanceof ServerPlayer serverPlayer) || new me.sosedik.kiterino.event.player.PlayerArmSwingFromServerEvent(serverPlayer.getBukkitEntity(), hand == InteractionHand.MAIN_HAND ? org.bukkit.inventory.EquipmentSlot.HAND : org.bukkit.inventory.EquipmentSlot.OFF_HAND).callEvent()) // Kiterino - Add PlayerArmSwingFromServerEvent
                      chunkSource.sendToTrackingPlayersAndSelf(this, packet);
                  } else {
                      chunkSource.sendToTrackingPlayers(this, packet);
-@@ -3504,7 +_,7 @@
+@@ -3508,7 +_,7 @@
                  this.getCombatTracker().recheckStatus();
              }
  
@@ -178,28 +178,35 @@
                  this.stopSleeping();
              }
          }
-@@ -3942,9 +_,17 @@
-                     flag = false;
-                 }
- 
--                if (flag) {
+@@ -3934,14 +_,22 @@
+             if (this.shouldBurnInDay() && this.isSunBurnTick()) { // Paper - shouldBurnInDay API // Purpur - use shouldBurnInDay() method to handle Phantoms properly - API for any mob to burn daylight
+                 EquipmentSlot slot = this.sunProtectionSlot();
+                 ItemStack sunBlocker = this.getItemBySlot(slot);
+-                if (!sunBlocker.isEmpty()) {
++                boolean sunProtected = !sunBlocker.isEmpty(); // Kiterino - Add EntitySunburnEvent
++                if (sunProtected) { // Kiterino - Add EntitySunburnEvent
+                     if (sunBlocker.isDamageableItem()) {
+                         sunBlocker.hurtAndBreak(this.random.nextInt(2), this, slot);
+                     }
+-                } else {
 -                    if (getRider() == null || !this.isControllable()) // Purpur - ignore mobs which are uncontrollable or without rider - API for any mob to burn daylight
 -                        this.igniteForSeconds(8.0F);
-+                if (true || flag) { // Kiterino - Add EntitySunburnEvent
+-                }
++                } // Kiterino - Add EntitySunburnEvent
 +                    if (getRider() == null || !this.isControllable() || getRider().isInvisible()) // Purpur - ignore mobs which are uncontrollable or without rider - API for any mob to burn daylight // Kiterino - Allow burning ridables with invisible rider
 +                    // Kiterino start - Add EntitySunburnEvent
 +                    {
-+                        var event = new me.sosedik.kiterino.event.entity.EntitySunburnEvent(getBukkitLivingEntity(), 8F);
-+                        event.setCancelled(!flag);
++                        var event = new me.sosedik.kiterino.event.entity.EntitySunburnEvent((org.bukkit.entity.LivingEntity) this.getBukkitEntity(), 8F);
++                        event.setCancelled(sunProtected);
 +                        if (event.callEvent()) {
 +                            this.igniteForSeconds(event.getBurnDuration());
 +                        }
 +                    }
 +                    // Kiterino end - Add EntitySunburnEvent
-                 }
              }
          }
-@@ -4148,9 +_,15 @@
+     }
+@@ -4144,9 +_,15 @@
      }
  
      public void onItemPickup(final ItemEntity entity) {

@@ -1,0 +1,219 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Tue, 15 Jul 2025 14:06:00 +0300
+Subject: [PATCH] Default pickup loot in summon
+
+
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 159294cdeb3cac56f0fd095fc226dbe17b3adb98..394ed5f3d48fcaaecaeba7c43ffca7eb65f23e91 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -4880,6 +4880,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         return false;
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    public boolean getCanPickUpLootDefault() {
++        return false;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     @Override
+     public final EntityDimensions getDimensions(final Pose pose) {
+         return pose == Pose.SLEEPING ? SLEEPING_DIMENSIONS : this.getDefaultDimensions(pose).scale(this.getScale());
+diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
+index 5e2e48b6b89ecb46b9ed8075c75e1ee6e413635b..23253c4d14974d3c04415fd2cbb725dea80fbfbf 100644
+--- a/net/minecraft/world/entity/Mob.java
++++ b/net/minecraft/world/entity/Mob.java
+@@ -490,7 +490,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+     protected void readAdditionalSaveData(final ValueInput input) {
+         super.readAdditionalSaveData(input);
+         // CraftBukkit start - If looting or persistence is false only use it if it was set after we started using it
+-        boolean canPickUpLoot = input.getBooleanOr("CanPickUpLoot", false);
++        boolean canPickUpLoot = input.getBooleanOr("CanPickUpLoot", getCanPickUpLootDefault()); // Kiterino - Default pickup loot in summon
+         if (isLevelAtLeast(input, 1) || canPickUpLoot) {
+             this.setCanPickUpLoot(canPickUpLoot);
+         }
+diff --git a/net/minecraft/world/entity/animal/allay/Allay.java b/net/minecraft/world/entity/animal/allay/Allay.java
+index 4ad9a8d54bb804c8692f9eba0f7c5affca8d6de3..ec0037823f413ed48b2f00680cc7f13769a088ac 100644
+--- a/net/minecraft/world/entity/animal/allay/Allay.java
++++ b/net/minecraft/world/entity/animal/allay/Allay.java
+@@ -323,6 +323,13 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
+         return !this.isOnPickupCooldown() && this.hasItemInHand();
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return this.canPickUpLoot();
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     public boolean hasItemInHand() {
+         return !this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty();
+     }
+diff --git a/net/minecraft/world/entity/animal/dolphin/Dolphin.java b/net/minecraft/world/entity/animal/dolphin/Dolphin.java
+index 8ad590908a917d8c8e6ed722534fe18060b4679c..8a75f9192a9a48d4af00c111d2a36bbf3fb6e7ce 100644
+--- a/net/minecraft/world/entity/animal/dolphin/Dolphin.java
++++ b/net/minecraft/world/entity/animal/dolphin/Dolphin.java
+@@ -125,6 +125,13 @@ public class Dolphin extends AgeableWaterCreature {
+         this.setCanPickUpLoot(true);
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return true;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     // Purpur start - Ridables
+     @Override
+     public boolean isRidable() {
+diff --git a/net/minecraft/world/entity/animal/fox/Fox.java b/net/minecraft/world/entity/animal/fox/Fox.java
+index 2803513e70ff96f79af61cac3eb14848ec4a2687..5eb11cd10984328af937fe8ba1036bf39ce2271e 100644
+--- a/net/minecraft/world/entity/animal/fox/Fox.java
++++ b/net/minecraft/world/entity/animal/fox/Fox.java
+@@ -160,6 +160,13 @@ public class Fox extends Animal {
+         this.getNavigation().setRequiredPathLength(32.0F);
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return true;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     // Purpur start - Ridables
+     @Override
+     public boolean isRidable() {
+diff --git a/net/minecraft/world/entity/animal/panda/Panda.java b/net/minecraft/world/entity/animal/panda/Panda.java
+index 4b3e3b3647950e304a4d8ac685760f714548cd36..5f6f3f41f16d861f1eb5d5baf9dffa813e49c127 100644
+--- a/net/minecraft/world/entity/animal/panda/Panda.java
++++ b/net/minecraft/world/entity/animal/panda/Panda.java
+@@ -112,6 +112,13 @@ public class Panda extends Animal {
+         }
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return !this.isBaby();
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     // Purpur start - Ridables
+     @Override
+     public boolean isRidable() {
+@@ -318,6 +325,11 @@ public class Panda extends Animal {
+         super.readAdditionalSaveData(input);
+         this.setMainGene(input.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+         this.setHiddenGene(input.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
++        // Kiterino start - Default pickup loot in summon
++        if (input.read("CanPickUpLoot", com.mojang.serialization.Codec.BOOL).isEmpty()) {
++            this.setCanPickUpLoot(this.getCanPickUpLootDefault()); // re-evaluate now that the age is loaded
++        }
++        // Kiterino end - Default pickup loot in summon
+     }
+ 
+     @Override
+diff --git a/net/minecraft/world/entity/monster/illager/Pillager.java b/net/minecraft/world/entity/monster/illager/Pillager.java
+index ed9052bfa3b9c19ffcc54d74a7a24c36ba476812..8901c619aa9d2700b5e1d2c12fc9d179596baf92 100644
+--- a/net/minecraft/world/entity/monster/illager/Pillager.java
++++ b/net/minecraft/world/entity/monster/illager/Pillager.java
+@@ -191,6 +191,13 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
+         this.setCanPickUpLoot(true);
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return true;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     @Override
+     public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+         return 0.0F;
+diff --git a/net/minecraft/world/entity/monster/piglin/AbstractPiglin.java b/net/minecraft/world/entity/monster/piglin/AbstractPiglin.java
+index c651423836c8e65021e3e385351c8e702056af39..07387ba711ca6403bb0abccf1560ab53b778c4b1 100644
+--- a/net/minecraft/world/entity/monster/piglin/AbstractPiglin.java
++++ b/net/minecraft/world/entity/monster/piglin/AbstractPiglin.java
+@@ -40,6 +40,13 @@ public abstract class AbstractPiglin extends Monster {
+         this.setPathfindingMalus(PathType.FIRE, -1.0F);
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return true;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     private void applyOpenDoorsAbility() {
+         if (GoalUtils.hasGroundPathNavigation(this)) {
+             this.getNavigation().setCanOpenDoors(true);
+@@ -72,7 +79,7 @@ public abstract class AbstractPiglin extends Monster {
+     @Override
+     protected void readAdditionalSaveData(final ValueInput input) {
+         super.readAdditionalSaveData(input);
+-        this.setCanPickUpLoot(input.getBooleanOr("CanPickUpLoot", true));
++        this.setCanPickUpLoot(input.getBooleanOr("CanPickUpLoot", getCanPickUpLootDefault())); // Kiterino - Default pickup loot in summon
+         this.setImmuneToZombification(input.getBooleanOr("IsImmuneToZombification", false));
+         this.timeInOverworld = input.getIntOr("TimeInOverworld", 0);
+     }
+diff --git a/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java b/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
+index d236658c67feaf0563e47411ceab366a61346523..13879b1f41adc3815b5d1f58a48989f0e2fc8280 100644
+--- a/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
++++ b/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
+@@ -148,6 +148,13 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
+         return groupData;
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return this.level() != null && this.level().paperConfig().entities.behavior.mobsCanAlwaysPickUpLoot.skeletons;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     public void reassessWeaponGoal() {
+         if (this.level() != null && !this.level().isClientSide()) {
+             this.goalSelector.removeGoal(this.meleeGoal);
+diff --git a/net/minecraft/world/entity/monster/zombie/Zombie.java b/net/minecraft/world/entity/monster/zombie/Zombie.java
+index e535c2397dbaa719abe310ba0f1ed79a5475ac8a..c60e7c81700016184c8965551f95a2b32baeb0ee 100644
+--- a/net/minecraft/world/entity/monster/zombie/Zombie.java
++++ b/net/minecraft/world/entity/monster/zombie/Zombie.java
+@@ -125,6 +125,13 @@ public class Zombie extends Monster {
+         this(EntityTypes.ZOMBIE, level);
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return this.level() != null && this.level().paperConfig().entities.behavior.mobsCanAlwaysPickUpLoot.zombies;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     // Purpur start - Ridables
+     @Override
+     public boolean isRidable() {
+diff --git a/net/minecraft/world/entity/npc/villager/Villager.java b/net/minecraft/world/entity/npc/villager/Villager.java
+index b7d5037ebfd306f37f689df161406a72645d1e9a..bd917cc49541817fe06e0d869e2e90b0d0091cd5 100644
+--- a/net/minecraft/world/entity/npc/villager/Villager.java
++++ b/net/minecraft/world/entity/npc/villager/Villager.java
+@@ -189,6 +189,13 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
+         this.setCanPickUpLoot(true);
+     }
+ 
++    // Kiterino start - Default pickup loot in summon
++    @Override
++    public boolean getCanPickUpLootDefault() {
++        return true;
++    }
++    // Kiterino end - Default pickup loot in summon
++
+     // Purpur start - Allow leashing villagers
+     @Override
+     public boolean canBeLeashed() {

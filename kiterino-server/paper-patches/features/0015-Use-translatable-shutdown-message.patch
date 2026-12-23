@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Mon, 25 May 2026 14:45:47 +0300
+Subject: [PATCH] Use translatable shutdown message
+
+Lazy hardcoded value until it supports MiniMessage:
+https://github.com/PaperMC/Paper/issues/11208
+
+diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
+index 4daace16a5649045518d132ca488a8ffa4602932..8d5cc4363bd1f914e3beecc2b283f38932779324 100644
+--- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
++++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
+@@ -1735,7 +1735,12 @@ public final class CraftServer implements Server {
+     @Override
+     public net.kyori.adventure.text.Component shutdownMessage() {
+         String msg = getShutdownMessage();
+-        return msg != null ? net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(msg) : null;
++        // Kiterino start - Use translatable shutdown message
++        if (msg == null || msg.equals("Server closed")) { // bukkit.yml default
++            return net.kyori.adventure.text.Component.translatable("multiplayer.disconnect.server_shutdown"); // only replace the default one, custom messages are kept
++        }
++        // Kiterino end - Use translatable shutdown message
++        return org.spigotmc.SpigotConfig.parseMessage(msg); // Kiterino - Use translatable shutdown message
+     }
+ 
+     @Override
+diff --git a/src/main/java/org/spigotmc/RestartCommand.java b/src/main/java/org/spigotmc/RestartCommand.java
+index f2be113d9032215b824e8189e137d3959ad37127..bc6577e121e86bb37501e350701f7b8cdd0a9f6d 100644
+--- a/src/main/java/org/spigotmc/RestartCommand.java
++++ b/src/main/java/org/spigotmc/RestartCommand.java
+@@ -53,7 +53,7 @@ public class RestartCommand extends Command {
+         if (MinecraftServer.getServer().isSameThread()) {
+             // Kick all players
+             for (ServerPlayer p : com.google.common.collect.ImmutableList.copyOf(MinecraftServer.getServer().getPlayerList().getPlayers())) {
+-                p.connection.disconnect(CraftChatMessage.fromStringOrEmpty(SpigotConfig.restartMessage, true), org.bukkit.event.player.PlayerKickEvent.Cause.RESTART_COMMAND); // Paper - kick event reason (cause is never used)
++                p.connection.disconnect(SpigotConfig.parseMessage(SpigotConfig.restartMessage), org.bukkit.event.player.PlayerKickEvent.Cause.RESTART_COMMAND); // Paper - kick event reason (cause is never used) // Kiterino - Use translatable shutdown message
+             }
+             // Give the socket a chance to send the packets
+             try {
+diff --git a/src/main/java/org/spigotmc/SpigotConfig.java b/src/main/java/org/spigotmc/SpigotConfig.java
+index 025ec3f3e84a3367b4d709c8c3ecd98f6dfecab4..2ebdc564509cdef227263e586af715c8b8944438 100644
+--- a/src/main/java/org/spigotmc/SpigotConfig.java
++++ b/src/main/java/org/spigotmc/SpigotConfig.java
+@@ -161,6 +161,21 @@ public class SpigotConfig {
+         return ChatColor.translateAlternateColorCodes('&', s).replaceAll("\\\\n", "\n");
+     }
+ 
++    // Kiterino start - Use translatable shutdown message
++    /**
++     * Parses a configured message as MiniMessage, or as legacy text if it has legacy formatting
++     *
++     * @param message message
++     * @return parsed message
++     */
++    public static net.kyori.adventure.text.Component parseMessage(String message) {
++        if (message.indexOf(ChatColor.COLOR_CHAR) != -1) {
++            return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(message);
++        }
++        return net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(message);
++    }
++    // Kiterino end - Use translatable shutdown message
++
+     private static void messages() {
+         if (SpigotConfig.version < 8) {
+             SpigotConfig.set("messages.outdated-client", SpigotConfig.outdatedClientMessage);

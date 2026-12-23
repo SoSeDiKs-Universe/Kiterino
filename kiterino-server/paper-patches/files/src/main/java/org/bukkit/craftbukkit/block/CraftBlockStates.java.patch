@@ -1,6 +1,15 @@
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
-@@ -143,7 +_,7 @@
+@@ -40,7 +_,7 @@
+     }
+ 
+     @FunctionalInterface
+-    private interface BlockEntityStateConstructor<T, B> {
++    public interface BlockEntityStateConstructor<T, B> { // Kiterino - private -> public - Injecting custom blocks
+ 
+         B create(World world, T blockEntity, boolean useSnapshot);
+     }
+@@ -148,7 +_,7 @@
          CraftBlockStates.FACTORIES.put(blockType, factory);
      }
  
@@ -8,4 +17,4 @@
 +    public static <T extends BlockEntity, B extends CraftBlockEntityState<T>> void register( // Kiterino - private -> public - Injecting custom blocks
              net.minecraft.world.level.block.entity.BlockEntityType<? extends T> blockEntityType,
              Class<B> blockStateType,
-             BiFunction<World, T, B> blockStateConstructor
+             BlockEntityStateConstructor<T, B> blockStateConstructor

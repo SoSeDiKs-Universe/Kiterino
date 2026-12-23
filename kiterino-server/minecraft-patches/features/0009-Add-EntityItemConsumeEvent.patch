@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sun, 27 Apr 2025 12:45:30 +0300
+Subject: [PATCH] Add EntityItemConsumeEvent
+
+
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 025a7b0cf4db9b82973af94debd452ef75124244..159294cdeb3cac56f0fd095fc226dbe17b3adb98 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -4569,12 +4569,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+                     this.startUsingItem(this.getUsedItemHand(), true); // Paper - Prevent consuming the wrong itemstack
+                     // CraftBukkit start - fire PlayerItemConsumeEvent
+                     ItemStack result;
+-                    org.bukkit.event.player.PlayerItemConsumeEvent event = null; // Paper
++                    me.sosedik.kiterino.event.entity.ItemConsumeEvent event = null; // Paper // Kiterino - Add EntityItemConsumeEvent
+                     if (this instanceof ServerPlayer serverPlayer) {
+                         org.bukkit.inventory.ItemStack craftItem = CraftItemStack.asBukkitCopy(this.useItem);
+                         org.bukkit.inventory.EquipmentSlot handSlot = org.bukkit.craftbukkit.CraftEquipmentSlot.getHand(hand);
+                         event = new org.bukkit.event.player.PlayerItemConsumeEvent((org.bukkit.entity.Player)this.getBukkitEntity(), craftItem, handSlot); // Paper
+-                        this.level().getCraftServer().getPluginManager().callEvent(event);
++                        event.callEvent(); // Kiterino - Add EntityItemConsumeEvent
+ 
+                         if (event.isCancelled()) {
+                             net.minecraft.world.item.component.Consumable consumable = this.useItem.get(DataComponents.CONSUMABLE);
+@@ -4589,7 +4589,18 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+ 
+                         result = (craftItem.equals(event.getItem())) ? this.useItem.finishUsingItem(this.level(), this) : CraftItemStack.asNMSCopy(event.getItem()).finishUsingItem(this.level(), this);
+                     } else {
+-                        result = this.useItem.finishUsingItem(this.level(), this);
++                        // Kiterino start - Add EntityItemConsumeEvent
++                        org.bukkit.inventory.ItemStack craftItem = CraftItemStack.asBukkitCopy(this.useItem);
++                        org.bukkit.inventory.EquipmentSlot equipmentSlot = org.bukkit.craftbukkit.CraftEquipmentSlot.getHand(hand);
++                        event = new me.sosedik.kiterino.event.entity.EntityItemConsumeEvent((org.bukkit.entity.LivingEntity) this.getBukkitEntity(), craftItem, equipmentSlot);
++                        event.callEvent();
++                        if (event.isCancelled()) {
++                            this.stopUsingItem();
++                            return;
++                        }
++
++                        result = (craftItem.equals(event.getItem())) ? this.useItem.finishUsingItem(this.level(), this) : CraftItemStack.asNMSCopy(event.getItem()).finishUsingItem(this.level(), this);
++                        // Kiterino end - Add EntityItemConsumeEvent
+                     }
+                     // Paper start - save the default replacement item and change it if necessary
+                     final ItemStack defaultReplacement = result;

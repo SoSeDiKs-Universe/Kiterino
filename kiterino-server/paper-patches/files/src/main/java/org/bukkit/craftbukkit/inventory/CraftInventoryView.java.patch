@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryView.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryView.java
-@@ -94,6 +_,13 @@
+@@ -95,6 +_,13 @@
          this.title = title;
      }
  
@@ -14,7 +14,7 @@
      @Override
      public org.bukkit.inventory.MenuType getMenuType() {
          MenuType<?> menuType = container.menuType;
-@@ -108,7 +_,13 @@
+@@ -109,7 +_,13 @@
          return this.container;
      }
  
@@ -28,7 +28,7 @@
          Preconditions.checkArgument(view != null, "InventoryView cannot be null");
          Preconditions.checkArgument(title != null, "Title cannot be null");
          Preconditions.checkArgument(view.getPlayer() instanceof Player, "NPCs are not currently supported for this function");
-@@ -117,7 +_,7 @@
+@@ -118,7 +_,7 @@
          final ServerPlayer player = (ServerPlayer) ((CraftHumanEntity) view.getPlayer()).getHandle();
          final int containerId = player.containerMenu.containerId;
          final MenuType<?> windowType = CraftContainer.getNotchInventoryType(view.getTopInventory());

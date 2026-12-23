@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/DetectorRailBlock.java
 +++ b/net/minecraft/world/level/block/DetectorRailBlock.java
-@@ -175,8 +_,15 @@
+@@ -167,8 +_,15 @@
      }
  
      private <T extends AbstractMinecart> List<T> getInteractingMinecartOfType(

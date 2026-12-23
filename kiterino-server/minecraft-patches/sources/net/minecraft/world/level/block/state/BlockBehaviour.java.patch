@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -1132,7 +_,7 @@
+@@ -1205,7 +_,7 @@
          private float speedFactor = 1.0F;
          private float jumpFactor = 1.0F;
          private float bounceRestitution;

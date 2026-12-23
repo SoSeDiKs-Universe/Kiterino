@@ -1,14 +1,14 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -303,6 +_,7 @@
+@@ -306,6 +_,7 @@
      public final RandomSource random; // Paper - Share random for entities to make them more random // Purpur - Add toggle for RNG manipulation
      public int tickCount;
      private int remainingFireTicks;
 +    public int forcePanicTicks; public boolean isForcePanicking() { return forcePanicTicks > 0; } // Kiterino - Forced panic mode API
-     private final EntityFluidInteraction fluidInteraction = new EntityFluidInteraction(Set.of(FluidTags.WATER, FluidTags.LAVA));
+     private final EntityFluidInteraction fluidInteraction = new EntityFluidInteraction(FLUIDS_WITH_CURRENT);
      protected boolean wasTouchingWater;
      protected boolean wasEyeInWater;
-@@ -945,6 +_,12 @@
+@@ -965,6 +_,12 @@
              this.clearFire();
          }
  
@@ -21,7 +21,7 @@
          if (this.isInLava()) {
              this.fallDistance *= 0.5;
              // CraftBukkit start
-@@ -1298,6 +_,32 @@
+@@ -1326,6 +_,32 @@
                  this.setDeltaMovement(this.getDeltaMovement().multiply(blockSpeedFactor, 1.0, blockSpeedFactor));
                  profiler.pop();
              }
@@ -54,7 +54,7 @@
          }
          // Paper start - detailed watchdog information
          } finally {
-@@ -1716,6 +_,24 @@
+@@ -1758,6 +_,24 @@
              }
          }
  
@@ -79,8 +79,8 @@
          return collided;
          // Paper end - optimise collisions
      }
-@@ -2161,6 +_,18 @@
-         return this.isInWater() || this.isInLava();
+@@ -2212,6 +_,18 @@
+         return this.fluidInteraction.isInFluid(FluidTags.ENTITY_FLOATABLE);
      }
  
 +    // Kiterino start - MC-145311, Treat entities in water cauldrons as wet
@@ -98,16 +98,16 @@
      public boolean isUnderWater() {
          return this.wasEyeInWater && this.isInWater();
      }
-@@ -2195,7 +_,7 @@
+@@ -2246,7 +_,7 @@
  
      protected boolean updateFluidInteraction() {
-         this.fluidInteraction.update(this, !this.isPushedByFluid());
+         boolean inAnyFluid = this.fluidInteraction.update(this, !this.isPushedByFluid());
 -        boolean inWater = this.fluidInteraction.isInFluid(FluidTags.WATER);
 +        boolean inWater = this.fluidInteraction.isInFluid(FluidTags.WATER) || isInCauldronFilledWithWater(); // Kiterino - MC-145311, Treat entities in water cauldrons as wet
          boolean inLava = this.fluidInteraction.isInFluid(FluidTags.LAVA);
          if (inWater) {
              this.resetFallDistance();
-@@ -2618,6 +_,23 @@
+@@ -2677,6 +_,23 @@
          if (victim instanceof ServerPlayer serverPlayer) {
              CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger(serverPlayer, this, killingBlow);
          }
@@ -131,7 +131,7 @@
      }
  
      public boolean shouldRender(final double camX, final double camY, final double camZ) {
-@@ -3048,7 +_,14 @@
+@@ -3124,7 +_,14 @@
  
          // Paper start - optimise collisions
          final double reducedWith = (double)(this.dimensions.width() * 0.8F);
@@ -147,7 +147,7 @@
          final Level world = this.level;
  
          if (ca.spottedleaf.moonrise.patches.collisions.CollisionUtil.isEmpty(boundingBox)) {
-@@ -3430,10 +_,29 @@
+@@ -3506,10 +_,29 @@
      }
  
      public void ejectPassengers() {
@@ -176,9 +176,9 @@
 +    }
 +    // Kiterino end - Allow setting entity's rider
  
-     public void removeVehicle() {
-         // Paper start - Force entity dismount during teleportation
-@@ -4237,12 +_,18 @@
+     public boolean doTeamsAllowDamage(final Entity other) {
+         Team team = this.getTeam();
+@@ -4350,12 +_,18 @@
      private @Nullable Entity teleportCrossDimension(final ServerLevel oldLevel, final ServerLevel newLevel, final TeleportTransition transition) {
          List<Entity> oldPassengers = this.getPassengers();
          List<Entity> newPassengers = new ArrayList<>(oldPassengers.size());
@@ -198,7 +198,7 @@
              }
          }
  
-@@ -4264,9 +_,16 @@
+@@ -4377,9 +_,16 @@
          newEntity.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(transition), transition.relatives());
          if (this.inWorld) newLevel.addDuringTeleport(newEntity); // CraftBukkit - Don't spawn the new entity if the current entity isn't spawned
  

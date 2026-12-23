@@ -5,10 +5,10 @@ Subject: [PATCH] Data-driven mob effects
 
 
 diff --git a/src/main/java/io/papermc/paper/registry/PaperRegistries.java b/src/main/java/io/papermc/paper/registry/PaperRegistries.java
-index 0e582c27b715e0410347b4965eea02a7b323efa6..8c9c6fc2b02a14c4719c163fc3132ff4a3ebc5e3 100644
+index 02ae0ed5e1d70c89b84efd68b0045d8ac75f8e82..fe4f1fd3076157107f5d5407d86594f7b98722ed 100644
 --- a/src/main/java/io/papermc/paper/registry/PaperRegistries.java
 +++ b/src/main/java/io/papermc/paper/registry/PaperRegistries.java
-@@ -116,7 +116,7 @@ public final class PaperRegistries {
+@@ -125,7 +125,7 @@ public final class PaperRegistries {
              // built-in
              start(Registries.GAME_EVENT, RegistryKey.GAME_EVENT).craft(GameEvent.class, CraftGameEvent::new).writable(PaperGameEventRegistryEntry.PaperBuilder::new),
              start(Registries.STRUCTURE_TYPE, RegistryKey.STRUCTURE_TYPE).craft(StructureType.class, CraftStructureType::new).build(),
@@ -18,7 +18,7 @@ index 0e582c27b715e0410347b4965eea02a7b323efa6..8c9c6fc2b02a14c4719c163fc3132ff4
              start(Registries.ITEM, RegistryKey.ITEM).craft(ItemType.class, CraftItemType::new).writable(me.sosedik.kiterino.registry.data.KiterinoItemRegistryEntity.KiterinoBuilder::new).delayed(), // Kiterino - Data-driven items
              start(Registries.VILLAGER_PROFESSION, RegistryKey.VILLAGER_PROFESSION).craft(Villager.Profession.class, CraftVillager.CraftProfession::new).build(),
 diff --git a/src/main/java/io/papermc/paper/registry/data/util/Conversions.java b/src/main/java/io/papermc/paper/registry/data/util/Conversions.java
-index 41f9b61bcd66ed4cf2c03623838d052921417e31..037f1808be5f3e919a68f623bdccdeec29c4e951 100644
+index e0330cdae4e17e39dc6272b6479fc6803b0e85b7..40ce8f5b6c65da5396f2791e6531225c21d3009e 100644
 --- a/src/main/java/io/papermc/paper/registry/data/util/Conversions.java
 +++ b/src/main/java/io/papermc/paper/registry/data/util/Conversions.java
 @@ -118,4 +118,18 @@ public class Conversions {
@@ -36,7 +36,7 @@ index 41f9b61bcd66ed4cf2c03623838d052921417e31..037f1808be5f3e919a68f623bdccdeec
 +    }
 +
 +    public org.bukkit.potion.PotionEffectType.Category asBukkit(final net.minecraft.world.effect.MobEffectCategory category) {
-+        return org.bukkit.craftbukkit.potion.CraftPotionEffectType.fromNMS(category);
++        return org.bukkit.craftbukkit.potion.CraftPotionEffectType.fromVanilla(category);
 +    }
 +    // Kiterino end - Data-driven mob effects
  }

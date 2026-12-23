@@ -5,7 +5,7 @@ Subject: [PATCH] Extra recipes API
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java
-index 3e39a5172c06dcd2a7964df73dac9e960e583794..51e52b8106693213ebbf171871b4a87b0a9884fc 100644
+index 3b38056e6afb0ee48dbddaa43eae4625a7364496..dfb2eb199cf072886965393596197a75169e59e9 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlastingRecipe.java
 @@ -19,6 +19,7 @@ public class CraftBlastingRecipe extends BlastingRecipe implements CraftRecipe {
@@ -16,19 +16,29 @@ index 3e39a5172c06dcd2a7964df73dac9e960e583794..51e52b8106693213ebbf171871b4a87b
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
          return ret;
-@@ -34,6 +35,7 @@ public class CraftBlastingRecipe extends BlastingRecipe implements CraftRecipe {
+@@ -26,13 +27,15 @@ public class CraftBlastingRecipe extends BlastingRecipe implements CraftRecipe {
+ 
+     @Override
+     public RecipeHolder<?> toMinecraftRecipe() {
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.BlastingRecipe(
++        final net.minecraft.world.item.crafting.BlastingRecipe recipe = new net.minecraft.world.item.crafting.BlastingRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
+             CraftRecipe.toIngredient(this.getInputChoice(), true),
+             CraftItemStack.asTemplate(this.getResult()),
              this.getExperience(),
              this.getCookingTime()
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java
-index 00a65754b649883b5af0c58aca759882c24ca1ea..2243dd41198e50079e3e2bcbe34465bc58e19250 100644
+index 254e57eba7d0fecc7ac77b819549f0531fc72b4e..7158fd5f03083f9124c2f98e175a39abfd59d681 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftCampfireRecipe.java
-@@ -20,6 +20,7 @@ public class CraftCampfireRecipe extends CampfireRecipe implements CraftRecipe {
+@@ -19,6 +19,7 @@ public class CraftCampfireRecipe extends CampfireRecipe implements CraftRecipe {
              return (CraftCampfireRecipe) recipe;
          }
          CraftCampfireRecipe ret = new CraftCampfireRecipe(recipe.getKey(), recipe.getResult(), recipe.getInputChoice(), recipe.getExperience(), recipe.getCookingTime());
@@ -36,19 +46,29 @@ index 00a65754b649883b5af0c58aca759882c24ca1ea..2243dd41198e50079e3e2bcbe34465bc
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
          return ret;
-@@ -35,6 +36,7 @@ public class CraftCampfireRecipe extends CampfireRecipe implements CraftRecipe {
+@@ -26,13 +27,15 @@ public class CraftCampfireRecipe extends CampfireRecipe implements CraftRecipe {
+ 
+     @Override
+     public RecipeHolder<?> toMinecraftRecipe() {
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.CampfireCookingRecipe(
++        final net.minecraft.world.item.crafting.CampfireCookingRecipe recipe = new net.minecraft.world.item.crafting.CampfireCookingRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
+             CraftRecipe.toIngredient(this.getInputChoice(), true),
+             CraftItemStack.asTemplate(this.getResult()),
              this.getExperience(),
              this.getCookingTime()
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java
-index 658af5f3aeaa52cf70704497e0f1ec25df7670a6..ad9598098f31addf39c5f1b03764b197ab2d221f 100644
+index 912a869b9f962b72d09cb42684f88698d15e4ae8..0d4e2eee71a5c9ae33d77b244bd1c7e8bf8ceba4 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftFurnaceRecipe.java
-@@ -20,6 +20,7 @@ public class CraftFurnaceRecipe extends FurnaceRecipe implements CraftRecipe {
+@@ -19,6 +19,7 @@ public class CraftFurnaceRecipe extends FurnaceRecipe implements CraftRecipe {
              return (CraftFurnaceRecipe) recipe;
          }
          CraftFurnaceRecipe ret = new CraftFurnaceRecipe(recipe.getKey(), recipe.getResult(), recipe.getInputChoice(), recipe.getExperience(), recipe.getCookingTime());
@@ -56,16 +76,26 @@ index 658af5f3aeaa52cf70704497e0f1ec25df7670a6..ad9598098f31addf39c5f1b03764b197
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
          return ret;
-@@ -35,6 +36,7 @@ public class CraftFurnaceRecipe extends FurnaceRecipe implements CraftRecipe {
+@@ -26,13 +27,15 @@ public class CraftFurnaceRecipe extends FurnaceRecipe implements CraftRecipe {
+ 
+     @Override
+     public RecipeHolder<?> toMinecraftRecipe() {
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.SmeltingRecipe(
++        final net.minecraft.world.item.crafting.SmeltingRecipe recipe = new net.minecraft.world.item.crafting.SmeltingRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
+             CraftRecipe.toIngredient(this.getInputChoice(), true),
+             CraftItemStack.asTemplate(this.getResult()),
              this.getExperience(),
              this.getCookingTime()
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java
-index bc509ebe9fdc16a0e3850a5c1b69c2e364cae1de..2c91e8eac192962f41b49a4af67cb7a56d3e7466 100644
+index 4a211003435f46048195cca12b40990561502827..3f42e6fb899a1871f2ca525b2ed7cf18abcf6e98 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapedRecipe.java
 @@ -32,6 +32,7 @@ public class CraftShapedRecipe extends ShapedRecipe implements CraftRecipe {
@@ -76,16 +106,25 @@ index bc509ebe9fdc16a0e3850a5c1b69c2e364cae1de..2c91e8eac192962f41b49a4af67cb7a5
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
          String[] shape = recipe.getShape();
-@@ -60,6 +61,7 @@ public class CraftShapedRecipe extends ShapedRecipe implements CraftRecipe {
+@@ -54,12 +55,14 @@ public class CraftShapedRecipe extends ShapedRecipe implements CraftRecipe {
+         Map<Character, Ingredient> ingredients = Maps.transformValues(choices, (bukkit) -> CraftRecipe.toIngredient(bukkit, false));
+         ShapedRecipePattern pattern = ShapedRecipePattern.of(ingredients, shape);
+ 
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.ShapedRecipe(
++        final net.minecraft.world.item.crafting.ShapedRecipe recipe = new net.minecraft.world.item.crafting.ShapedRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
              pattern,
              CraftItemStack.asTemplate(this.getResult())
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  
+     private static String[] replaceUndefinedIngredientsWithEmpty(String[] shape, Map<Character, org.bukkit.inventory.RecipeChoice> ingredients) {
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java
-index 6a7bb225f044c9f299d6a3e703de82a1093878b4..75035045de430052cf74a31cbbce238baaa4b813 100644
+index a70ef66804a6d7b07de6f181f379106a9db7df1a..4d99fae586dda01652e9524f858d7c8978494dfc 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftShapelessRecipe.java
 @@ -30,6 +30,7 @@ public class CraftShapelessRecipe extends ShapelessRecipe implements CraftRecipe
@@ -96,16 +135,24 @@ index 6a7bb225f044c9f299d6a3e703de82a1093878b4..75035045de430052cf74a31cbbce238b
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
          for (RecipeChoice ingredient : recipe.getChoiceList()) {
-@@ -52,6 +53,7 @@ public class CraftShapelessRecipe extends ShapelessRecipe implements CraftRecipe
+@@ -46,11 +47,13 @@ public class CraftShapelessRecipe extends ShapelessRecipe implements CraftRecipe
+             ingredients.add(CraftRecipe.toIngredient(choice, true));
+         }
+ 
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.ShapelessRecipe(
++        final net.minecraft.world.item.crafting.ShapelessRecipe recipe = new net.minecraft.world.item.crafting.ShapelessRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
              CraftItemStack.asTemplate(this.getResult()),
              ingredients
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java
-index 25b5c019e63d1922802b7e501ffac5223fad52b6..da110ef703a294bfbbc355d433921d3af55f21d2 100644
+index 4bcd14d88e0de14e59f707fcc668ff34e5d75311..2a2e9879a6582d4c234789b119c1ed60543af899 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmokingRecipe.java
 @@ -19,6 +19,7 @@ public class CraftSmokingRecipe extends SmokingRecipe implements CraftRecipe {
@@ -116,19 +163,29 @@ index 25b5c019e63d1922802b7e501ffac5223fad52b6..da110ef703a294bfbbc355d433921d3a
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
          return ret;
-@@ -34,6 +35,7 @@ public class CraftSmokingRecipe extends SmokingRecipe implements CraftRecipe {
+@@ -26,13 +27,15 @@ public class CraftSmokingRecipe extends SmokingRecipe implements CraftRecipe {
+ 
+     @Override
+     public RecipeHolder<?> toMinecraftRecipe() {
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.SmokingRecipe(
++        final net.minecraft.world.item.crafting.SmokingRecipe recipe = new net.minecraft.world.item.crafting.SmokingRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
+             CraftRecipe.toIngredient(this.getInputChoice(), true),
+             CraftItemStack.asTemplate(this.getResult()),
              this.getExperience(),
              this.getCookingTime()
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
-index 38c2061ab4d1aa814e4a1ca77014fc65d0ed996b..f02b5845abd0d1c31caf01e660083b239adf4d2a 100644
+index 9af33a2400e54a2a2b3a3257745bc2039fb8b5e9..940453276e5711e7d1e93b889622133c94633929 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
-@@ -22,6 +22,7 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
+@@ -23,12 +23,13 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
          CraftTransmuteRecipe ret = new CraftTransmuteRecipe(recipe.getKey(), recipe.getResult().getType(), recipe.getInput(), recipe.getMaterial());
          ret.setGroup(recipe.getGroup());
          ret.setCategory(recipe.getCategory());
@@ -136,11 +193,20 @@ index 38c2061ab4d1aa814e4a1ca77014fc65d0ed996b..f02b5845abd0d1c31caf01e660083b23
          return ret;
      }
  
-@@ -36,6 +37,7 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
-             CraftItemStack.asTemplate(this.getResult()),
+     @Override
+     public RecipeHolder<?> toMinecraftRecipe() {
+-        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), new net.minecraft.world.item.crafting.TransmuteRecipe(
++        final net.minecraft.world.item.crafting.TransmuteRecipe recipe = new net.minecraft.world.item.crafting.TransmuteRecipe( // Kiterino - Extra recipes API
+             new net.minecraft.world.item.crafting.Recipe.CommonInfo(true),
+             new net.minecraft.world.item.crafting.CraftingRecipe.CraftingBookInfo(CraftRecipe.getCategory(this.getCategory()), this.getGroup()),
+             CraftRecipe.toIngredient(this.getInput(), true),
+@@ -36,6 +37,8 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
+             net.minecraft.world.item.crafting.TransmuteRecipe.DEFAULT_MATERIAL_COUNT,
+             TransmuteResult.fromTemplate(CraftItemStack.asTemplate(this.getResult())),
              false
-         );
-+        recipe.special = isSpecial(); // Kiterino - Extra recipes API
-         MinecraftServer.getServer().getRecipeManager().addRecipe(new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe));
+-        ));
++        );
++        recipe.special = this.isSpecial(); // Kiterino - Extra recipes API
++        return new RecipeHolder<>(CraftNamespacedKey.toResourceKey(Registries.RECIPE, this.getKey()), recipe); // Kiterino - Extra recipes API
      }
  }

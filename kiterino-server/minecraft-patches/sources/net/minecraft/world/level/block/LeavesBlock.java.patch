@@ -1,12 +1,12 @@
 --- a/net/minecraft/world/level/block/LeavesBlock.java
 +++ b/net/minecraft/world/level/block/LeavesBlock.java
-@@ -39,11 +_,20 @@
-     public abstract MapCodec<? extends LeavesBlock> codec();
+@@ -36,11 +_,20 @@
+     private static volatile boolean cutoutLeaves = true;
  
-     public LeavesBlock(final float leafParticleChance, final BlockBehaviour.Properties properties) {
+     public LeavesBlock(final AmbientLeavesBlockSoundPlayer ambientLeavesBlockSoundPlayer, final BlockBehaviour.Properties properties) {
 -        super(properties);
 +        super(properties(properties)); // Kiterino - No collision for leaves
-         this.leafParticleChance = leafParticleChance;
+         this.ambientLeavesBlockSoundPlayer = ambientLeavesBlockSoundPlayer;
          this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, 7).setValue(PERSISTENT, false).setValue(WATERLOGGED, false));
      }
  
@@ -22,7 +22,7 @@
      @Override
      protected boolean skipRendering(final BlockState state, final BlockState neighborState, final Direction direction) {
          return !cutoutLeaves && neighborState.getBlock() instanceof LeavesBlock || super.skipRendering(state, neighborState, direction);
-@@ -55,7 +_,7 @@
+@@ -52,7 +_,7 @@
  
      @Override
      protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {

@@ -19,15 +19,15 @@ index 3c0e02d46d5670d69d3338f0aadff54bc86035de..dbf3ce0750c5154fd9a0933c53c9dac8
  
              level.playSound(
 diff --git a/net/minecraft/world/item/CrossbowItem.java b/net/minecraft/world/item/CrossbowItem.java
-index d54f67ac95b1f93ea6d3db10160c68def11acc4e..854708f28e0b63e0e374d587b587bef1575f5200 100644
+index dbecac5816d8346d35115f8d90e097f56c575db0..a94e096c6c9ee280c20914d1d77b02754c0af321 100644
 --- a/net/minecraft/world/item/CrossbowItem.java
 +++ b/net/minecraft/world/item/CrossbowItem.java
-@@ -198,7 +198,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
-         if (level instanceof ServerLevel serverLevel) {
+@@ -199,7 +199,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
              ChargedProjectiles charged = weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
              if (charged != null && !charged.isEmpty()) {
--                this.shoot(serverLevel, shooter, hand, weapon, charged.itemCopies(), power, uncertainty, shooter instanceof Player, targetOverride, 1.0F); // Paper - Pass draw strength
-+                if (!this.shoot(serverLevel, shooter, hand, weapon, charged.itemCopies(), power, uncertainty, shooter instanceof Player, targetOverride, 1.0F)) return; // Paper - Pass draw strength // Kiterino - Better EntityShootBowEvent cancellation
+                 List<ItemStack> projectiles = charged.itemCopies().toList();
+-                this.shoot(serverLevel, shooter, hand, weapon, projectiles, power, uncertainty, shooter instanceof Player, targetOverride, 1.0F); // Paper - Pass draw strength
++                if (!this.shoot(serverLevel, shooter, hand, weapon, projectiles, power, uncertainty, shooter instanceof Player, targetOverride, 1.0F)) return; // Paper - Pass draw strength // Kiterino - Better EntityShootBowEvent cancellation
                  if (shooter instanceof ServerPlayer player) {
                      CriteriaTriggers.SHOT_CROSSBOW.trigger(player, weapon);
                      player.awardStat(Stats.ITEM_USED.get(weapon.getItem()));

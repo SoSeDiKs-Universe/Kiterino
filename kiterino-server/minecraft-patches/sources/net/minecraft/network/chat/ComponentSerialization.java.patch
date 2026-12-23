@@ -1,28 +1,28 @@
 --- a/net/minecraft/network/chat/ComponentSerialization.java
 +++ b/net/minecraft/network/chat/ComponentSerialization.java
-@@ -52,13 +_,111 @@
- 
-             @Override
-             public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, Component object) {
-+                // Kiterino start - Parse hover events
-+                if (me.sosedik.kiterino.KiterinoConfig.parseItemHoversEverywhere && !DONT_RENDER_TRANSLATABLES.get()) {
-+                    java.util.Locale locale = registryFriendlyByteBuf.adventure$locale;
-+                    if (locale == null) {
-+                        locale = java.util.Locale.US;
-+                    }
-+                    object = replaceHoverEvent(null, locale, object);
-+                }
-+                Component finalObject = object;
-+                // Kiterino end - Parse hover events
-                 RegistryOps<net.minecraft.nbt.Tag> registryOps = registryFriendlyByteBuf.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
-                 net.minecraft.nbt.Tag tag = (DONT_RENDER_TRANSLATABLES.get() ? CODEC : ComponentSerialization.localizedCodec(registryFriendlyByteBuf.adventure$locale))
--                    .encodeStart(registryOps, object).getOrThrow(error -> new io.netty.handler.codec.EncoderException("Failed to encode: " + error + " " + object));
-+                    .encodeStart(registryOps, object).getOrThrow(error -> new io.netty.handler.codec.EncoderException("Failed to encode: " + error + " " + finalObject)); // Kiterino - Parse hover events
-                 this.streamCodec.encode(registryFriendlyByteBuf, tag);
-             }
-         };
-     }
+@@ -37,12 +_,111 @@
+     public static final Codec<Component> CODEC = Codec.recursive("Component", ComponentSerialization::createCodec);
+     public static final StreamCodec<RegistryFriendlyByteBuf, Component> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
+     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
+-    public static final StreamCodec<RegistryFriendlyByteBuf, Component> TRUSTED_STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC);
++    public static final StreamCodec<RegistryFriendlyByteBuf, Component> TRUSTED_STREAM_CODEC = parseHoverEvents(ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC)); // Kiterino - Parse hover events
+     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> TRUSTED_OPTIONAL_STREAM_CODEC = TRUSTED_STREAM_CODEC.apply(
+         ByteBufCodecs::optional
+     );
+     public static final StreamCodec<ByteBuf, Component> TRUSTED_CONTEXT_FREE_STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
+     public static final ThreadLocal<Boolean> DONT_RENDER_TRANSLATABLES = ThreadLocal.withInitial(() -> false); // Paper - adventure; conditionally render translatable components
++
 +    // Kiterino start - Parse hover events
++    private static StreamCodec<RegistryFriendlyByteBuf, Component> parseHoverEvents(final StreamCodec<RegistryFriendlyByteBuf, Component> codec) {
++        return StreamCodec.of((output, component) -> {
++            if (me.sosedik.kiterino.KiterinoConfig.parseItemHoversEverywhere && !DONT_RENDER_TRANSLATABLES.get()) {
++                java.util.Locale locale = output.adventure$locale == null ? java.util.Locale.US : output.adventure$locale;
++                component = replaceHoverEvent(null, locale, component);
++            }
++            codec.encode(output, component);
++        }, codec);
++    }
++
 +    /**
 +     * Applies item modifiers to item hovers (and disguises custom entity hovers) in the given component tree.
 +     * <p>
@@ -84,7 +84,7 @@
 +
 +        if (hoverEvent instanceof HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate item)) {
 +            var context = new me.sosedik.kiterino.modifier.item.context.packet.BaseItemContext(me.sosedik.kiterino.modifier.item.context.ItemModifierContextType.CHAT_ITEM, null);
-+            var contextBox = new me.sosedik.kiterino.modifier.item.ItemContextBox(player, locale, context, item.create().asBukkitCopy());
++            var contextBox = new me.sosedik.kiterino.modifier.item.ItemContextBox(player, locale, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(item.create()));
 +            var bukkitItem = me.sosedik.kiterino.modifier.item.ItemModifier.modifyItem(contextBox);
 +            if (bukkitItem == null) {
 +                return current;
@@ -95,7 +95,7 @@
 +                return io.papermc.paper.adventure.PaperAdventure.asVanilla(bukkitItem.effectiveName().hoverEvent(bukkitItem));
 +            }
 +
-+            Style style = current.getStyle().withHoverEvent(new HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(net.minecraft.world.item.ItemStack.fromBukkitCopy(bukkitItem))));
++            Style style = current.getStyle().withHoverEvent(new HoverEvent.ShowItem(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bukkitItem))));
 +            return (copy == null ? component.copy() : copy).setStyle(style);
 +        }
 +
@@ -110,6 +110,6 @@
 +        return current;
 +    }
 +    // Kiterino end - Parse hover events
-     // Paper end - adventure; use locale from bytebuf for translation
-     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> TRUSTED_OPTIONAL_STREAM_CODEC = TRUSTED_STREAM_CODEC.apply(
-         ByteBufCodecs::optional
+ 
+     public static Codec<Component> flatRestrictedCodec(final int maxFlatSize) {
+         return new Codec<Component>() {

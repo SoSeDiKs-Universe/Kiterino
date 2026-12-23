@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
-@@ -95,6 +_,13 @@
+@@ -96,6 +_,13 @@
                  this.title = title;
              }
  

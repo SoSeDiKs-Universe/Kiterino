@@ -6,16 +6,16 @@
      private Location spawnLocation;
 +    // Kiterino start - Expose invalid world to PlayerSpawnLocationEvent
 +    private final Location initialLocation;
-+    private final @org.jetbrains.annotations.Nullable org.bukkit.NamespacedKey initialDimensionId;
++    private final org.bukkit.@org.jspecify.annotations.Nullable NamespacedKey initialDimensionId;
 +    // Kiterino end - Expose invalid world to PlayerSpawnLocationEvent
  
-     public PlayerSpawnLocationEvent(@NotNull final Player player, @NotNull Location spawnLocation) {
+     public PlayerSpawnLocationEvent(final Player player, final Location spawnLocation) {
 +        // Kiterino start - Expose invalid world to PlayerSpawnLocationEvent
 +        this(player, spawnLocation, null, null);
 +    }
 +
 +    @org.jetbrains.annotations.ApiStatus.Internal
-+    public PlayerSpawnLocationEvent(@NotNull final Player player, @NotNull Location spawnLocation, @org.jetbrains.annotations.Nullable Location initialLocation, @org.jetbrains.annotations.Nullable String initialDimensionId) {
++    public PlayerSpawnLocationEvent(final Player player, final Location spawnLocation, final @org.jspecify.annotations.Nullable Location initialLocation, final @org.jspecify.annotations.Nullable String initialDimensionId) {
          super(player);
 +        this.initialLocation = initialLocation == null ? spawnLocation.clone() : initialLocation;
 +        this.initialDimensionId = initialDimensionId == null ? null : org.bukkit.NamespacedKey.fromString(initialDimensionId);
@@ -23,7 +23,7 @@
          this.spawnLocation = spawnLocation;
      }
  
-@@ -54,6 +_,36 @@
+@@ -53,6 +_,36 @@
          Preconditions.checkArgument(location.getWorld() != null, "World cannot be null");
          this.spawnLocation = location.clone();
      }
@@ -35,7 +35,7 @@
 +     *
 +     * @return initial spawn location
 +     */
-+    public @NotNull Location getInitialLocation() {
++    public Location getInitialLocation() {
 +        return this.initialLocation.clone();
 +    }
 +
@@ -53,10 +53,10 @@
 +     *
 +     * @return the initial dimension id
 +     */
-+    public @org.jetbrains.annotations.Nullable org.bukkit.NamespacedKey getInitialDimensionId() {
++    public org.bukkit.@org.jspecify.annotations.Nullable NamespacedKey getInitialDimensionId() {
 +        return this.initialDimensionId;
 +    }
 +    // Kiterino end - Expose invalid world to PlayerSpawnLocationEvent
  
-     @NotNull
      @Override
+     public HandlerList getHandlers() {

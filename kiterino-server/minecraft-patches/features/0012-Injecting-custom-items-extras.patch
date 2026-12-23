@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Tue, 5 Aug 2025 02:38:09 +0300
+Subject: [PATCH] Injecting custom items extras
+
+
+diff --git a/net/minecraft/core/MappedRegistry.java b/net/minecraft/core/MappedRegistry.java
+index 6405c8c92795232fd2ac3a4d7e2fb5e460c18d02..815581ec2bd1912fde21e95928b5bda423b320ea 100644
+--- a/net/minecraft/core/MappedRegistry.java
++++ b/net/minecraft/core/MappedRegistry.java
+@@ -343,6 +343,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
+         return this;
+     }
+ 
++    // Kiterino start - Injecting custom items extras
++    @Override
++    public boolean isFrozen() {
++        return this.frozen;
++    }
++    // Kiterino end - Injecting custom items extras
++
+     @Override
+     public Holder.Reference<T> createIntrusiveHolder(final T value) {
+         if (this.unregisteredIntrusiveHolders == null) {
+diff --git a/net/minecraft/core/Registry.java b/net/minecraft/core/Registry.java
+index 38a2f7604ce2b603ea66339675574ea9c80f46ac..364f1cb86c45b9e3957fdf75a6cea19e7f336a24 100644
+--- a/net/minecraft/core/Registry.java
++++ b/net/minecraft/core/Registry.java
+@@ -127,6 +127,10 @@ public interface Registry<T> extends IdMap<T>, Keyable, HolderLookup.RegistryLoo
+ 
+     Registry<T> freeze();
+ 
++    // Kiterino start - Injecting custom items extras
++    boolean isFrozen();
++    // Kiterino end - Injecting custom items extras
++
+     Holder.Reference<T> createIntrusiveHolder(T value);
+ 
+     Optional<Holder.Reference<T>> get(int id);
+diff --git a/net/minecraft/world/item/ShearsItem.java b/net/minecraft/world/item/ShearsItem.java
+index 9750a2a7f6d13f93119d0c6fba0bf11064d46e55..1f20041eb2f1130885083730057d0e9a05194661 100644
+--- a/net/minecraft/world/item/ShearsItem.java
++++ b/net/minecraft/world/item/ShearsItem.java
+@@ -30,7 +30,7 @@ public class ShearsItem extends Item {
+     }
+ 
+     public static Tool createToolProperties() {
+-        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
++        HolderGetter<Block> registrationLookup = BuiltInRegistries.BLOCK.isFrozen() ? BuiltInRegistries.BLOCK : BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK); // Kiterino - Injecting custom items extras
+         return new Tool(
+             List.of(
+                 Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
+diff --git a/net/minecraft/world/item/ToolMaterial.java b/net/minecraft/world/item/ToolMaterial.java
+index b4dcac7a0d4e598a10017ff370fa1b4071c74737..0fc90d4e8ef36425d282ce51525b2da120dcef2d 100644
+--- a/net/minecraft/world/item/ToolMaterial.java
++++ b/net/minecraft/world/item/ToolMaterial.java
+@@ -31,6 +31,11 @@ public record ToolMaterial(
+     );
+ 
+     private Item.Properties applyCommonProperties(final Item.Properties properties) {
++        // Kiterino start - Injecting custom items extras
++        if (this.repairItems == ItemTags.ANVIL) {
++            return properties;
++        }
++        // Kiterino end - Injecting custom items extras
+         return properties.durability(this.durability).repairable(this.repairItems).enchantable(this.enchantmentValue);
+     }
+ 
+@@ -41,7 +46,7 @@ public record ToolMaterial(
+         final float attackSpeedBaseline,
+         final float disableBlockingSeconds
+     ) {
+-        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
++        HolderGetter<Block> registrationLookup = BuiltInRegistries.BLOCK.isFrozen() ? BuiltInRegistries.BLOCK : BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK); // Kiterino - Injecting custom items extras
+         return this.applyCommonProperties(properties)
+             .component(
+                 DataComponents.TOOL,
+@@ -75,7 +80,7 @@ public record ToolMaterial(
+     }
+ 
+     public Item.Properties applySwordProperties(final Item.Properties properties, final float attackDamageBaseline, final float attackSpeedBaseline) {
+-        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
++        HolderGetter<Block> registrationLookup = BuiltInRegistries.BLOCK.isFrozen() ? BuiltInRegistries.BLOCK : BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK); // Kiterino - Injecting custom items extras
+         return this.applyCommonProperties(properties)
+             .component(
+                 DataComponents.TOOL,

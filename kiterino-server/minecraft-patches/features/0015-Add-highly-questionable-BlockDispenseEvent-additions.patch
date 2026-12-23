@@ -1,0 +1,228 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sun, 16 Nov 2025 14:25:15 +0200
+Subject: [PATCH] Add highly questionable BlockDispenseEvent additions
+
+
+diff --git a/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java b/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
+index 71a531436d078ae91dd454aff4abf1d74fd7d832..3446212979655b4ff6139c2a897c07847e7c28d3 100644
+--- a/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
++++ b/net/minecraft/core/dispenser/DefaultDispenseItemBehavior.java
+@@ -27,7 +27,12 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
+         Position position = DispenserBlock.getDispensePosition(source);
+         ItemStack itemStack = dispensed.split(1);
+         // CraftBukkit start
+-        if (!DefaultDispenseItemBehavior.spawnItem(source.level(), itemStack, 6, this.direction, position, source)) {
++        // Kiterino start - More BlockDispenseEvent API
++        ItemStack result = DefaultDispenseItemBehavior.spawnItem(source.level(), dispensed, itemStack, 6, this.direction, position, source);
++        if (result != null) {
++            return result;
++        } else {
++            // Kiterino end - More BlockDispenseEvent API
+             dispensed.grow(1);
+         }
+         // CraftBukkit end
+@@ -63,8 +68,8 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
+     }
+ 
+     // CraftBukkit start - void -> boolean return
+-    public static boolean spawnItem(Level level, ItemStack itemStack, int accuracy, Direction direction, Position position, BlockSource source) {
+-        if (itemStack.isEmpty()) return true;
++    public static @org.jspecify.annotations.Nullable ItemStack spawnItem(Level level, ItemStack original, ItemStack itemStack, int accuracy, Direction direction, Position position, BlockSource source) { // Kiterino - Change return type, expose original - More BlockDispenseEvent API
++        if (itemStack.isEmpty()) return original; // Kiterino - More BlockDispenseEvent API
+         ItemEntity itemEntity = DefaultDispenseItemBehavior.prepareItem(level, itemStack, accuracy, direction, position);
+ 
+         org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
+@@ -74,27 +79,37 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
+         level.getCraftServer().getPluginManager().callEvent(event);
+ 
+         if (event.isCancelled()) {
+-            return false;
++            return null; // Kiterino - More BlockDispenseEvent API
+         }
+ 
+-        itemEntity.setItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem()));
++        // Kiterino start - More BlockDispenseEvent API
++        if (source.state().is(net.minecraft.world.level.block.Blocks.DISPENSER) && event.getLeftoverItem() != null) {
++            if (original.isEmpty()) {
++                return org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getLeftoverItem());
++            }
++            addToInventoryOrDispenseS(source, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getLeftoverItem()));
++            return original;
++        }
++        // Kiterino end - More BlockDispenseEvent API
++
++        itemEntity.setItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem())); // Kiterino - More BlockDispenseEvent API
+         itemEntity.setDeltaMovement(org.bukkit.craftbukkit.util.CraftVector.toVec3(event.getVelocity()));
+ 
+         if (source.state().is(net.minecraft.world.level.block.Blocks.DISPENSER) && event.getItem().getType() != craftItem.getType()) {
+             // Chain to handler for new item
+-            ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++            ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
+             DispenseItemBehavior dispenseBehavior = DispenserBlock.getDispenseBehavior(source, eventStack);
+             if (dispenseBehavior != DispenseItemBehavior.NOOP && dispenseBehavior.getClass() != DefaultDispenseItemBehavior.class) {
+                 dispenseBehavior.dispense(source, eventStack);
+             } else {
+                 level.addFreshEntity(itemEntity);
+             }
+-            return false;
++            return null; // Kiterino - More BlockDispenseEvent API
+         }
+ 
+         level.addFreshEntity(itemEntity);
+ 
+-        return true;
++        return original; // Kiterino - More BlockDispenseEvent API
+         // CraftBukkit end
+     }
+ 
+@@ -124,7 +139,12 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
+         return dispensed;
+     }
+ 
++    // Kiterino start - More BlockDispenseEvent API
+     private void addToInventoryOrDispense(final BlockSource source, final ItemStack itemStack) {
++        addToInventoryOrDispenseS(source, itemStack);
++    }
++    private static void addToInventoryOrDispenseS(BlockSource source, ItemStack itemStack) {
++        // Kiterino end - More BlockDispenseEvent API
+         ItemStack remainder = source.blockEntity().insertItem(itemStack);
+         if (!remainder.isEmpty()) {
+             Direction direction = source.state().getValue(DispenserBlock.FACING);
+diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
+index a351b9b76836f60c7a5cc565ebbd33541b6a85e0..893301a6ac77ec422c957eb4cf67be66f9084c98 100644
+--- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
++++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
+@@ -96,7 +96,7 @@ public interface DispenseItemBehavior {
+                     if (!event.getItem().equals(craftItem)) {
+                         shrink = false;
+                         // Chain to handler for new item
+-                        ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++                        ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
+                         DispenseItemBehavior dispenseBehavior = DispenserBlock.getDispenseBehavior(source, eventStack);
+                         if (dispenseBehavior != DispenseItemBehavior.NOOP && dispenseBehavior != this) {
+                             dispenseBehavior.dispense(source, eventStack);
+@@ -145,7 +145,7 @@ public interface DispenseItemBehavior {
+                                 if (!event.getItem().equals(craftItem)) {
+                                     shrink = false;
+                                     // Chain to handler for new item
+-                                    ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++                                    ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
+                                     DispenseItemBehavior dispenseBehavior = DispenserBlock.getDispenseBehavior(source, eventStack);
+                                     if (dispenseBehavior != DispenseItemBehavior.NOOP && dispenseBehavior != this) {
+                                         dispenseBehavior.dispense(source, eventStack);
+@@ -199,6 +199,7 @@ public interface DispenseItemBehavior {
+                 // CraftBukkit start
+                 BlockState state = level.getBlockState(target);
+                 ItemStack dispensedItem = dispensed; // Paper - track changed item from the dispense event
++                ItemStack leftover = new ItemStack(Items.BUCKET); // Kiterino - More BlockDispenseEvent API
+                 // Paper start - correctly check if the bucket place will succeed
+                 /* Taken from SolidBucketItem#emptyContents */
+                 boolean willEmptyContentsSolidBucketItem = bucket instanceof net.minecraft.world.item.SolidBucketItem && level.isInWorldBounds(target) && state.isAir();
+@@ -210,6 +211,7 @@ public interface DispenseItemBehavior {
+                     org.bukkit.inventory.ItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(dispensed.copyWithCount(1)); // Paper - single item in event
+ 
+                     org.bukkit.event.block.BlockDispenseEvent event = new org.bukkit.event.block.BlockDispenseEvent(block, craftItem.clone(), org.bukkit.craftbukkit.util.CraftVector.toBukkit(target));
++                    event.setLeftoverItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(leftover)); // Kiterino - More BlockDispenseEvent API
+                     level.getCraftServer().getPluginManager().callEvent(event);
+ 
+                     if (event.isCancelled()) {
+@@ -218,7 +220,7 @@ public interface DispenseItemBehavior {
+ 
+                     if (!event.getItem().equals(craftItem)) {
+                         // Chain to handler for new item
+-                        ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++                        ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
+                         DispenseItemBehavior dispenseBehavior = DispenserBlock.getDispenseBehavior(source, eventStack);
+                         if (dispenseBehavior != DispenseItemBehavior.NOOP && dispenseBehavior != this) {
+                             dispenseBehavior.dispense(source, eventStack);
+@@ -226,6 +228,12 @@ public interface DispenseItemBehavior {
+                         }
+                     }
+ 
++                    // Kiterino start - More BlockDispenseEvent API
++                    if (event.getLeftoverItem() != null) {
++                        leftover = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getLeftoverItem());
++                    }
++                    // Kiterino end - More BlockDispenseEvent API
++
+                     // Paper start - track changed item from dispense event
+                     dispensedItem = org.bukkit.craftbukkit.inventory.CraftItemStack.unwrap(event.getItem()); // unwrap is safe here as the stack isn't mutated
+                     bucket = (DispensibleContainerItem)dispensedItem.getItem();
+@@ -235,7 +243,7 @@ public interface DispenseItemBehavior {
+ 
+                 if (bucket.emptyContents(null, level, target, null)) {
+                     bucket.checkExtraContent(null, level, dispensedItem, target); // Paper - track changed item from dispense event
+-                    return this.consumeWithRemainder(source, dispensed, new ItemStack(Items.BUCKET));
++                    return this.consumeWithRemainder(source, dispensed, leftover); // Kiterino - More BlockDispenseEvent API
+                 } else {
+                     return this.defaultDispenseItemBehavior.dispense(source, dispensed);
+                 }
+@@ -264,15 +272,18 @@ public interface DispenseItemBehavior {
+                     }
+ 
+                     // Paper start - Call BlockDispenseEvent
+-                    ItemStack result = org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockDispenseEvent(source, target, dispensed, this);
+-                    if (result != null) {
+-                        return result;
++                    // Kiterino start - More BlockDispenseEvent API
++                    var event = org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockDispenseEventInspectable(source, target, dispensed, this, e -> e.setLeftoverItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(pickup)));
++                    if (event.result.preventBehaviour()) {
++                        return dispensed;
+                     }
++                    // Kiterino end - More BlockDispenseEvent API
+                     // Paper end - Call BlockDispenseEvent
+                     level.gameEvent(null, GameEvent.FLUID_PICKUP, target);
+-                    Item targetType = pickup.getItem();
+-                    pickup = bucket.pickupBlock(null, level, target, blockState); // CraftBukkit - from above
+-                    return this.consumeWithRemainder(source, dispensed, new ItemStack(targetType));
++                    // Kiterino start - More BlockDispenseEvent API
++                    bucket.pickupBlock(null, level, target, blockState); // CraftBukkit - from above
++                    return this.consumeWithRemainder(source, dispensed, event.getLeftoverItem() == null ? pickup : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getLeftoverItem())); // null = default leftover
++                    // Kiterino end - More BlockDispenseEvent API
+                 } else {
+                     return super.execute(source, dispensed);
+                 }
+@@ -368,7 +379,7 @@ public interface DispenseItemBehavior {
+                 if (!event.getItem().equals(craftItem)) {
+                     shrink = false;
+                     // Chain to handler for new item
+-                    ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++                    ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
+                     DispenseItemBehavior dispenseBehavior = DispenserBlock.getDispenseBehavior(source, eventStack);
+                     if (dispenseBehavior != DispenseItemBehavior.NOOP && dispenseBehavior != this) {
+                         dispenseBehavior.dispense(source, eventStack);
+@@ -559,7 +570,7 @@ public interface DispenseItemBehavior {
+ 
+                 if (!event.getItem().equals(craftItem)) {
+                     // Chain to handler for new item
+-                    ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getItem());
++                    ItemStack eventStack = org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
+                     DispenseItemBehavior dispenseBehavior = DispenserBlock.getDispenseBehavior(source, eventStack);
+                     if (dispenseBehavior != DispenseItemBehavior.NOOP && dispenseBehavior != this) {
+                         dispenseBehavior.dispense(source, eventStack);
+@@ -624,10 +635,12 @@ public interface DispenseItemBehavior {
+                     }
+ 
+                     // Paper start - Call BlockDispenseEvent
+-                    ItemStack result = org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockDispenseEvent(source, target, dispensed, this);
+-                    if (result != null) {
+-                        return result;
++                    // Kiterino start - More BlockDispenseEvent API
++                    var event = org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockDispenseEventInspectable(source, target, dispensed, this, e -> e.setLeftoverItem(org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(new ItemStack(Items.GLASS_BOTTLE))));
++                    if (event.result.preventBehaviour()) {
++                        return dispensed;
+                     }
++                    // Kiterino end - More BlockDispenseEvent API
+                     // Paper end - Call BlockDispenseEvent
+                     if (!level.isClientSide()) {
+                         RandomSource random = level.getRandom();
+@@ -642,7 +655,7 @@ public interface DispenseItemBehavior {
+                     level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                     level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                     level.setBlockAndUpdate(target, Blocks.MUD.defaultBlockState());
+-                    return this.consumeWithRemainder(source, dispensed, new ItemStack(Items.GLASS_BOTTLE));
++                    return this.consumeWithRemainder(source, dispensed, event.getLeftoverItem() == null ? new ItemStack(Items.GLASS_BOTTLE) : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(event.getLeftoverItem())); // Kiterino - More BlockDispenseEvent API
+                 }
+             }
+         );

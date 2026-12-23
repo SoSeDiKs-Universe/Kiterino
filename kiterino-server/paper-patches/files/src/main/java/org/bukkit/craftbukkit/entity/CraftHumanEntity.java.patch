@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
-@@ -144,11 +_,22 @@
+@@ -146,11 +_,22 @@
  
      @Override
      public void setItemOnCursor(ItemStack item) {
@@ -12,7 +12,7 @@
          }
 +        // Kiterino start - Call PlayerInventorySlotChangeEvent on cursor change
 +        if (this instanceof CraftPlayer player) {
-+            var event = new io.papermc.paper.event.player.PlayerInventorySlotChangeEvent(player, me.sosedik.kiterino.inventory.InventorySlotHelper.CURSOR, CraftItemStack.asCraftCopy(oldStack), CraftItemStack.asCraftMirror(stack.copy()));
++            var event = new io.papermc.paper.event.player.PlayerInventorySlotChangeEvent(player, me.sosedik.kiterino.inventory.InventorySlotHelper.CURSOR, oldStack.clone(), CraftItemStack.asBukkitMirror(stack.copy()));
 +            event.setShouldTriggerAdvancements(false);
 +            event.callEvent();
 +            if (event.shouldTriggerAdvancements()) {
@@ -23,7 +23,7 @@
      }
  
      @Override
-@@ -703,6 +_,28 @@
+@@ -713,6 +_,28 @@
      public int discoverRecipes(Collection<NamespacedKey> recipes) {
          return this.getHandle().awardRecipes(this.bukkitKeysToMinecraftRecipes(recipes));
      }

@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SoSeDiK <mrsosedik@gmail.com>
+Date: Sat, 19 Dec 2026 04:03:41 +0200
+Subject: [PATCH] Indirect riders
+
+API for players steering an entity through its passenger. Purpur's rider getters keep returning only the direct rider.
+
+diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+index 10bbe29e9676c33952214c182896d3a09c2bfca5..003d2c069e4b85205f79064f790aab2028ccc824 100644
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+@@ -1501,13 +1501,13 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+     // Purpur start - Ridables
+     @Override
+     public org.bukkit.entity.Player getRider() {
+-        net.minecraft.world.entity.player.Player rider = getHandle().getRider();
++        net.minecraft.world.entity.player.Player rider = getHandle().rider; // Kiterino - Indirect riders - direct rider only
+         return rider != null ? (org.bukkit.entity.Player) rider.getBukkitEntity() : null;
+     }
+ 
+     @Override
+     public boolean hasRider() {
+-        return getHandle().getRider() != null;
++        return getHandle().rider != null; // Kiterino - Indirect riders - direct rider only
+     }
+ 
+     @Override
+@@ -1551,6 +1551,24 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+     }
+     // Kiterino end - Allow setting entity's rider
+ 
++    // Kiterino start - Indirect riders
++    @Override
++    public org.bukkit.entity.Player getIndirectRider() {
++        net.minecraft.world.entity.player.Player indirectRider = getHandle().getIndirectRider();
++        return indirectRider != null ? (org.bukkit.entity.Player) indirectRider.getBukkitEntity() : null;
++    }
++
++    @Override
++    public boolean ignoresIndirectRiderRequirements() {
++        return getHandle().ignoresIndirectRiderRequirements;
++    }
++
++    @Override
++    public void setIgnoresIndirectRiderRequirements(boolean ignore) {
++        getHandle().ignoresIndirectRiderRequirements = ignore;
++    }
++    // Kiterino end - Indirect riders
++
+     // Kiterino start - Allow resending entity metadata
+     @Override
+     public void resendMetadata(int index) {
