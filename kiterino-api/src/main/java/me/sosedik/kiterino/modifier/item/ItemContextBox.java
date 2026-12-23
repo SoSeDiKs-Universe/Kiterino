@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContext;
 import net.kyori.adventure.text.ComponentLike;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -131,7 +132,7 @@ public class ItemContextBox {
             }
             this.item.setData(DataComponentTypes.LORE, lore);
         } catch (IllegalArgumentException e) {
-            logDroppedLore(e);
+            this.logDroppedLore(e);
         }
     }
 
@@ -153,7 +154,7 @@ public class ItemContextBox {
             }
             this.item.setData(DataComponentTypes.LORE, lore);
         } catch (IllegalArgumentException e) {
-            logDroppedLore(e);
+            this.logDroppedLore(e);
         }
     }
 
@@ -183,12 +184,12 @@ public class ItemContextBox {
             }
             this.item.setData(DataComponentTypes.LORE, lore);
         } catch (IllegalArgumentException e) {
-            logDroppedLore(e);
+            this.logDroppedLore(e);
         }
     }
 
     private void logDroppedLore(IllegalArgumentException e) {
-        org.bukkit.Bukkit.getLogger().fine("Dropped lore line(s) for " + this.item.getType() + ": " + e.getMessage());
+        Bukkit.getLogger().fine("Dropped lore line(s) for " + this.item.getType() + ": " + e.getMessage());
     }
 
     /**
