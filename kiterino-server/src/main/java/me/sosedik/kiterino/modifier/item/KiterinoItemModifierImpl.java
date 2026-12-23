@@ -1,17 +1,13 @@
 package me.sosedik.kiterino.modifier.item;
-
-import org.bukkit.NamespacedKey;
-import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.NullMarked;
-
 import java.util.HashMap;
 import java.util.Map;
+import org.bukkit.NamespacedKey;
+import org.jetbrains.annotations.ApiStatus;
 
 /**
- * Handles visual modification for injected items
+ * Handles visual modification for injected items.
  */
 @ApiStatus.Internal
-@NullMarked
 // Kiterino - Implement packet item faker for injected items
 public final class KiterinoItemModifierImpl extends ItemModifier {
 

@@ -1,5 +1,4 @@
 package me.sosedik.kiterino.modifier.item;
-
 import com.mojang.datafixers.util.Pair;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.BlockItemDataProperties;
@@ -12,6 +11,18 @@ import io.papermc.paper.datacomponent.item.UseCooldown;
 import io.papermc.paper.datacomponent.item.UseRemainder;
 import io.papermc.paper.registry.TypedKey;
 import io.papermc.paper.registry.set.RegistryKeySet;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 import me.sosedik.kiterino.KiterinoConfig;
 import me.sosedik.kiterino.inventory.InventorySlotHelper;
 import me.sosedik.kiterino.modifier.item.context.ItemModifierContext;
@@ -34,6 +45,7 @@ import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -74,6 +86,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableIt
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -93,40 +106,30 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.BlockType;
+import org.bukkit.block.Container;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.craftbukkit.CraftEquipmentSlot;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.entity.CraftEntityType;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.inventory.CraftRecipe;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemType;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.logging.Level;
-
-@NullMarked
 public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
-    public static final Map<NamespacedKey, ItemModifier> modifiers = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Set<NamespacedKey> FAILED_MODIFIERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    @SuppressWarnings("checkstyle:ConstantName") // Also used by the patched ItemStack
+    public static final Map<NamespacedKey, ItemModifier> modifiers = new ConcurrentHashMap<>();
     public static final RegistryOps<Tag> SERIALIZATION_CONTEXT = MinecraftServer.getServer().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+    private static final Set<NamespacedKey> FAILED_MODIFIERS = ConcurrentHashMap.newKeySet();
 
     @Override
     public void registerModifier(ItemModifier itemModifier) {
@@ -158,7 +161,6 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         NamespacedKey priorId = null;
 
         KiterinoConfig.ItemModifiersOrder order = KiterinoConfig.itemModifiersOrder;
-        modifier:
         for (NamespacedKey modifierId : order.ids()) {
             ItemModifier modifier = modifiers.get(modifierId);
             if (modifier == null) {
@@ -175,10 +177,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             }
             if (modifier.skipAir() && contextBox.getItem().getType() == Material.AIR) continue;
 
-            ItemModifierContext context = contextBox.getContext();
-            do {
-                if (modifier.skipContext(context)) continue modifier;
-            } while ((context = context.getParentContext()) != null);
+            if (skipsContext(modifier, contextBox.getContext())) continue;
 
             ModificationResult result;
             try {
@@ -220,7 +219,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                     applyCooldown = contextBox.getInitialType().key().equals(useCooldown.cooldownGroup());
                 }
                 if (applyCooldown) {
-                    UseCooldown useCooldown = UseCooldown.useCooldown(viewer.getCooldown(contextBox.getInitialType()) / 20F).cooldownGroup(contextBox.getInitialType().getKey()).build();
+                    UseCooldown useCooldown = UseCooldown.useCooldown(viewer.getCooldown(contextBox.getInitialType()) / 20f).cooldownGroup(contextBox.getInitialType().getKey()).build();
                     item.setData(DataComponentTypes.USE_COOLDOWN, useCooldown);
                     modified = true;
                 }
@@ -267,14 +266,16 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 }
             }
             // Block storages
+            // CHECKSTYLE.OFF: SimplifyBooleanExpression
             if (false && item.getType().isBlock() && item.hasData(DataComponentTypes.BLOCK_DATA)) { // TODO not implemented yet
+                // CHECKSTYLE.ON: SimplifyBooleanExpression
                 BlockItemDataProperties blockItemDataProperties = item.getData(DataComponentTypes.BLOCK_DATA);
                 BlockType blockType = item.getType().asBlockType();
                 assert blockItemDataProperties != null;
                 assert blockType != null;
                 BlockData blockData = blockItemDataProperties.createBlockData(blockType);
                 BlockState blockState = blockData.createBlockState();
-                if (blockState instanceof org.bukkit.block.Container container) {
+                if (blockState instanceof Container container) {
                     var inventory = container.getInventory();
                     for (int i = 0; i < inventory.getSize(); i++) {
                         org.bukkit.inventory.ItemStack containerItem = inventory.getItem(i);
@@ -430,7 +431,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundContainerSetSlotPacket packet) {
         ItemStack original = packet.getItem();
         var context = new SlottedItemPacketContext(ItemModifierContextType.SET_SLOT, null, packet, packet.getSlot());
-        var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+        var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
         ItemStack result = fromBukkit(contextBox, original);
         return result == null ? packet : new ClientboundContainerSetSlotPacket(packet.getContainerId(), packet.getStateId(), packet.getSlot(), result);
     }
@@ -441,7 +442,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         for (int i = 0; i < items.size(); i++) {
             ItemStack original = items.get(i);
             var context = new SlottedItemPacketContext(ItemModifierContextType.WINDOW_ITEMS, null, packet, i);
-            var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+            var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
             ItemStack result = fromBukkit(contextBox, original);
             if (result == null) continue;
 
@@ -451,7 +452,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
         ItemStack carriedOriginal = packet.carriedItem();
         var context = new SlottedItemPacketContext(ItemModifierContextType.WINDOW_ITEMS, null, packet, InventorySlotHelper.CURSOR);
-        var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(carriedOriginal));
+        var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(carriedOriginal));
         ItemStack carriedResult = fromBukkit(contextBox, carriedOriginal);
         if (carriedResult != null) modified = true;
 
@@ -467,7 +468,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
     private static Packet<?> handle(@Nullable CraftPlayer player, ClientboundSetCursorItemPacket packet) {
         ItemStack original = packet.contents();
         var context = new SlottedItemPacketContext(ItemModifierContextType.SET_SLOT, null, packet, InventorySlotHelper.CURSOR);
-        var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+        var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
         ItemStack result = fromBukkit(contextBox, original);
         return result == null ? packet : new ClientboundSetCursorItemPacket(result);
     }
@@ -489,7 +490,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 }
                 return finalEntity;
             }, CraftEquipmentSlot.getSlot(slot.getFirst()));
-            var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+            var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
             ItemStack result = fromBukkit(contextBox, original);
             if (result != null) {
                 if (newSlots == null) newSlots = new ArrayList<>(slots);
@@ -530,7 +531,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         if (entity == null) {
             var contextType = ItemModifierContextType.UNKNOWN_ENTITY_DATA;
             var context = new UnknownEntityDataContext(contextType, null, packet, player == null ? null : player.getWorld(), entityId);
-            var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+            var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
             ItemStack result = fromBukkit(contextBox, original);
             return result == null ? packet : replaceDataValue(packet, itemIndex, result);
         }
@@ -568,7 +569,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
                 return packet;
             }
         }
-        var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+        var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
         ItemStack result = fromBukkit(contextBox, original);
         return result == null ? packet : replaceDataValue(packet, itemIndex, result);
     }
@@ -578,8 +579,8 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
      * The original packet is left untouched, as it might be shared between connections.
      *
      * @param packet the original packet
-     * @param index index of the item stack data value
-     * @param item the new item stack
+     * @param index  index of the item stack data value
+     * @param item   the new item stack
      * @return the new packet
      */
     private static ClientboundSetEntityDataPacket replaceDataValue(ClientboundSetEntityDataPacket packet, int index, ItemStack item) {
@@ -592,21 +593,32 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         ItemStack original = packet.contents();
         int slot = packet.slot();
         var context = new SlottedItemPacketContext(ItemModifierContextType.SET_SLOT, null, packet, toRawInventorySlot(slot)); // Contexts use raw menu slots
-        var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+        var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
         ItemStack result = fromBukkit(contextBox, original);
         return result == null ? packet : new ClientboundSetPlayerInventoryPacket(slot, result);
     }
 
     /**
      * Converts the player's inventory index into the raw inventory menu slot.
+     *
+     * @param inventoryIndex player's inventory index
+     * @return raw inventory menu slot
      */
     private static int toRawInventorySlot(int inventoryIndex) {
         if (inventoryIndex < 0) return inventoryIndex;
-        if (inventoryIndex < 9) return me.sosedik.kiterino.inventory.InventorySlotHelper.FIRST_HOTBAR_SLOT + inventoryIndex; // Hotbar
+        if (inventoryIndex < 9) return InventorySlotHelper.FIRST_HOTBAR_SLOT + inventoryIndex; // Hotbar
         if (inventoryIndex < 36) return inventoryIndex; // Main inventory
-        if (inventoryIndex < 40) return me.sosedik.kiterino.inventory.InventorySlotHelper.FEET_SLOT - (inventoryIndex - 36); // Armor, feet to head
-        if (inventoryIndex == 40) return me.sosedik.kiterino.inventory.InventorySlotHelper.OFF_HAND;
+        if (inventoryIndex < 40) return InventorySlotHelper.FEET_SLOT - (inventoryIndex - 36); // Armor, feet to head
+        if (inventoryIndex == 40) return InventorySlotHelper.OFF_HAND;
         return inventoryIndex;
+    }
+
+    private static boolean skipsContext(ItemModifier modifier, ItemModifierContext initialContext) {
+        ItemModifierContext context = initialContext;
+        do {
+            if (modifier.skipContext(context)) return true;
+        } while ((context = context.getParentContext()) != null);
+        return false;
     }
 
     // Yes, this also sucks!
@@ -817,20 +829,20 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             .map(holder -> {
                 if (fakeRecipeBook && KiterinoConfig.disableCraftableRecipes) {
                     modified[0] = true;
-                    return net.minecraft.world.item.Items.DEBUG_STICK.builtInRegistryHolder();
+                    return Items.DEBUG_STICK.builtInRegistryHolder();
                 }
                 if (holder.unwrapKey().map(itemResourceKey -> "minecraft".equals(itemResourceKey.identifier().getNamespace())).orElse(true)) {
                     return holder;
                 }
 
                 Item item = holder.value();
-                org.bukkit.inventory.ItemStack parsed = ItemModifier.modifyItem(player, player == null ? Locale.US : player.locale(), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(new ItemStack(item)));
+                org.bukkit.inventory.ItemStack parsed = ItemModifier.modifyItem(player, player == null ? Locale.US : player.locale(), CraftItemStack.asBukkitMirror(new ItemStack(item)));
                 if (parsed == null) {
                     return holder;
                 }
 
                 modified[0] = true;
-                return Holder.direct(org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(parsed).getItem());
+                return Holder.direct(CraftItemStack.asNMSCopy(parsed).getItem());
             })
             .toList();
 
@@ -859,7 +871,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
     }
 
     private static @Nullable ItemStack replaceItem(@Nullable CraftPlayer player, RecipeBookPacketContext context, ItemStack original) {
-        var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+        var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
         return fromBukkit(contextBox, original);
     }
 
@@ -878,7 +890,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             var context = new AdvancementPacketContext(ItemModifierContextType.ADVANCEMENT, null, packet, namespacedKey, oldHolder::toBukkit);
             ItemStackTemplate originalTemplate = oldDisplay.icon();
             ItemStack original = originalTemplate.create();
-            var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+            var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
             ItemStack result = fromBukkit(contextBox, original);
             if (result == null) continue;
 
@@ -919,7 +931,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             ItemCost itemCost = merchantOffer.getItemCostA();
             ItemStack original = itemCost.itemStack();
             var context = new MerchantOfferPacketContext(ItemModifierContextType.MERCHANT_OFFER, null, packet, merchantOffer.asBukkit(), MerchantOfferPacketContext.Slot.FIRST);
-            var contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+            var contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
             ItemStack result = fromBukkit(contextBox, original);
             if (result != null) {
                 modified = true;
@@ -931,7 +943,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             if (itemCost != null) {
                 original = itemCost.itemStack();
                 context = new MerchantOfferPacketContext(ItemModifierContextType.MERCHANT_OFFER, null, packet, merchantOffer.asBukkit(), MerchantOfferPacketContext.Slot.SECOND);
-                contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+                contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
                 result = fromBukkit(contextBox, original);
                 if (result != null) {
                     if (!modified) {
@@ -944,7 +956,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
             original = merchantOffer.getResult();
             context = new MerchantOfferPacketContext(ItemModifierContextType.MERCHANT_OFFER, null, packet, merchantOffer.asBukkit(), MerchantOfferPacketContext.Slot.RESULT);
-            contextBox = new ItemContextBox(player, context, org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+            contextBox = new ItemContextBox(player, context, CraftItemStack.asBukkitCopy(original));
             result = fromBukkit(contextBox, original);
             if (result != null) {
                 if (!modified) {
@@ -966,7 +978,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
         ItemStackTemplate originalTemplate = particleOption.itemStack;
         ItemStack original = originalTemplate.create();
-        var contextBox = new ItemContextBox(player, new BasePacketContext(ItemModifierContextType.PARTICLE, null, initialPacket), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(original));
+        var contextBox = new ItemContextBox(player, new BasePacketContext(ItemModifierContextType.PARTICLE, null, initialPacket), CraftItemStack.asBukkitCopy(original));
         ItemStack result = fromBukkit(contextBox, original);
         if (result == null) return initialPacket;
 
@@ -1021,9 +1033,9 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
 
         // Kiterino start - Prevent creative from overriding items
         CraftPlayer player = (CraftPlayer) contextBox.getViewer();
-        if (player != null && me.sosedik.kiterino.KiterinoConfig.preventCreativeItemOverride && player.getGameMode() == org.bukkit.GameMode.CREATIVE && (!org.bukkit.inventory.ItemStack.isEmpty(bukkitItem) || !original.isEmpty())) {
-            ItemStack itemStack = bukkitItem == null ? original.copy() : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bukkitItem);
-            CompoundTag itemData = original.isEmpty() ? null : (CompoundTag) net.minecraft.world.item.ItemStack.CODEC.encodeStart(
+        if (player != null && KiterinoConfig.preventCreativeItemOverride && player.getGameMode() == GameMode.CREATIVE && (!org.bukkit.inventory.ItemStack.isEmpty(bukkitItem) || !original.isEmpty())) {
+            ItemStack itemStack = bukkitItem == null ? original.copy() : CraftItemStack.asNMSCopy(bukkitItem);
+            CompoundTag itemData = original.isEmpty() ? null : (CompoundTag) ItemStack.CODEC.encodeStart(
                 SERIALIZATION_CONTEXT,
                 original
             ).getOrThrow();
@@ -1031,7 +1043,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
             if (itemData != null) {
                 var outputStream = new ByteArrayOutputStream();
                 try {
-                    net.minecraft.nbt.NbtIo.writeCompressed(
+                    NbtIo.writeCompressed(
                         itemData,
                         outputStream
                     );
@@ -1047,7 +1059,7 @@ public class ItemModifiersHandlerImpl extends ItemModifiersHandler {
         }
         // Kiterino end - Prevent creative from overriding items
 
-        return bukkitItem == null ? null : org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(bukkitItem);
+        return bukkitItem == null ? null : CraftItemStack.asNMSCopy(bukkitItem);
     }
 
 }

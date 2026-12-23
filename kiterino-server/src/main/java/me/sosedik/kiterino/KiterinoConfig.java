@@ -1,13 +1,5 @@
 package me.sosedik.kiterino;
-
 import com.google.common.base.Throwables;
-import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
-import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.YamlConfiguration;
-import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
-
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -20,9 +12,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
+import me.sosedik.kiterino.world.block.CauldronLevels;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.jspecify.annotations.Nullable;
 
-@SuppressWarnings("unused")
-@NullMarked
+// Options are kept next to the methods reading them
+@SuppressWarnings({"unused", "checkstyle:DeclarationOrder", "checkstyle:EmptyLineSeparator"})
 public final class KiterinoConfig {
 
     private KiterinoConfig() {
@@ -45,7 +43,7 @@ public final class KiterinoConfig {
         config = new YamlConfiguration();
         try {
             config.load(configFile);
-        } catch (IOException ignored) {
+        } catch (IOException _) {
         } catch (InvalidConfigurationException ex) {
             Bukkit.getLogger().log(Level.SEVERE, "Could not load kiterino.yml, please correct your syntax errors", ex);
             throw Throwables.propagate(ex);
@@ -207,9 +205,9 @@ public final class KiterinoConfig {
     /**
      * Immutable item modifiers order.
      *
-     * @param ids modifier ids in order, including synthetic {@link #EMPTY_LINE_NAMESPACE} ids
+     * @param ids        modifier ids in order, including synthetic {@link #EMPTY_LINE_NAMESPACE} ids
      * @param emptyLines empty lines mapped by their synthetic ids
-     * @param forcedIds ids that weren't present in config, but were forced in at runtime
+     * @param forcedIds  ids that weren't present in config, but were forced in at runtime
      */
     public record ItemModifiersOrder(List<NamespacedKey> ids, Map<NamespacedKey, EmptyLine> emptyLines, Set<NamespacedKey> forcedIds) {
 
@@ -222,10 +220,10 @@ public final class KiterinoConfig {
         /**
          * Empty line between the lore added by two modifiers.
          *
-         * @param after modifier whose lore goes before the line
+         * @param after  modifier whose lore goes before the line
          * @param before modifier whose lore goes after the line
          */
-        public record EmptyLine(NamespacedKey after, NamespacedKey before) {}
+        public record EmptyLine(NamespacedKey after, NamespacedKey before) { }
 
     }
     // Kiterino end - Item Modifiers API
@@ -273,9 +271,9 @@ public final class KiterinoConfig {
     // Kiterino start - Configurable cauldron levels
     private static void cauldronLevels() {
         // Only writes the defaults; the values are read early in Main, as block states depend on them
-        getInt(config, "blocks.cauldrons.water.max-level", me.sosedik.kiterino.world.block.CauldronLevels.water.maxLevel());
-        getInt(config, "blocks.cauldrons.powder-snow.max-level", me.sosedik.kiterino.world.block.CauldronLevels.powderSnow.maxLevel());
-        getInt(config, "blocks.cauldrons.lava.max-level", me.sosedik.kiterino.world.block.CauldronLevels.lava.maxLevel());
+        getInt(config, "blocks.cauldrons.water.max-level", CauldronLevels.water.maxLevel());
+        getInt(config, "blocks.cauldrons.powder-snow.max-level", CauldronLevels.powderSnow.maxLevel());
+        getInt(config, "blocks.cauldrons.lava.max-level", CauldronLevels.lava.maxLevel());
         config.setComments("blocks.cauldrons", List.of(
             "Levels of filled cauldrons (requires a restart).",
             "Clients see the closest vanilla level; existing cauldrons are rescaled to keep their fullness.",
@@ -306,7 +304,7 @@ public final class KiterinoConfig {
     public static float wildBabyWolvesSpawnChance;
     private static void wolfOptions() {
         spawnWildBabyWolves = getBoolean(config, "entity.wolf.spawn-wild-baby-wolves", false, "Whether wild baby wolves can spawn"); // Kiterino - Allow spawning wild baby wolves
-        wildBabyWolvesSpawnChance = getFloat(config, "entity.wolf.wild-baby-wolves-spawn-chance", 0.1F, "Chance of a baby wolf if their spawning is allowed"); // Kiterino - Allow spawning wild baby wolves
+        wildBabyWolvesSpawnChance = getFloat(config, "entity.wolf.wild-baby-wolves-spawn-chance", 0.1f, "Chance of a baby wolf if their spawning is allowed"); // Kiterino - Allow spawning wild baby wolves
     }
     // Kiterino end - Global wolf options
 

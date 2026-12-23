@@ -1,5 +1,4 @@
 package me.sosedik.kiterino.world.block;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.Mth;
@@ -8,7 +7,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,20 +21,19 @@ import org.jspecify.annotations.Nullable;
  * Chunks remember the maximums they were saved with, so that cauldrons are rescaled
  * when the configuration changes (or when loading vanilla chunks).
  */
-@NullMarked
 // Kiterino - Configurable cauldron levels
 public final class CauldronLevels {
 
     /**
-     * Amount of levels used by the vanilla water and powder snow cauldrons
+     * Amount of levels used by the vanilla water and powder snow cauldrons.
      */
     public static final int VANILLA_LAYERED_MAX = 3;
     /**
-     * Amount of levels used by the vanilla lava cauldron
+     * Amount of levels used by the vanilla lava cauldron.
      */
     public static final int VANILLA_LAVA_MAX = 1;
     /**
-     * Chunk tag holding the maximum levels the chunk was saved with
+     * Chunk tag holding the maximum levels the chunk was saved with.
      */
     public static final String CHUNK_TAG = "kiterino:cauldron_levels";
 
@@ -49,25 +46,25 @@ public final class CauldronLevels {
     }
 
     /**
-     * Levels settings of a cauldron type
+     * Levels settings of a cauldron type.
      *
-     * @param maxLevel the amount of levels a full cauldron has
-     * @param bucketLevels levels a bucket adds or takes
-     * @param bottleLevels levels a bottle adds or takes
+     * @param maxLevel          the amount of levels a full cauldron has
+     * @param bucketLevels      levels a bucket adds or takes
+     * @param bottleLevels      levels a bottle adds or takes
      * @param naturalFillLevels levels added by precipitation and dripstone
-     * @param useLevels levels used up by washing items and extinguishing entities
+     * @param useLevels         levels used up by washing items and extinguishing entities
      */
     public record Settings(int maxLevel, int bucketLevels, int bottleLevels, int naturalFillLevels, int useLevels) {
 
         /**
          * Creates settings that keep the vanilla proportions for the given amount of levels:
-         * a bucket fills the whole cauldron, everything else uses a third of it
+         * a bucket fills the whole cauldron, everything else uses a third of it.
          *
          * @param maxLevel the amount of levels a full cauldron has
          * @return settings
          */
         public static Settings of(int maxLevel) {
-            int third = Math.max(1, Math.round(maxLevel / 3F));
+            int third = Math.max(1, Math.round(maxLevel / 3f));
             return new Settings(maxLevel, maxLevel, third, third, third);
         }
 
@@ -109,7 +106,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Checks whether lava cauldrons have levels (the {@code level} property)
+     * Checks whether lava cauldrons have levels (the {@code level} property).
      *
      * @return whether lava cauldrons have levels
      */
@@ -118,7 +115,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the settings for the given cauldron block
+     * Gets the settings for the given cauldron block.
      *
      * @param block block
      * @return settings, or {@code null} if the block is not a filled cauldron
@@ -131,7 +128,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the settings for the given cauldron state
+     * Gets the settings for the given cauldron state.
      *
      * @param state block state
      * @return settings, or {@code null} if the state is not a filled cauldron
@@ -141,7 +138,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the level of a filled cauldron
+     * Gets the level of a filled cauldron.
      *
      * @param state cauldron state
      * @return the level, or {@code 0} if the state is not a filled cauldron
@@ -155,7 +152,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Checks whether the cauldron is full
+     * Checks whether the cauldron is full.
      *
      * @param state cauldron state
      * @return whether the cauldron is full
@@ -166,7 +163,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the state of the given cauldron block with the given level
+     * Gets the state of the given cauldron block with the given level.
      *
      * @param block filled cauldron block
      * @param level level, an empty cauldron if {@code 0} or lower
@@ -184,7 +181,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the full state of the given cauldron block
+     * Gets the full state of the given cauldron block.
      *
      * @param block filled cauldron block
      * @return full cauldron state
@@ -195,9 +192,9 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the cauldron's state with the given amount of levels added (or removed if negative)
+     * Gets the cauldron's state with the given amount of levels added (or removed if negative).
      *
-     * @param state cauldron state
+     * @param state  cauldron state
      * @param levels levels to add
      * @return new cauldron state, an empty cauldron if no levels are left
      */
@@ -206,11 +203,11 @@ public final class CauldronLevels {
     }
 
     /**
-     * Rescales the level from one maximum to another, keeping the fullness
+     * Rescales the level from one maximum to another, keeping the fullness.
      *
-     * @param level level
+     * @param level   level
      * @param fromMax maximum the level is relative to
-     * @param toMax new maximum
+     * @param toMax   new maximum
      * @return rescaled level, at least {@code 1}
      */
     public static int rescale(int level, int fromMax, int toMax) {
@@ -221,9 +218,9 @@ public final class CauldronLevels {
 
     /**
      * Gets the liquid's height in pixels, the same as vanilla for vanilla levels
-     * (from 9 for the first of 3 levels up to 15 for a full cauldron)
+     * (from 9 for the first of 3 levels up to 15 for a full cauldron).
      *
-     * @param level level
+     * @param level    level
      * @param maxLevel maximum level
      * @return content height in pixels
      */
@@ -232,7 +229,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the liquid's height in blocks
+     * Gets the liquid's height in blocks.
      *
      * @param state cauldron state
      * @return content height, {@code 0} if the state is not a filled cauldron
@@ -246,7 +243,7 @@ public final class CauldronLevels {
 
     /**
      * Gets the comparator output: the level as is when it fits into a redstone signal (as in vanilla),
-     * otherwise the fullness scaled to {@code 1-15}
+     * otherwise the fullness scaled to {@code 1-15}.
      *
      * @param state cauldron state
      * @return comparator output
@@ -258,13 +255,13 @@ public final class CauldronLevels {
         int level = getLevel(state);
         if (settings.maxLevel() <= 15) return level;
 
-        return Mth.ceil(level * 15F / settings.maxLevel());
+        return Mth.ceil(level * 15f / settings.maxLevel());
     }
 
     // Client states
 
     /**
-     * Checks whether the client knows the given state, i.e., whether it exists in vanilla
+     * Checks whether the client knows the given state, i.e., whether it exists in vanilla.
      *
      * @param state block state
      * @return whether vanilla has this state
@@ -280,7 +277,7 @@ public final class CauldronLevels {
     }
 
     /**
-     * Gets the vanilla state to show to clients
+     * Gets the vanilla state to show to clients.
      *
      * @param state server-side state
      * @return client-side state
@@ -301,7 +298,7 @@ public final class CauldronLevels {
     // Chunk storage
 
     /**
-     * Stores the current maximum levels in the chunk tag
+     * Stores the current maximum levels in the chunk tag.
      *
      * @param chunkTag chunk tag
      */
@@ -317,7 +314,7 @@ public final class CauldronLevels {
 
     /**
      * Rescales cauldron levels in the chunk's block palettes,
-     * if the chunk was saved with other maximum levels (vanilla chunks use vanilla maximums)
+     * if the chunk was saved with other maximum levels (vanilla chunks use vanilla maximums).
      *
      * @param chunkTag chunk tag
      */
@@ -342,7 +339,7 @@ public final class CauldronLevels {
                     case "minecraft:water_cauldron" -> rescaleEntry(entry, oldWater, water.maxLevel());
                     case "minecraft:powder_snow_cauldron" -> rescaleEntry(entry, oldPowderSnow, powderSnow.maxLevel());
                     case "minecraft:lava_cauldron" -> rescaleEntry(entry, oldLava, lava.maxLevel());
-                    default -> {}
+                    default -> { }
                 }
             }
         }
@@ -367,7 +364,7 @@ public final class CauldronLevels {
     private static int parseLevel(String level) {
         try {
             return Integer.parseInt(level);
-        } catch (NumberFormatException ignored) {
+        } catch (NumberFormatException _) {
             return 1;
         }
     }

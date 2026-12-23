@@ -79,9 +79,9 @@ subprojects {
             "checkstyle"(project(":kiterino-checkstyle"))
         }
     } else {
-        // Paper's server build script applies the plugin by itself
+        // Paper's server build script applies the plugin by itself, only check Kiterino's own files
         tasks.withType<Checkstyle>().configureEach {
-            enabled = false
+            include("me/sosedik/**")
         }
     }
 

@@ -1,5 +1,4 @@
 package me.sosedik.kiterino.world.effect;
-
 import me.sosedik.kiterino.registry.wrapper.KiterinoMobEffectBehaviourWrapper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -8,10 +7,8 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.bukkit.craftbukkit.damage.CraftDamageSource;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-@NullMarked
 // Kiterino - Data-driven mob effects
 public class KiterinoMobEffectWrapper extends MobEffect {
 

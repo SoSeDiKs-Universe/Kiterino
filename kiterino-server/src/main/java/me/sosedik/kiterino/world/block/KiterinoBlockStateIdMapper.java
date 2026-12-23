@@ -1,8 +1,9 @@
 package me.sosedik.kiterino.world.block;
-
+import java.util.ArrayList;
 import java.util.Iterator;
 import net.minecraft.core.IdMap;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.block.DaylightDetectorBlock;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import org.bukkit.craftbukkit.block.CraftBlockState;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -26,7 +26,6 @@ import org.jspecify.annotations.Nullable;
  * Ids are disguised for clients only (custom blocks and some faked vanilla states);
  * the wrapped registry stays untouched, as chunk storage relies on its real ids.
  */
-@NullMarked
 // Kiterino - Data-driven blocks
 public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
 
@@ -62,24 +61,24 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
     public int getId(BlockState value) {
         if (!(value.getBlock() instanceof KiterinoBlock kiterinoBlock)) {
             value = replaceVanillaState(value); // Kiterino - Fake some vanilla block states
-            return toClientId(this.registry.getId(value)); // Kiterino - Configurable cauldron levels
+            return this.toClientId(this.registry.getId(value)); // Kiterino - Configurable cauldron levels
         }
 
         org.bukkit.block.BlockState bukkitState = kiterinoBlock.serializeBlockToClient(value);
         // Kiterino start - Configurable cauldron levels
-        if (bukkitState == null) return toClientId(this.registry.getId(value));
+        if (bukkitState == null) return this.toClientId(this.registry.getId(value));
 
         BlockState clientState = ((CraftBlockState) bukkitState).getHandle();
         // Other vanilla states are kept as is, custom blocks disguise as the variants freed by replaceVanillaState
         if (CauldronLevels.of(clientState) != null) clientState = CauldronLevels.toClientState(clientState);
-        return toClientId(this.registry.getId(clientState));
+        return this.toClientId(this.registry.getId(clientState));
         // Kiterino end - Configurable cauldron levels
     }
 
     @Override
     public @Nullable BlockState byId(int id) {
         // Kiterino start - Configurable cauldron levels
-        BlockState[] states = clientStates();
+        BlockState[] states = this.clientStates();
         if (states == null) return this.registry.byId(id);
         return id >= 0 && id < states.length ? states[id] : null;
         // Kiterino end - Configurable cauldron levels
@@ -88,7 +87,7 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
     @Override
     public int size() {
         // Kiterino start - Configurable cauldron levels
-        BlockState[] states = clientStates();
+        BlockState[] states = this.clientStates();
         return states == null ? this.registry.size() : states.length;
         // Kiterino end - Configurable cauldron levels
     }
@@ -108,7 +107,7 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
 
         int[] ids = this.clientIds;
         if (ids == null) {
-            if (clientStates() == null) return serverId;
+            if (this.clientStates() == null) return serverId;
             ids = this.clientIds;
             if (ids == null) return serverId;
         }
@@ -119,7 +118,7 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
     }
 
     /**
-     * Builds the client ids once all vanilla states are registered
+     * Builds the client ids once all vanilla states are registered.
      *
      * @return states by client ids, or {@code null} if the vanilla states aren't registered yet
      */
@@ -132,7 +131,7 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
             if (this.clientStates != null) return this.clientStates;
 
             int[] ids = new int[lastVanillaBlockStateId + 1];
-            var known = new java.util.ArrayList<BlockState>(ids.length);
+            var known = new ArrayList<BlockState>(ids.length);
             for (int serverId = 0; serverId < ids.length; serverId++) {
                 BlockState state = this.registry.byId(serverId);
                 if (state == null || !CauldronLevels.isClientKnown(state)) {
@@ -159,12 +158,12 @@ public final class KiterinoBlockStateIdMapper implements IdMap<BlockState> {
      * Gets the id map to use when sending values of the given registry to clients.
      *
      * @param registry server-side registry
-     * @param <T> value type
+     * @param <T>      value type
      * @return client id map, or the registry itself if it needs no disguising
      */
     @SuppressWarnings("unchecked")
     public static <T> IdMap<T> networkView(IdMap<T> registry) {
-        return registry == net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY ? (IdMap<T>) net.minecraft.world.level.block.Block.CLIENT_BLOCK_STATE_REGISTRY : registry;
+        return registry == Block.BLOCK_STATE_REGISTRY ? (IdMap<T>) Block.CLIENT_BLOCK_STATE_REGISTRY : registry;
     }
 
     // Kiterino start - Fake some vanilla block states

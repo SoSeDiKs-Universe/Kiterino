@@ -1,7 +1,12 @@
 package me.sosedik.kiterino.util;
-
 import com.google.common.base.Suppliers;
 import io.papermc.paper.adventure.PaperAdventure;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
 import me.sosedik.kiterino.KiterinoConfig;
 import me.sosedik.kiterino.modifier.item.ItemModifiersHandlerImpl;
 import me.sosedik.kiterino.modifier.item.KiterinoItemModifierImpl;
@@ -18,23 +23,15 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.craftbukkit.util.CraftMagicNumbers;
-import org.jspecify.annotations.NullMarked;
+import org.bukkit.material.MaterialData;
 import org.jspecify.annotations.Nullable;
-
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.logging.Level;
 
 import static me.sosedik.kiterino.util.KiterinoUnsafeUtil.getField;
 
 /**
  * Abomination to workaround Material enum
- * This accessibility hack should never be used, ever
+ * This accessibility hack should never be used, ever.
  */
-@NullMarked
 // Kiterino - Injecting custom Materials
 public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<Material> {
 
@@ -64,16 +61,16 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
             : (item instanceof BlockItem blockItem ? blockItem.getBlock() : null);
 
         int ord = value.ordinal();
-        growEnumMap((EnumMap<?, ?>) this.materialItemField.get(null),  ord);
+        growEnumMap((EnumMap<?, ?>) this.materialItemField.get(null), ord);
         growEnumMap((EnumMap<?, ?>) this.materialBlockField.get(null), ord);
 
         this.idField.set(value, 1);
         this.legacyField.set(value, false);
-        this.ctorField.set(value, org.bukkit.material.MaterialData.class.getConstructor(Material.class, byte.class));
+        this.ctorField.set(value, MaterialData.class.getConstructor(Material.class, byte.class));
         if (block instanceof KiterinoBlock kiterinoBlock && kiterinoBlock.getBlockDataClasses() != null) {
             this.dataField.set(value, kiterinoBlock.getBlockDataClasses().first());
         } else {
-            this.dataField.set(value, org.bukkit.material.MaterialData.class);
+            this.dataField.set(value, MaterialData.class);
         }
 
         this.itemTypeField.set(value, Suppliers.memoize(() -> Registry.ITEM.get(materialKey)));

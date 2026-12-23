@@ -1,9 +1,10 @@
 package me.sosedik.kiterino.registry.data;
-
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.PaperDataComponentType;
 import io.papermc.paper.registry.PaperRegistryBuilder;
 import io.papermc.paper.registry.data.util.Conversions;
+import java.util.HashMap;
+import java.util.Map;
 import me.sosedik.kiterino.modifier.item.KiterinoItemModifier;
 import me.sosedik.kiterino.modifier.item.KiterinoItemModifierImpl;
 import net.minecraft.core.component.DataComponents;
@@ -12,25 +13,21 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemType;
 import org.jetbrains.annotations.UnknownNullability;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
-
 // Kiterino - Data-driven items
-@NullMarked
 public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
 
+    public @UnknownNullability Identifier itemKey;
     protected Map<DataComponentType, @Nullable Object> components = new HashMap<>();
     protected @Nullable Item nmsItem;
     protected @Nullable KiterinoItemModifier modifier; // Kiterino - Implement packet item faker for injected items
 
     protected final Conversions conversions;
-    public @UnknownNullability Identifier itemKey;
 
     public KiterinoItemRegistryEntity(
         final Conversions conversions,
@@ -41,7 +38,7 @@ public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
             return;
         }
 
-        parseValues(internal);
+        this.parseValues(internal);
     }
 
     @Override
@@ -113,7 +110,7 @@ public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
         public Builder nmsItem(@Nullable Object nmsItem) {
             if (!(nmsItem instanceof Item item)) throw new IllegalArgumentException("NMS item must extend Item");
             this.nmsItem = item;
-            parseValues(item);
+            this.parseValues(item);
             return this;
         }
 
@@ -151,17 +148,17 @@ public class KiterinoItemRegistryEntity implements ItemRegistryEntity {
         public Item build() {
             Item item = this.nmsItem;
             if (item == null) {
-                Item.Properties properties = (Item.Properties) constructItemProperties();
+                Item.Properties properties = (Item.Properties) this.constructItemProperties();
                 this.components.forEach((type, value) -> {
                     if (type instanceof PaperDataComponentType.ValuedImpl<?, ?> valued) {
-                        setData(properties, (PaperDataComponentType<Object, Object>) valued, value);
+                        this.setData(properties, (PaperDataComponentType<Object, Object>) valued, value);
                     } else {
-                        setData(properties, (PaperDataComponentType.NonValuedImpl<Object, Object>) type, null);
+                        this.setData(properties, (PaperDataComponentType.NonValuedImpl<Object, Object>) type, null);
                     }
                 });
                 item = new Item(properties);
             }
-            KiterinoItemModifierImpl.MODIFIER_IMPL.add(new org.bukkit.NamespacedKey(this.itemKey.getNamespace(), this.itemKey.getPath()), buildModifier(item)); // Kiterino - Implement packet item faker for injected items
+            KiterinoItemModifierImpl.MODIFIER_IMPL.add(new NamespacedKey(this.itemKey.getNamespace(), this.itemKey.getPath()), this.buildModifier(item)); // Kiterino - Implement packet item faker for injected items
             return item;
         }
 

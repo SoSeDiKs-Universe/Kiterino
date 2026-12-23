@@ -1,8 +1,7 @@
 package me.sosedik.kiterino.modifier.item.context.packet;
-
 import net.minecraft.world.entity.Entity;
 
-public class ItemPacketContextInitializer {
+public final class ItemPacketContextInitializer {
 
     private ItemPacketContextInitializer() {
         throw new IllegalStateException("Utility class");

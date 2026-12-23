@@ -1,26 +1,24 @@
 package me.sosedik.kiterino.util;
-
-import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
-import sun.misc.Unsafe;
-
 import java.lang.reflect.Field;
+import org.jspecify.annotations.Nullable;
+// CHECKSTYLE.OFF: IllegalImport
+import sun.misc.Unsafe;
+// CHECKSTYLE.ON: IllegalImport
 
-@NullMarked
 public final class KiterinoUnsafeUtil {
+
+    private static Unsafe unsafe;
 
     private KiterinoUnsafeUtil() {
         throw new IllegalStateException("Utility class");
     }
-
-    private static Unsafe unsafe;
 
     static {
         try {
             Field unsafeField = Unsafe.class.getDeclaredField("theUnsafe");
             unsafeField.setAccessible(true);
             unsafe = (Unsafe) unsafeField.get(null);
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }

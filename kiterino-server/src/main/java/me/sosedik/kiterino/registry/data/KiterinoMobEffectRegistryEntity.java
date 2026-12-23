@@ -1,5 +1,4 @@
 package me.sosedik.kiterino.registry.data;
-
 import io.papermc.paper.registry.PaperRegistryBuilder;
 import io.papermc.paper.registry.data.util.Conversions;
 import me.sosedik.kiterino.registry.wrapper.KiterinoMobEffectBehaviourWrapper;
@@ -7,10 +6,8 @@ import me.sosedik.kiterino.world.effect.KiterinoMobEffectWrapper;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import org.bukkit.potion.PotionEffectType;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-@NullMarked
 // Kiterino - Data-driven mob effects
 public class KiterinoMobEffectRegistryEntity implements MobEffectRegistryEntity {
 
@@ -44,7 +41,7 @@ public class KiterinoMobEffectRegistryEntity implements MobEffectRegistryEntity 
 
     @Override
     public PotionEffectType.Category category() {
-        return conversions.asBukkit(this.category);
+        return this.conversions.asBukkit(this.category);
     }
 
     @Override
@@ -67,7 +64,7 @@ public class KiterinoMobEffectRegistryEntity implements MobEffectRegistryEntity 
 
         @Override
         public Builder category(PotionEffectType.Category category) {
-            this.category = conversions.asVanilla(category);
+            this.category = this.conversions.asVanilla(category);
             return this;
         }
 

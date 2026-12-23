@@ -1,13 +1,4 @@
 package me.sosedik.kiterino.util;
-
-import net.kyori.adventure.key.Key;
-import org.bukkit.NamespacedKey;
-import org.bukkit.craftbukkit.entity.CraftEntityTypes;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.LivingEntity;
-import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
-
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,10 +7,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import net.kyori.adventure.key.Key;
+import org.bukkit.NamespacedKey;
+import org.bukkit.craftbukkit.entity.CraftEntityTypes;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
 import static me.sosedik.kiterino.util.KiterinoUnsafeUtil.getField;
 
-@NullMarked
 public class KiterinoBootstrapEntityTypeInjectorImpl extends KiterinoEnumExtender<EntityType> implements IKiterinoBootstrapEntityTypeInjector {
 
     public static final Map<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<?>> ENTITY_TYPE_REPLACEMENTS = new HashMap<>();
@@ -103,7 +99,8 @@ public class KiterinoBootstrapEntityTypeInjectorImpl extends KiterinoEnumExtende
         }
     }
 
-    private record InjectBundle(Class<?> entityTypesClass, Class<?> nmsEntityTypesClass, Function<Key, Object> entityTypeDataProvider, Consumer<Key> attributeProvider) {}
-    private record AttributeBundle(Key key, Consumer<Key> attributeProvider) {}
+    private record InjectBundle(Class<?> entityTypesClass, Class<?> nmsEntityTypesClass, Function<Key, Object> entityTypeDataProvider, Consumer<Key> attributeProvider) { }
+
+    private record AttributeBundle(Key key, Consumer<Key> attributeProvider) { }
 
 }

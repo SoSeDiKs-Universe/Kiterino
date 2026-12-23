@@ -1,8 +1,4 @@
 package me.sosedik.kiterino.util;
-
-import net.kyori.adventure.key.Key;
-import org.jspecify.annotations.NullMarked;
-
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -11,12 +7,12 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import net.kyori.adventure.key.Key;
 
 import static me.sosedik.kiterino.util.KiterinoUnsafeUtil.getField;
 import static me.sosedik.kiterino.util.KiterinoUnsafeUtil.objectFieldOffset;
 
 @SuppressWarnings("unchecked")
-@NullMarked
 public abstract class KiterinoEnumExtender<T extends Enum<T>> implements IKiterinoBootstrapEnumInjector {
 
     protected final Field enumNameField = getField(Enum.class, "name");
@@ -46,7 +42,7 @@ public abstract class KiterinoEnumExtender<T extends Enum<T>> implements IKiteri
                 if (!Modifier.isFinal(modifiers)) continue;
 
                 T value = (T) field.get(null);
-                injectEnum(value);
+                this.injectEnum(value);
             }
         } catch (Exception e) {
             throw new KiterinoEnumExtenderRuntimeException("Couldn't inject enum in " + enumsClass, e);
@@ -66,7 +62,7 @@ public abstract class KiterinoEnumExtender<T extends Enum<T>> implements IKiteri
         KiterinoUnsafeUtil.putObject(map, this.enumMapKeyUniverse, newUniverse);
     }
 
-    @SuppressWarnings({"java:S3011"})
+    @SuppressWarnings("java:S3011")
     @Override
     public T allocateEnum(Key key) {
         try {

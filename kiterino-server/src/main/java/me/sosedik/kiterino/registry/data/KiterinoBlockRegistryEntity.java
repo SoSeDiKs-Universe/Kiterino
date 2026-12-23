@@ -1,7 +1,7 @@
 package me.sosedik.kiterino.registry.data;
-
 import io.papermc.paper.registry.PaperRegistryBuilder;
 import io.papermc.paper.registry.data.util.Conversions;
+import java.lang.reflect.InvocationTargetException;
 import me.sosedik.kiterino.util.KiterinoDataInjectorRuntimeException;
 import me.sosedik.kiterino.world.block.KiterinoBlock;
 import net.minecraft.core.registries.Registries;
@@ -12,19 +12,15 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.block.BlockType;
 import org.bukkit.craftbukkit.block.data.CraftBlockData;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
-import java.lang.reflect.InvocationTargetException;
-
-@NullMarked
 // Kiterino - Data-driven blocks
 public class KiterinoBlockRegistryEntity implements BlockRegistryEntity {
 
+    public Identifier blockKey;
     protected @Nullable KiterinoBlock nmsBlock;
 
     protected final Conversions conversions;
-    public Identifier blockKey;
 
     public KiterinoBlockRegistryEntity(
             Conversions conversions,
