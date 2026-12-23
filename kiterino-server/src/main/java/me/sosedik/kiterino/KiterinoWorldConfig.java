@@ -157,7 +157,7 @@ public final class KiterinoWorldConfig {
         this.betterRailPlacement = getBoolean("blocks.rails.better-placement", this.betterRailPlacement, "Allow placing rails on more surfaces");
         this.noteBlockAirOnAnySide = getBoolean("blocks.note_block.allow-air-on-any-side", this.noteBlockAirOnAnySide, "Allow having air on any side to play the note block");
         this.reverseNoteBlockPlaying = getBoolean("blocks.note_block.reverse-playing", this.reverseNoteBlockPlaying, "Reverse note block playing when sneaking");
-        this.reverseNoteBlockPlaying = getBoolean("blocks.rail.directional-detector-rails", this.directionalDetectorRails, "Placing magenta glazed terracotta under a detector rail makes it only detect minecarts moving in the direction of the arrow");
+        this.directionalDetectorRails = getBoolean("blocks.rail.directional-detector-rails", this.directionalDetectorRails, "Placing magenta glazed terracotta under a detector rail makes it only detect minecarts moving in the direction of the arrow");
     }
 
 }
