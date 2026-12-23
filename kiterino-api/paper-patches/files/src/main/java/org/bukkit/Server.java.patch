@@ -1,19 +1,18 @@
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2522,6 +_,12 @@
-         }
-         // Purpur end
+@@ -2461,6 +_,11 @@
  
+     // Spigot start
+     public class Spigot {
 +        // Kiterino start - Add Kiterino config
 +        public @NotNull org.bukkit.configuration.file.YamlConfiguration getKiterinoConfig() {
 +            throw new UnsupportedOperationException("Not supported yet.");
 +        }
 +        // Kiterino end - Add Kiterino config
-+
+ 
          /**
           * Sends the component to the player
-          *
-@@ -2966,4 +_,26 @@
+@@ -2913,4 +_,26 @@
      @Deprecated
      void clearBlockHighlights();
      // Purpur end - Debug Marker API

@@ -5,18 +5,18 @@ Subject: [PATCH] Add highly questionable BlockDispenseEvent additions
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index 751fb9748254eebccf2219f99e6e82eba490ffac..101218667a87699a5b60be2c289777fca1cd2b1f 100644
+index 7ebd1e87b67a289bc8a924fa3b9f46ec159d82f9..55ee6f5d291c808f4edd69a77c01d2a273837a40 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -2335,20 +2335,36 @@ public class CraftEventFactory {
+@@ -2345,17 +2345,28 @@ public class CraftEventFactory {
      }
  
-     public static PaperBlockDispenseEvent handleBlockDispenseEventInspectable(final BlockSource pointer, final BlockPos to, final ItemStack dispensed, final DispenseItemBehavior instance) {
+     public static PaperBlockDispenseEvent handleBlockDispenseEventInspectable(final BlockSource pointer, final BlockPos to, final ItemStack dispensed, final DispenseBehavior instance) {
 +        // Kiterino start - More BlockDispenseEvent API
 +        return handleBlockDispenseEventInspectable(pointer, to, dispensed, instance, null);
 +    }
 +
-+    public static PaperBlockDispenseEvent handleBlockDispenseEventInspectable(final BlockSource pointer, final BlockPos to, final ItemStack dispensed, final DispenseItemBehavior instance, final java.util.function.@Nullable Consumer<org.bukkit.event.block.BlockDispenseEvent> extra) {
++    public static PaperBlockDispenseEvent handleBlockDispenseEventInspectable(final BlockSource pointer, final BlockPos to, final ItemStack dispensed, final DispenseBehavior instance, final java.util.function.@Nullable Consumer<org.bukkit.event.block.BlockDispenseEvent> extra) {
 +        // Kiterino end - More BlockDispenseEvent API
          final org.bukkit.block.Block bukkitBlock = CraftBlock.at(pointer.level(), pointer.pos());
          final org.bukkit.inventory.ItemStack craftItem = CraftItemStack.asBukkitMirror(dispensed.isDamageableItem() ? dispensed : dispensed.copyWithCount(1));
@@ -28,21 +28,13 @@ index 751fb9748254eebccf2219f99e6e82eba490ffac..101218667a87699a5b60be2c289777fc
 +        }
 +        // Kiterino end - More BlockDispenseEvent API
          if (!event.callEvent()) {
-             return event.trackResult(PaperBlockDispenseEvent.Result.CANCELLED);
+             return event.trackResult(DispenseBehavior.DispenseResult.stoppingFailure());
          }
  
          if (!event.getItem().equals(craftItem)) {
              // Chain to handler for new item
 -            final ItemStack eventStack = CraftItemStack.asNMSCopy(event.getItem());
 +            final ItemStack eventStack = CraftItemStack.asNMSCopy(event.getDispensedItem()); // Kiterino - More BlockDispenseEvent API
-             final DispenseItemBehavior itemBehavior = net.minecraft.world.level.block.DispenserBlock.getDispenseBehavior(pointer, eventStack);
-             if (itemBehavior != DispenseItemBehavior.NOOP && itemBehavior != instance) {
-                 itemBehavior.dispense(pointer, eventStack);
-+                // Kiterino start - More BlockDispenseEvent API
-+                if (!dispensed.isDamageableItem()) { // damageable items are dispensed as a whole stack, don't destroy them
-+                    dispensed.shrink(1);
-+                }
-+                // Kiterino end - More BlockDispenseEvent API
-                 return event.trackResult(PaperBlockDispenseEvent.Result.ITEM_CHANGE_REROUTED);
+             if (pointer.behaviourLookup().changedDispenseBehaviour(dispensed, eventStack)) {
+                 return event.trackResult(DispenseBehavior.DispenseResult.redispense(eventStack));
              }
-             return event.trackResult(PaperBlockDispenseEvent.Result.ITEM_CHANGE_NO_REROUTE);

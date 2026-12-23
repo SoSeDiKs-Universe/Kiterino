@@ -5,12 +5,12 @@ Subject: [PATCH] Automatically provide registry ids
 
 
 diff --git a/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java b/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
-index 2bb5c64bc1ff88651ba68bc5bb4f7bc65e9d5892..55781d8a88fc9179f015ae55ec5a253fdeb0aeed 100644
+index e0439833a886530a740f08f157f708e517b09042..f2565c7badc3bf998eece9069b0680b07e4d6cd2 100644
 --- a/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
 +++ b/src/main/java/io/papermc/paper/registry/WritableCraftRegistry.java
 @@ -39,6 +39,7 @@ public class WritableCraftRegistry<M, T extends Keyed, B extends PaperRegistryBu
          this.registry.validateWrite(resourceKey);
-         final PaperRegistryBuilderFactory<M, T, B> builderFactory = new PaperRegistryBuilderFactory<>(this.registry.key(), conversions, this.meta.builderFiller(), this.registry::getValueForCopying);
+         final PaperRegistryBuilderFactory<M, T, B> builderFactory = new PaperRegistryBuilderFactory<>(conversions, this.meta.builderFiller(), this.registry::getValueForCopying);
          value.accept(builderFactory);
 +        provideRegistryId(builderFactory.requireBuilder(), resourceKey); // Kiterino - Automatically provide registry ids - also cover registerWith
          PaperRegistryListenerManager.INSTANCE.registerWithListeners(

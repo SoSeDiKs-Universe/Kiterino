@@ -15,7 +15,7 @@
          if (newLevel == null) {
              return null;
          }
-@@ -102,7 +_,7 @@
+@@ -105,7 +_,7 @@
              xRot = respawnData.pitch();
              relatives = Relative.union(Relative.DELTA, Relative.ROTATION);
              if (entity instanceof ServerPlayer serverPlayer) {

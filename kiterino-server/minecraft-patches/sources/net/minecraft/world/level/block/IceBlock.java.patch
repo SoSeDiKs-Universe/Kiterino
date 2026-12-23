@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/IceBlock.java
 +++ b/net/minecraft/world/level/block/IceBlock.java
-@@ -57,12 +_,17 @@
+@@ -64,7 +_,7 @@
  
      @Override
      protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
@@ -9,13 +9,30 @@
              this.melt(state, level, pos);
          }
      }
+@@ -75,9 +_,14 @@
+     }
  
      protected void melt(final BlockState state, final Level level, final BlockPos pos) {
 +        // Kiterino start - Melt packed ice in Nether
-+        meltBlock(state, level, pos);
++        meltBlock(state, level, pos, this.meltsInto());
 +    }
-+    public static void meltBlock(BlockState state, Level level, BlockPos pos) {
++    public static void meltBlock(BlockState state, Level level, BlockPos pos, BlockState meltsInto) {
 +        // Kiterino end - Melt packed ice in Nether
          // Paper start - call BlockFadeEvent
          final boolean waterEvaporates = (level.isTheEnd() && !org.purpurmc.purpur.PurpurConfig.allowWaterPlacementInTheEnd) || level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos); // Purpur - Add allow water in end
-         if (org.bukkit.craftbukkit.event.CraftEventFactory.callBlockFadeEvent(level, pos, waterEvaporates ? Blocks.AIR.defaultBlockState() : Blocks.WATER.defaultBlockState()).isCancelled()) {
+-        if (org.bukkit.craftbukkit.event.CraftEventFactory.callBlockFadeEvent(level, pos, waterEvaporates ? Blocks.AIR.defaultBlockState() : this.meltsInto()).isCancelled()) {
++        if (org.bukkit.craftbukkit.event.CraftEventFactory.callBlockFadeEvent(level, pos, waterEvaporates ? Blocks.AIR.defaultBlockState() : meltsInto).isCancelled()) {
+             return;
+         }
+         level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(state));
+@@ -85,8 +_,8 @@
+             // Paper end - call BlockFadeEvent
+             level.removeBlock(pos, false);
+         } else {
+-            level.setBlockAndUpdate(pos, this.meltsInto());
+-            level.neighborChanged(pos, this.meltsInto().getBlock(), null);
++            level.setBlockAndUpdate(pos, meltsInto);
++            level.neighborChanged(pos, meltsInto.getBlock(), null);
+         }
+     }
+ }

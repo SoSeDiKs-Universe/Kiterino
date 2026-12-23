@@ -1,10 +1,10 @@
 --- a/src/main/java/io/papermc/paper/registry/PaperRegistryListenerManager.java
 +++ b/src/main/java/io/papermc/paper/registry/PaperRegistryListenerManager.java
-@@ -165,6 +_,7 @@
+@@ -164,6 +_,7 @@
          final WritableCraftRegistry<M, T, B> writableRegistry = PaperRegistryAccess.instance().getWritableRegistry(entry.apiKey());
          final RegistryComposeEventImpl<T, B> event = writableEntry.createPostLoadEvent(writableRegistry, conversions);
          LifecycleEventRunner.INSTANCE.callEvent(this.composeEventType.getEventType(entry.apiKey()), event);
 +        writableRegistry.bindAllTagsToEmpty(); // Kiterino - Fixup unbound item tags for custom items - once after all plugin registrations
      }
  
-     public <T, B extends RegistryBuilder<T>> RegistryEntryAddEventType<T, B> getRegistryValueAddEventType(final RegistryEventProvider<T, B> type) {
+     public <T extends RegistryElement.Buildable<T, E, B>, E, B extends RegistryBuilder<T>> RegistryEntryAddEventType<T, B> getRegistryValueAddEventType(final RegistryKey<T> registryKey) {

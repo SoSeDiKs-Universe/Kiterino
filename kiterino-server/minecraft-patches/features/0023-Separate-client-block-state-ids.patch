@@ -7,50 +7,11 @@ Keep Block.BLOCK_STATE_REGISTRY vanilla so chunk storage uses real ids,
 and only disguise block states (custom blocks, faked vanilla states)
 when they are sent to clients.
 
-diff --git a/net/minecraft/core/particles/BlockParticleOption.java b/net/minecraft/core/particles/BlockParticleOption.java
-index ba47cd02f74ced7f1b8b331344a9bfdc00c17787..a143ee7c9d009bdbe8f0d3d19421a518c9dc0983 100644
---- a/net/minecraft/core/particles/BlockParticleOption.java
-+++ b/net/minecraft/core/particles/BlockParticleOption.java
-@@ -21,7 +21,7 @@ public class BlockParticleOption implements ParticleOptions {
-     }
- 
-     public static StreamCodec<? super RegistryFriendlyByteBuf, BlockParticleOption> streamCodec(final ParticleType<BlockParticleOption> type) {
--        return ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY).map(state -> new BlockParticleOption(type, state), o -> o.state);
-+        return ByteBufCodecs.idMapper(Block.CLIENT_BLOCK_STATE_REGISTRY).map(state -> new BlockParticleOption(type, state), o -> o.state); // Kiterino - Separate client block state ids
-     }
- 
-     public BlockParticleOption(final ParticleType<BlockParticleOption> type, final BlockState state) {
-diff --git a/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java b/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java
-index 838b1e38ae2d84576014a00ac293867f75b943e3..b04f05a92d6807b7e3d6bcc9da5c5121388b1ad2 100644
---- a/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java
-+++ b/net/minecraft/network/protocol/game/ClientboundBlockUpdatePacket.java
-@@ -14,7 +14,7 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
-     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundBlockUpdatePacket> STREAM_CODEC = StreamCodec.composite(
-         BlockPos.STREAM_CODEC,
-         ClientboundBlockUpdatePacket::getPos,
--        ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY),
-+        ByteBufCodecs.idMapper(Block.CLIENT_BLOCK_STATE_REGISTRY), // Kiterino - Separate client block state ids
-         ClientboundBlockUpdatePacket::getBlockState,
-         ClientboundBlockUpdatePacket::new
-     );
-diff --git a/net/minecraft/network/syncher/EntityDataSerializers.java b/net/minecraft/network/syncher/EntityDataSerializers.java
-index 9b5e87602c80e300353f7fa18ca0de524db4b4b2..736d1ef413bd9fe76297baf8e989216d2feb6e16 100644
---- a/net/minecraft/network/syncher/EntityDataSerializers.java
-+++ b/net/minecraft/network/syncher/EntityDataSerializers.java
-@@ -88,7 +88,7 @@ public class EntityDataSerializers {
-             return value.copy();
-         }
-     };
--    public static final EntityDataSerializer<BlockState> BLOCK_STATE = EntityDataSerializer.forValueType(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY));
-+    public static final EntityDataSerializer<BlockState> BLOCK_STATE = EntityDataSerializer.forValueType(ByteBufCodecs.idMapper(Block.CLIENT_BLOCK_STATE_REGISTRY)); // Kiterino - Separate client block state ids
-     private static final StreamCodec<ByteBuf, Optional<BlockState>> OPTIONAL_BLOCK_STATE_CODEC = new StreamCodec<ByteBuf, Optional<BlockState>>() {
-         @Override
-         public void encode(final ByteBuf output, final Optional<BlockState> value) {
 diff --git a/net/minecraft/world/level/block/Block.java b/net/minecraft/world/level/block/Block.java
-index 0afd3f6f8052394a2f134d91678453c28b78ca1e..b6428d480b1ac70e0e732dd4ff70ab91b68f6ed3 100644
+index d989158ea3e06adb58511038df2a47d6310c7f50..2b19c4a93ad2f084722f4608d913ea8559448d0d 100644
 --- a/net/minecraft/world/level/block/Block.java
 +++ b/net/minecraft/world/level/block/Block.java
-@@ -78,7 +78,9 @@ import org.slf4j.Logger;
+@@ -81,9 +81,11 @@ import org.slf4j.Logger;
  public class Block extends BlockBehaviour implements ItemLike {
      private static final Logger LOGGER = LogUtils.getLogger();
      private final Holder.Reference<Block> builtInRegistryHolder = BuiltInRegistries.BLOCK.createIntrusiveHolder(this);
@@ -58,10 +19,13 @@ index 0afd3f6f8052394a2f134d91678453c28b78ca1e..b6428d480b1ac70e0e732dd4ff70ab91
 +    public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = new IdMapper<>();
 +    /** Client view of {@link #BLOCK_STATE_REGISTRY} with disguised ids; for network use only. */ // Kiterino - Separate client block state ids
 +    public static final net.minecraft.core.IdMap<BlockState> CLIENT_BLOCK_STATE_REGISTRY = new me.sosedik.kiterino.world.block.KiterinoBlockStateIdMapper(BLOCK_STATE_REGISTRY); // Kiterino - Separate client block state ids
+     public static final StreamCodec<RegistryFriendlyByteBuf, BlockState> BLOCK_STATE_REGISTRY_STREAM_CODEC = ByteBufCodecs.idMapper(
+-            BLOCK_STATE_REGISTRY::byIdOrThrow, BLOCK_STATE_REGISTRY::getIdOrThrow
++            CLIENT_BLOCK_STATE_REGISTRY::byIdOrThrow, CLIENT_BLOCK_STATE_REGISTRY::getIdOrThrow // Kiterino - Separate client block state ids
+         )
+         .cast();
      private static final LoadingCache<VoxelShape, Boolean> SHAPE_FULL_BLOCK_CACHE = CacheBuilder.newBuilder()
-         .maximumSize(512L)
-         .weakKeys()
-@@ -146,7 +148,7 @@ public class Block extends BlockBehaviour implements ItemLike {
+@@ -153,7 +155,7 @@ public class Block extends BlockBehaviour implements ItemLike {
              return 0;
          }
  
@@ -71,10 +35,10 @@ index 0afd3f6f8052394a2f134d91678453c28b78ca1e..b6428d480b1ac70e0e732dd4ff70ab91
      }
  
 diff --git a/net/minecraft/world/level/chunk/PalettedContainer.java b/net/minecraft/world/level/chunk/PalettedContainer.java
-index d564338ddc3dc13f0d11a18e26ea36e1f9343745..9cb4e6243b0b93584415f024f5335e96755e9060 100644
+index b55561ece7d848f543cf825e96e9972dda0099d8..8c48dbfd5451317635b471284b561506a6e85559 100644
 --- a/net/minecraft/world/level/chunk/PalettedContainer.java
 +++ b/net/minecraft/world/level/chunk/PalettedContainer.java
-@@ -274,7 +274,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -321,7 +321,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
  
          try {
              // Paper start - Anti-Xray
@@ -83,7 +47,7 @@ index d564338ddc3dc13f0d11a18e26ea36e1f9343745..9cb4e6243b0b93584415f024f5335e96
              if (chunkPacketInfo != null) {
                  chunkPacketInfo.setPresetValues(chunkSectionIndex, this.presetValues);
              }
-@@ -449,7 +449,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -496,7 +496,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
  
      @Override
      public int getSerializedSize() {
@@ -92,7 +56,7 @@ index d564338ddc3dc13f0d11a18e26ea36e1f9343745..9cb4e6243b0b93584415f024f5335e96
      }
  
      @Override
-@@ -522,9 +522,9 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -578,9 +578,9 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
              return 1 + this.palette.getSerializedSize(globalMap) + this.storage.getRaw().length * 8;
          }
  
@@ -104,7 +68,7 @@ index d564338ddc3dc13f0d11a18e26ea36e1f9343745..9cb4e6243b0b93584415f024f5335e96
              // Paper start - Anti-Xray - Add chunk packet info
              if (chunkPacketInfo != null) {
                  chunkPacketInfo.setBits(chunkSectionIndex, this.configuration.bitsInMemory());
-@@ -532,9 +532,30 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -588,9 +588,30 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
                  chunkPacketInfo.setIndex(chunkSectionIndex, buffer.writerIndex());
              }
              // Paper end - Anti-Xray - Add chunk packet info
@@ -136,7 +100,7 @@ index d564338ddc3dc13f0d11a18e26ea36e1f9343745..9cb4e6243b0b93584415f024f5335e96
              return new PalettedContainer.Data<>(this.configuration, this.storage.copy(), this.palette.copy());
          }
 diff --git a/net/minecraft/world/level/chunk/Strategy.java b/net/minecraft/world/level/chunk/Strategy.java
-index 38e4abe3307c020ec7e2385a559ff4708b09c899..7604abf53b150a1e96a6abae2753153f5192414c 100644
+index b95cb23eccaad11c8d4a803be8b77f4511115fff..0670c7f01c471316a28937f09f963fc663363f5f 100644
 --- a/net/minecraft/world/level/chunk/Strategy.java
 +++ b/net/minecraft/world/level/chunk/Strategy.java
 @@ -17,6 +17,7 @@ public abstract class Strategy<T> {
@@ -155,7 +119,7 @@ index 38e4abe3307c020ec7e2385a559ff4708b09c899..7604abf53b150a1e96a6abae2753153f
          this.globalPalette = new GlobalPalette<>(globalMap);
          this.globalPaletteBitsInMemory = minimumBitsRequiredForDistinctValues(globalMap.size());
          this.bitsPerAxis = bitsPerAxis;
-@@ -74,6 +76,13 @@ public abstract class Strategy<T> {
+@@ -98,6 +100,13 @@ public abstract class Strategy<T> {
          return this.globalMap;
      }
  

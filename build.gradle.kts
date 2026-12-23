@@ -78,6 +78,11 @@ subprojects {
         dependencies {
             "checkstyle"(project(":kiterino-checkstyle"))
         }
+    } else {
+        // Paper's server build script applies the plugin by itself
+        tasks.withType<Checkstyle>().configureEach {
+            enabled = false
+        }
     }
 
     tasks.withType<JavaCompile> {

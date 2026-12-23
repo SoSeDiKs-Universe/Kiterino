@@ -5,10 +5,10 @@ Subject: [PATCH] Default pickup loot in summon
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 159294cdeb3cac56f0fd095fc226dbe17b3adb98..394ed5f3d48fcaaecaeba7c43ffca7eb65f23e91 100644
+index e23866e7c2bf4a54e71a84e8402df0a9129c446b..9d13887b704a52d32b679f2a2efc070bba3e8658 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4880,6 +4880,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4895,6 +4895,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          return false;
      }
  
@@ -22,10 +22,10 @@ index 159294cdeb3cac56f0fd095fc226dbe17b3adb98..394ed5f3d48fcaaecaeba7c43ffca7eb
      public final EntityDimensions getDimensions(final Pose pose) {
          return pose == Pose.SLEEPING ? SLEEPING_DIMENSIONS : this.getDefaultDimensions(pose).scale(this.getScale());
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 5e2e48b6b89ecb46b9ed8075c75e1ee6e413635b..23253c4d14974d3c04415fd2cbb725dea80fbfbf 100644
+index 1edca1855980311f053fbc052c361bd3104fd368..b0fbc938aac7b3c263c65cc10ef040be39a4bf2a 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -490,7 +490,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -508,7 +508,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
      protected void readAdditionalSaveData(final ValueInput input) {
          super.readAdditionalSaveData(input);
          // CraftBukkit start - If looting or persistence is false only use it if it was set after we started using it
@@ -35,7 +35,7 @@ index 5e2e48b6b89ecb46b9ed8075c75e1ee6e413635b..23253c4d14974d3c04415fd2cbb725de
              this.setCanPickUpLoot(canPickUpLoot);
          }
 diff --git a/net/minecraft/world/entity/animal/allay/Allay.java b/net/minecraft/world/entity/animal/allay/Allay.java
-index 4ad9a8d54bb804c8692f9eba0f7c5affca8d6de3..ec0037823f413ed48b2f00680cc7f13769a088ac 100644
+index 338021d4c98eb92b21cb8acf7ed7b3272de475c5..2eb9b8d2cd6655d9a91276ac1c6df37304c68396 100644
 --- a/net/minecraft/world/entity/animal/allay/Allay.java
 +++ b/net/minecraft/world/entity/animal/allay/Allay.java
 @@ -323,6 +323,13 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
@@ -53,7 +53,7 @@ index 4ad9a8d54bb804c8692f9eba0f7c5affca8d6de3..ec0037823f413ed48b2f00680cc7f137
          return !this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty();
      }
 diff --git a/net/minecraft/world/entity/animal/dolphin/Dolphin.java b/net/minecraft/world/entity/animal/dolphin/Dolphin.java
-index 8ad590908a917d8c8e6ed722534fe18060b4679c..8a75f9192a9a48d4af00c111d2a36bbf3fb6e7ce 100644
+index db7d303c1eab804f9d4e041beab2df77a6b1e68d..1dfa13d50934377f0ba946994f1d8b6f5d001cb5 100644
 --- a/net/minecraft/world/entity/animal/dolphin/Dolphin.java
 +++ b/net/minecraft/world/entity/animal/dolphin/Dolphin.java
 @@ -125,6 +125,13 @@ public class Dolphin extends AgeableWaterCreature {
@@ -71,10 +71,10 @@ index 8ad590908a917d8c8e6ed722534fe18060b4679c..8a75f9192a9a48d4af00c111d2a36bbf
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/animal/fox/Fox.java b/net/minecraft/world/entity/animal/fox/Fox.java
-index 2803513e70ff96f79af61cac3eb14848ec4a2687..5eb11cd10984328af937fe8ba1036bf39ce2271e 100644
+index cd85eb18ef625a18f52b7c12c76701ec25fcb964..a3908fcc3654bff72022298b2d9c8e19c8a4293f 100644
 --- a/net/minecraft/world/entity/animal/fox/Fox.java
 +++ b/net/minecraft/world/entity/animal/fox/Fox.java
-@@ -160,6 +160,13 @@ public class Fox extends Animal {
+@@ -157,6 +157,13 @@ public class Fox extends Animal {
          this.getNavigation().setRequiredPathLength(32.0F);
      }
  
@@ -89,7 +89,7 @@ index 2803513e70ff96f79af61cac3eb14848ec4a2687..5eb11cd10984328af937fe8ba1036bf3
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/animal/panda/Panda.java b/net/minecraft/world/entity/animal/panda/Panda.java
-index 4b3e3b3647950e304a4d8ac685760f714548cd36..5f6f3f41f16d861f1eb5d5baf9dffa813e49c127 100644
+index 3c8e62ffaba97cc067fe9231d6da9b2294a1ebff..3d2601e0bda6c9d6d39d529c3adbedeaa81aaee3 100644
 --- a/net/minecraft/world/entity/animal/panda/Panda.java
 +++ b/net/minecraft/world/entity/animal/panda/Panda.java
 @@ -112,6 +112,13 @@ public class Panda extends Animal {
@@ -164,7 +164,7 @@ index c651423836c8e65021e3e385351c8e702056af39..07387ba711ca6403bb0abccf1560ab53
          this.timeInOverworld = input.getIntOr("TimeInOverworld", 0);
      }
 diff --git a/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java b/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
-index d236658c67feaf0563e47411ceab366a61346523..13879b1f41adc3815b5d1f58a48989f0e2fc8280 100644
+index 160aa7d98d0a2f4e2801b819b0c31c9f8c15968a..98d35501da557ced91c31a77dd1bf6bee5f1647b 100644
 --- a/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
 +++ b/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
 @@ -148,6 +148,13 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
@@ -182,10 +182,10 @@ index d236658c67feaf0563e47411ceab366a61346523..13879b1f41adc3815b5d1f58a48989f0
          if (this.level() != null && !this.level().isClientSide()) {
              this.goalSelector.removeGoal(this.meleeGoal);
 diff --git a/net/minecraft/world/entity/monster/zombie/Zombie.java b/net/minecraft/world/entity/monster/zombie/Zombie.java
-index e535c2397dbaa719abe310ba0f1ed79a5475ac8a..c60e7c81700016184c8965551f95a2b32baeb0ee 100644
+index e913a40abc00644b31fd241a94ef2f16791463dd..062d5ad923fab83eb5ef1f0e60ab7f6697b68547 100644
 --- a/net/minecraft/world/entity/monster/zombie/Zombie.java
 +++ b/net/minecraft/world/entity/monster/zombie/Zombie.java
-@@ -125,6 +125,13 @@ public class Zombie extends Monster {
+@@ -143,6 +143,13 @@ public class Zombie extends Monster {
          this(EntityTypes.ZOMBIE, level);
      }
  
@@ -200,10 +200,10 @@ index e535c2397dbaa719abe310ba0f1ed79a5475ac8a..c60e7c81700016184c8965551f95a2b3
      @Override
      public boolean isRidable() {
 diff --git a/net/minecraft/world/entity/npc/villager/Villager.java b/net/minecraft/world/entity/npc/villager/Villager.java
-index b7d5037ebfd306f37f689df161406a72645d1e9a..bd917cc49541817fe06e0d869e2e90b0d0091cd5 100644
+index 3d2d7920e223e2fe35f6767e4618318f55985e8b..a2517aa2e051d707ae94d79f79a3ee703770f499 100644
 --- a/net/minecraft/world/entity/npc/villager/Villager.java
 +++ b/net/minecraft/world/entity/npc/villager/Villager.java
-@@ -189,6 +189,13 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
+@@ -188,6 +188,13 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
          this.setCanPickUpLoot(true);
      }
  

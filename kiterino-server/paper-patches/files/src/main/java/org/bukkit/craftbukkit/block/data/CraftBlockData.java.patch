@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
-@@ -237,7 +_,7 @@
+@@ -238,7 +_,7 @@
          BlockFace.EAST, BlockFace.EAST_SOUTH_EAST, BlockFace.SOUTH_EAST, BlockFace.SOUTH_SOUTH_EAST
      };
  
@@ -9,7 +9,7 @@
  
      static {
          //<editor-fold desc="CraftBlockData Registration" defaultstate="collapsed">
-@@ -439,7 +_,7 @@
+@@ -443,7 +_,7 @@
          //</editor-fold>
      }
  

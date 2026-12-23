@@ -2,7 +2,7 @@
 +++ b/net/minecraft/world/item/EmptyMapItem.java
 @@ -23,6 +_,11 @@
              player.awardStat(Stats.ITEM_USED.get(this));
-             serverLevel.playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1.0F, 1.0F);
+             serverLevel.playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource());
              ItemStack map = MapItem.create(serverLevel, player.getBlockX(), player.getBlockZ(), (byte)0, true, false);
 +            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, map, tag -> { // Kiterino start - Render Nether (ceiling) maps at dynamic height
 +                net.minecraft.nbt.CompoundTag kiterinoTag = tag.getCompoundOrEmpty("kiterino"); // Detached if missing, so has to be put back

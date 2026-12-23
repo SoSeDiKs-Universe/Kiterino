@@ -59,7 +59,7 @@ index 30971690773d447550a86cb1986b71dcc7ec8ae0..34d52608fda29723472ac35ac9719560
  
      @Override
 diff --git a/src/main/java/org/bukkit/inventory/RecipeChoice.java b/src/main/java/org/bukkit/inventory/RecipeChoice.java
-index e8555782de9a5ef32f916997a3cab99ff8818285..9ad9ed6644faaa2bd719d367ce1293f336c3e4a5 100644
+index 72b4095f5635d02ad4f5be8c299b8232e1d5b1de..0eed61ba8a661d02e993134ae80bd484e4c430b3 100644
 --- a/src/main/java/org/bukkit/inventory/RecipeChoice.java
 +++ b/src/main/java/org/bukkit/inventory/RecipeChoice.java
 @@ -114,9 +114,29 @@ public interface RecipeChoice extends Predicate<ItemStack>, Cloneable {

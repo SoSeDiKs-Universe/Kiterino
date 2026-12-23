@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
-@@ -59,6 +_,18 @@
+@@ -58,6 +_,18 @@
          final CampfireBlockEntity entity,
          final RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> recipeCache
      ) {
@@ -19,7 +19,7 @@
          boolean changed = false;
  
          for (int slot = 0; slot < entity.items.size(); slot++) {
-@@ -115,6 +_,9 @@
+@@ -114,6 +_,9 @@
      }
  
      public static void cooldownTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
@@ -29,7 +29,7 @@
          boolean changed = false;
  
          for (int slot = 0; slot < entity.items.size(); slot++) {
-@@ -129,6 +_,23 @@
+@@ -128,6 +_,23 @@
          }
      }
  
@@ -53,8 +53,8 @@
      public static void particleTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
          RandomSource random = level.getRandom();
          if (random.nextFloat() < 0.11F) {
-@@ -209,7 +_,21 @@
-     public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+@@ -208,7 +_,21 @@
+     public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
          try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
              TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
 -            ContainerHelper.saveAllItems(output, this.items, true);

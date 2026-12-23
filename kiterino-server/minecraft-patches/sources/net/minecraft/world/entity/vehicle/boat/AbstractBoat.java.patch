@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
 +++ b/net/minecraft/world/entity/vehicle/boat/AbstractBoat.java
-@@ -805,12 +_,35 @@
+@@ -802,10 +_,33 @@
          this.lastYd = this.getDeltaMovement().y;
          if (!this.isPassenger()) {
              if (onGround) {
@@ -11,8 +11,6 @@
 +                }
 +                // Kiterino end - Boats break on fall
                  this.resetFallDistance();
-             } else if (!this.level().getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && ya < 0.0) {
-                 this.fallDistance -= (float)ya;
              }
          }
      }

@@ -5,10 +5,10 @@ Subject: [PATCH] Swimming ridden drowned
 
 
 diff --git a/net/minecraft/world/entity/monster/zombie/Drowned.java b/net/minecraft/world/entity/monster/zombie/Drowned.java
-index b83847a8fd2b59a7d11ab02a6b7d97b443fd7b58..214be6ad64417b1878c71ff2bf556b4eb0c33126 100644
+index f6e3ee41ffb337e2b16658179bbf058c294e5f91..ecb92cf7ee3405089dc2883c0eab49d953dd7465 100644
 --- a/net/minecraft/world/entity/monster/zombie/Drowned.java
 +++ b/net/minecraft/world/entity/monster/zombie/Drowned.java
-@@ -324,6 +324,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
+@@ -335,6 +335,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
      }
  
      public boolean wantsToSwim() {
@@ -16,7 +16,7 @@ index b83847a8fd2b59a7d11ab02a6b7d97b443fd7b58..214be6ad64417b1878c71ff2bf556b4e
          if (this.searchingForLand) {
              return true;
          }
-@@ -332,8 +333,39 @@ public class Drowned extends Zombie implements RangedAttackMob {
+@@ -343,8 +344,39 @@ public class Drowned extends Zombie implements RangedAttackMob {
          return target != null && target.isInWater();
      }
  

@@ -5,10 +5,10 @@ Subject: [PATCH] Floating paintings
 
 
 diff --git a/net/minecraft/world/entity/decoration/painting/Painting.java b/net/minecraft/world/entity/decoration/painting/Painting.java
-index c84ac5a06ff97879fade6861647148c16ebc739c..937bca638dc5c1e88aa110c378b4e88ffb36f2a7 100644
+index 743a35ee02f6c85c089a629743ea3546d96e9ddb..bdec5cdd6b003ae6233378d83bb10439d1878526 100644
 --- a/net/minecraft/world/entity/decoration/painting/Painting.java
 +++ b/net/minecraft/world/entity/decoration/painting/Painting.java
-@@ -47,6 +47,74 @@ public class Painting extends HangingEntity {
+@@ -43,6 +43,79 @@ public class Painting extends HangingEntity {
          super(type, level);
      }
  
@@ -21,11 +21,16 @@ index c84ac5a06ff97879fade6861647148c16ebc739c..937bca638dc5c1e88aa110c378b4e88f
 +        return super.survives();
 +    }
 +
++    @Override
++    public boolean canBePlaced() {
++        return canBePlaced(false);
++    }
++
 +    public boolean canBePlaced(boolean requireSupport) {
 +        if (!level().kiterinoConfig.floatingPaintings) {
-+            return survives();
++            return super.canBePlaced();
 +        }
-+        if (hasLevelCollision(getPopBox())) {
++        if (!level().noBorderCollision(this, getPopBox()) || collidesWithBlocks(getPopBox())) {
 +            return false;
 +        }
 +        boolean flag = !requireSupport || BlockPos.betweenClosedStream(this.calculateSupportBox()).allMatch(blockPos -> {
@@ -83,16 +88,16 @@ index c84ac5a06ff97879fade6861647148c16ebc739c..937bca638dc5c1e88aa110c378b4e88f
      @Override
      protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
          super.defineSynchedData(entityData);
-@@ -101,7 +169,7 @@ public class Painting extends HangingEntity {
+@@ -98,7 +171,7 @@ public class Painting extends HangingEntity {
          candidate.setDirection(direction);
          potentialVariants.removeIf(variant -> {
              candidate.setVariant((Holder<PaintingVariant>)variant);
--            return !candidate.survives();
+-            return !candidate.canBePlaced();
 +            return !candidate.fit(pos, true); // Kiterino - Floating paintings - the size is still based on the wall behind
          });
          if (potentialVariants.isEmpty()) {
              return Optional.empty();
-@@ -116,6 +184,7 @@ public class Painting extends HangingEntity {
+@@ -113,6 +186,7 @@ public class Painting extends HangingEntity {
  
          candidate.setVariant(selectedVariant.get());
          candidate.setDirection(direction);
@@ -101,7 +106,7 @@ index c84ac5a06ff97879fade6861647148c16ebc739c..937bca638dc5c1e88aa110c378b4e88f
      }
  
 diff --git a/net/minecraft/world/item/HangingEntityItem.java b/net/minecraft/world/item/HangingEntityItem.java
-index e3d81dc449545d6ce25c2f2cb46d521cc6a2a422..d40e5de823af4cfe4effeadf93fae3a61121bd14 100644
+index e355ece19d5aba7474272af515d9cb8b3b1fda6a..30f2f06425de641dd2ed57b4bea6c931265d44df 100644
 --- a/net/minecraft/world/item/HangingEntityItem.java
 +++ b/net/minecraft/world/item/HangingEntityItem.java
 @@ -62,6 +62,11 @@ public class HangingEntityItem extends Item {
@@ -113,7 +118,7 @@ index e3d81dc449545d6ce25c2f2cb46d521cc6a2a422..d40e5de823af4cfe4effeadf93fae3a6
 +            painting.fit(blockPos, false); // The variant is fixed, so make it fit instead
 +        }
 +        // Kiterino end - Floating paintings
-         if (entity.survives()) {
+         if (entity.canBePlaced()) {
              if (!level.isClientSide()) {
                  // CraftBukkit start - fire HangingPlaceEvent
 @@ -84,6 +89,11 @@ public class HangingEntityItem extends Item {

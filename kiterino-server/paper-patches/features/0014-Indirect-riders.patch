@@ -6,10 +6,10 @@ Subject: [PATCH] Indirect riders
 API for players steering an entity through its passenger. Purpur's rider getters keep returning only the direct rider.
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index 10bbe29e9676c33952214c182896d3a09c2bfca5..003d2c069e4b85205f79064f790aab2028ccc824 100644
+index 1e144380a873c1fa2e93a7c326fd8f0a0d6f00b8..684295fa50851a59247207c8eba62a1ca9497491 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -1501,13 +1501,13 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1532,13 +1532,13 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
      // Purpur start - Ridables
      @Override
      public org.bukkit.entity.Player getRider() {
@@ -25,7 +25,7 @@ index 10bbe29e9676c33952214c182896d3a09c2bfca5..003d2c069e4b85205f79064f790aab20
      }
  
      @Override
-@@ -1551,6 +1551,24 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1582,6 +1582,24 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
      }
      // Kiterino end - Allow setting entity's rider
  

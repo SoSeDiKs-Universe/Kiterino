@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/ComposterBlock.java
 +++ b/net/minecraft/world/level/block/ComposterBlock.java
-@@ -279,7 +_,15 @@
+@@ -278,7 +_,15 @@
      @Override
      protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
          if (state.getValue(LEVEL) == 7) {
@@ -14,6 +14,6 @@
 +            }
 +            level.setBlockAndUpdate(pos, newState);
 +            // Kiterino end - Call BlockFormEvent for composter
-             level.playSound(null, pos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
+             level.playSound(null, pos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS);
          }
      }

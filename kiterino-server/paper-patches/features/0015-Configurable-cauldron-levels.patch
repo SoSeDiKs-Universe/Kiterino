@@ -21,10 +21,10 @@ index 7e82d65c20ef05623f63b0597960148eb6c06d29..6c3e14c2f6fe76dac801e2b627ac2a85
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java b/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
-index 52b107bb5702593a26d0316296c5ba33c2e414f9..7df62bd23ea28de2255d91cbdfcf7c71c791fe9e 100644
+index 6b4b212408cfe298fa28e33f35f085d46ea432b8..4b220ed3e5dce403ae0500133214bd745f9ba04f 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
-@@ -329,6 +329,7 @@ public class CraftBlockData implements BlockData {
+@@ -333,6 +333,7 @@ public class CraftBlockData implements BlockData {
          register(net.minecraft.world.level.block.LadderBlock.class, org.bukkit.craftbukkit.block.impl.CraftLadder::new);
          register(net.minecraft.world.level.block.LanternBlock.class, org.bukkit.craftbukkit.block.impl.CraftLantern::new);
          register(net.minecraft.world.level.block.LayeredCauldronBlock.class, org.bukkit.craftbukkit.block.impl.CraftLayeredCauldron::new);
@@ -33,7 +33,7 @@ index 52b107bb5702593a26d0316296c5ba33c2e414f9..7df62bd23ea28de2255d91cbdfcf7c71
          register(net.minecraft.world.level.block.LeavesBlock.class, org.bukkit.craftbukkit.block.impl.CraftLeaves::new);
          register(net.minecraft.world.level.block.LecternBlock.class, org.bukkit.craftbukkit.block.impl.CraftLectern::new);
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index 101218667a87699a5b60be2c289777fca1cd2b1f..eb18b33b4c2b7daecd6b5575ac6e74a99c49b5a5 100644
+index 55ee6f5d291c808f4edd69a77c01d2a273837a40..c14f43a3bdc8b1a532e0d5da55bd40deadd0eb6a 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 @@ -584,7 +584,13 @@ public class CraftEventFactory {
@@ -78,7 +78,7 @@ index 101218667a87699a5b60be2c289777fca1cd2b1f..eb18b33b4c2b7daecd6b5575ac6e74a9
  
          event.callEvent();
  
-@@ -2550,7 +2563,14 @@ public class CraftEventFactory {
+@@ -2552,7 +2565,14 @@ public class CraftEventFactory {
  
      // Kiterino start - Paper PR - Add FillBottleEvents for player and dispenser
      public static io.papermc.paper.event.player.PlayerFillBottleEvent callPlayerFillBottleEvent(net.minecraft.world.entity.player.Player player, InteractionHand hand, ItemStack glassBottle, ItemStack resultItem) {

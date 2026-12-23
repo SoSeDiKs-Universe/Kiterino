@@ -10,7 +10,7 @@ the client block state ids. Chunks remember the levels they were saved with,
 so that cauldrons are rescaled when the configuration changes.
 
 diff --git a/net/minecraft/core/cauldron/CauldronInteractions.java b/net/minecraft/core/cauldron/CauldronInteractions.java
-index bd6b14ba54fa8d666d82cae6dcb9dbda4f0df164..d67925f8bec21c6b23aa4eb9950ef1789937b710 100644
+index 4bfe77eeaa49c8d3e5cdbbc7c190a582377474c9..0fa3469c4fd7bc02bf53138c919182aef8cfd2f2 100644
 --- a/net/minecraft/core/cauldron/CauldronInteractions.java
 +++ b/net/minecraft/core/cauldron/CauldronInteractions.java
 @@ -51,7 +51,7 @@ public class CauldronInteractions {
@@ -183,9 +183,9 @@ index bd6b14ba54fa8d666d82cae6dcb9dbda4f0df164..d67925f8bec21c6b23aa4eb9950ef178
 -                hand,
 -                itemInHand,
 -                Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
--                SoundEvents.BUCKET_EMPTY_POWDER_SNOW, hitDirection // Paper - add hitDirection
+-                SoundEvents.BUCKET_EMPTY_POWDER_SNOW.value(), hitDirection // Paper - add hitDirection
 -            );
-+            : emptyBucketIntoCauldron(state, level, pos, player, hand, itemInHand, Blocks.POWDER_SNOW_CAULDRON, SoundEvents.BUCKET_EMPTY_POWDER_SNOW, hitDirection); // Kiterino - Configurable cauldron levels
++            : emptyBucketIntoCauldron(state, level, pos, player, hand, itemInHand, Blocks.POWDER_SNOW_CAULDRON, SoundEvents.BUCKET_EMPTY_POWDER_SNOW.value(), hitDirection); // Kiterino - Configurable cauldron levels
 +    }
 +
 +    // Kiterino start - Configurable cauldron levels
@@ -220,11 +220,11 @@ index bd6b14ba54fa8d666d82cae6dcb9dbda4f0df164..d67925f8bec21c6b23aa4eb9950ef178
      private static InteractionResult shulkerBoxInteraction(
          final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final ItemStack itemInHand, final net.minecraft.core.Direction hitDirection // Paper - add hitDirection
 diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
-index 4b07acbf21bdcb9eecc09e31bbce72c39d89e970..f8d66669959164a86529350c6730512634b19266 100644
+index b63ff19b1ec8e2fcb49f4f180897ef86ea610711..92da041e6a5e2a7bb72af66344d90b21f05ff89f 100644
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
-@@ -120,6 +120,7 @@ public class Main {
-             org.bukkit.configuration.file.YamlConfiguration kiterinoConfiguration = io.papermc.paper.configuration.PaperConfigurations.loadLegacyConfigFile((File) options.valueOf("kiterino-settings"));
+@@ -123,6 +123,7 @@ public class Main {
+             org.bukkit.configuration.file.YamlConfiguration kiterinoConfiguration = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration((File) options.valueOf("kiterino-settings"));
              me.sosedik.kiterino.KiterinoConfig.noCollisionForLeaves = kiterinoConfiguration.getBoolean("blocks.leaves.disable-collision", false);
              // Kiterino end - No collision for leaves
 +            me.sosedik.kiterino.world.block.CauldronLevels.load(kiterinoConfiguration); // Kiterino - Configurable cauldron levels - Block states depend on it
@@ -232,10 +232,10 @@ index 4b07acbf21bdcb9eecc09e31bbce72c39d89e970..f8d66669959164a86529350c67305126
              io.papermc.paper.plugin.PluginInitializerManager.load(options); // Paper
              Bootstrap.bootStrap();
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 215b0c0da95c9632a4290b39c4c6f1e67cf8cfb9..f7e32daa86ba5bacf90d593e8aa44405dafbc2ff 100644
+index 87756bab94b4c5595e6844a2b0c08455eaf19ed8..81ce5369ef40b34f5e56775483e1fbfaa8a2fcb7 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -2270,7 +2270,7 @@ public abstract class Entity
+@@ -2282,7 +2282,7 @@ public abstract class Entity
              return false;
          }
          BlockPos pos = blockPosition();
@@ -245,7 +245,7 @@ index 215b0c0da95c9632a4290b39c4c6f1e67cf8cfb9..f7e32daa86ba5bacf90d593e8aa44405
      }
      // Kiterino end - MC-145311, Treat entities in water cauldrons as wet
 diff --git a/net/minecraft/world/level/block/CauldronBlock.java b/net/minecraft/world/level/block/CauldronBlock.java
-index 45e2aff4062b8cc5e41658ed67e483eed227cb8c..b3546210964f5e1b4f690303609c7342731943c8 100644
+index c618fb30d61b254fcc0b3580221d78b19d8c7ad0..1b9a56082b379d5511901c47f90c957986604d0e 100644
 --- a/net/minecraft/world/level/block/CauldronBlock.java
 +++ b/net/minecraft/world/level/block/CauldronBlock.java
 @@ -34,14 +34,14 @@ public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockC
@@ -286,10 +286,10 @@ index 45e2aff4062b8cc5e41658ed67e483eed227cb8c..b3546210964f5e1b4f690303609c7342
 @@ -93,7 +93,7 @@ public class CauldronBlock extends AbstractCauldronBlock implements LiquidBlockC
  
          BlockState newState;
-         if (fluidState.getType().isSame(Fluids.WATER)) {
+         if (fluidState.is(Fluids.WATER)) {
 -            newState = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, LayeredCauldronBlock.MAX_FILL_LEVEL);
 +            newState = me.sosedik.kiterino.world.block.CauldronLevels.full(Blocks.WATER_CAULDRON); // Kiterino - Configurable cauldron levels
-         } else if (fluidState.getType().isSame(Fluids.LAVA)) {
+         } else if (fluidState.is(Fluids.LAVA)) {
              newState = Blocks.LAVA_CAULDRON.defaultBlockState();
          } else {
 diff --git a/net/minecraft/world/level/block/LavaCauldronBlock.java b/net/minecraft/world/level/block/LavaCauldronBlock.java
@@ -486,10 +486,10 @@ index 70bf318a5578cddda07d1d666e237f682c30735a..5d17b9163738a7410b4488ba52b358a4
              if (!org.bukkit.craftbukkit.event.CraftEventFactory.handleCauldronLevelChangeEvent(level, pos, newState, null, org.bukkit.event.block.CauldronLevelChangeEvent.ChangeReason.NATURAL_FILL)) {
                  return;
 diff --git a/net/minecraft/world/level/block/state/properties/BlockStateProperties.java b/net/minecraft/world/level/block/state/properties/BlockStateProperties.java
-index 512c79914da8d5c20bf7967f282efeaa523b3abe..82c1d9de570843c0bb3d7a0de43b12ff86d51476 100644
+index c9c162f18b3fc77603ebb97ca64b5ea04ed2c708..a33b2f7c1ca16fdf42d391202b6884004bfd8201 100644
 --- a/net/minecraft/world/level/block/state/properties/BlockStateProperties.java
 +++ b/net/minecraft/world/level/block/state/properties/BlockStateProperties.java
-@@ -108,7 +108,7 @@ public class BlockStateProperties {
+@@ -109,7 +109,7 @@ public class BlockStateProperties {
      public static final int MIN_LEVEL_CAULDRON = 1;
      public static final int MAX_LEVEL_3 = 3;
      public static final int MAX_LEVEL_8 = 8;
@@ -499,10 +499,10 @@ index 512c79914da8d5c20bf7967f282efeaa523b3abe..82c1d9de570843c0bb3d7a0de43b12ff
      public static final IntegerProperty LEVEL_FLOWING = IntegerProperty.create("level", 1, 8);
      public static final IntegerProperty LEVEL_HONEY = IntegerProperty.create("honey_level", 0, 5);
 diff --git a/net/minecraft/world/level/chunk/PalettedContainer.java b/net/minecraft/world/level/chunk/PalettedContainer.java
-index 9cb4e6243b0b93584415f024f5335e96755e9060..fdf3020e93bc9a2134e53183e42fd84f1f50deda 100644
+index 8c48dbfd5451317635b471284b561506a6e85559..bc58c1de11df083746546b9b0eecb8d146577afa 100644
 --- a/net/minecraft/world/level/chunk/PalettedContainer.java
 +++ b/net/minecraft/world/level/chunk/PalettedContainer.java
-@@ -519,9 +519,20 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -575,9 +575,20 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
          }
  
          public int getSerializedSize(final IdMap<T> globalMap) {
@@ -523,7 +523,7 @@ index 9cb4e6243b0b93584415f024f5335e96755e9060..fdf3020e93bc9a2134e53183e42fd84f
          public void write(final FriendlyByteBuf buffer, final IdMap<T> globalMap, final IdMap<T> networkMap, final io.papermc.paper.antixray.@Nullable ChunkPacketInfo<T> chunkPacketInfo, final int chunkSectionIndex) { // Paper - Anti-Xray - Add chunk packet info // Kiterino - Separate client block state ids - add networkMap
              buffer.writeByte(this.storage.getBits());
              this.palette.write(buffer, networkMap); // Kiterino - Separate client block state ids
-@@ -547,7 +558,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -603,7 +614,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
           * clients have to receive the disguised ones instead.
           */
          private long[] remapGlobalStorage(final IdMap<T> globalMap, final IdMap<T> networkMap) {
@@ -533,10 +533,10 @@ index 9cb4e6243b0b93584415f024f5335e96755e9060..fdf3020e93bc9a2134e53183e42fd84f
                  T value = globalMap.byId(this.storage.get(i));
                  remapped.set(i, value == null ? 0 : Math.max(0, networkMap.getId(value)));
 diff --git a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
-index 84a92dc868e61969460dddb156af332e6384bcd1..8714d7cf5d8c13caadab517799025b1242121c21 100644
+index a6a128007cca7776645508dff1fbf44608fd0885..f148a5cd4b90f26d200d61a8c4f598f4581403e5 100644
 --- a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
 +++ b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
-@@ -141,6 +141,7 @@ public record SerializableChunkData(
+@@ -160,6 +160,7 @@ public record SerializableChunkData(
              }
          });
          // Paper end - Do not let the server load chunks from newer versions
@@ -544,11 +544,11 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..8714d7cf5d8c13caadab517799025b12
          ChunkPos chunkPos = new ChunkPos(chunkData.getIntOr("xPos", 0), chunkData.getIntOr("zPos", 0)); // Paper - guard against serializing mismatching coordinates; diff on change, see ChunkSerializer#getChunkCoordinate
          long lastUpdateTime = chunkData.getLongOr("LastUpdate", 0L);
          long inhabitedTime = chunkData.getLongOr("InhabitedTime", 0L);
-@@ -531,6 +532,7 @@ public record SerializableChunkData(
+@@ -565,6 +566,7 @@ public record SerializableChunkData(
          tag.putLong("LastUpdate", this.lastUpdateTime);
          tag.putLong("InhabitedTime", this.inhabitedTime);
-         tag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(this.chunkStatus).toString());
+         tag.putString("status", BuiltInRegistries.CHUNK_STATUS.getKey(this.chunkStatus).toString());
 +        me.sosedik.kiterino.world.block.CauldronLevels.writeChunkTag(tag); // Kiterino - Configurable cauldron levels
          tag.storeNullable("blending_data", BlendingData.Packed.CODEC, this.blendingData);
-         tag.storeNullable("below_zero_retrogen", BelowZeroRetrogen.CODEC, this.belowZeroRetrogen);
+         tag.storeNullable("retrogen", RetroGen.CODEC, this.retroGen);
          if (!this.upgradeData.isEmpty()) {

@@ -12,7 +12,7 @@
          Abilities abilities = this.player.getAbilities();
          gameModeForPlayer.updatePlayerAbilities(abilities);
      }
-@@ -393,7 +_,7 @@
+@@ -395,7 +_,7 @@
                  // Block entity data is not reset by the block acks, send after destroy prediction
                  if (!this.captureSentBlockEntities) {
                      BlockEntity blockEntity = this.level.getBlockEntity(pos);

@@ -6,7 +6,7 @@ Subject: [PATCH] Paper PR - Fire ServerListPingEvent for secondary motd send
 https://github.com/PaperMC/Paper/pull/8074
 
 diff --git a/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java b/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java
-index 5e89bad7231d0ec389f6be085943cc027485bd7a..46bf215b99068e26e53a61ccdbd6f95b3ab6975d 100644
+index 8f2714f9ec37a237459457be65aba8fe53ba2b39..ce5dc1b2f1e96c761fe0887ec155421d69ed627c 100644
 --- a/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java
 +++ b/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java
 @@ -64,13 +64,23 @@ public final class StandardPaperServerListPingEventImpl extends PaperServerListP
@@ -36,8 +36,8 @@ index 5e89bad7231d0ec389f6be085943cc027485bd7a..46bf215b99068e26e53a61ccdbd6f95b
  
          // Setup response
 @@ -98,8 +108,7 @@ public final class StandardPaperServerListPingEventImpl extends PaperServerListP
-         }
-         final ServerStatus ping = new ServerStatus(description, players, Optional.of(version), favicon, server.enforceSecureProfile());
+ 
+         final ServerStatus ping = new ServerStatus(description, players, Optional.of(version), favicon, server.enforceSecureProfile(), contact);
  
 -        // Send response
 -        connection.send(new ClientboundStatusResponsePacket(ping));

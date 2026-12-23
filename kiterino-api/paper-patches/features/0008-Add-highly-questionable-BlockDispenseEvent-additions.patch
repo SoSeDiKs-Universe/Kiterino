@@ -5,21 +5,21 @@ Subject: [PATCH] Add highly questionable BlockDispenseEvent additions
 
 
 diff --git a/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java b/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java
-index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b346934955db15 100644
+index e8b3e0ade89272365a952adf7556ac8419d8a656..85cdbc2d2d2c576142979adf8dea72dac4dcdbb8 100644
 --- a/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java
 +++ b/src/main/java/org/bukkit/event/block/BlockDispenseEvent.java
-@@ -20,6 +20,10 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
+@@ -22,6 +22,10 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
  
      private ItemStack item;
      private Vector velocity;
 +    // Kiterino start - More BlockDispenseEvent API
-+    private ItemStack dispensedItem = null;
-+    private ItemStack leftoverItem = null;
++    private @org.jspecify.annotations.Nullable ItemStack dispensedItem = null;
++    private @org.jspecify.annotations.Nullable ItemStack leftoverItem = null;
 +    // Kiterino end - More BlockDispenseEvent API
  
      private boolean cancelled;
  
-@@ -44,11 +48,18 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
+@@ -45,12 +49,19 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
  
      /**
       * Sets the item being dispensed.
@@ -29,7 +29,8 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b34693
       *
       * @param item the item being dispensed
       */
-     public void setItem(@NotNull ItemStack item) {
+     public void setItem(final ItemStack item) {
+         Preconditions.checkArgument(item != null, "item cannot be null");
          this.item = item;
 +        // Kiterino start - More BlockDispenseEvent API
 +        this.dispensedItem = null;
@@ -38,7 +39,7 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b34693
      }
  
      /**
-@@ -73,6 +84,51 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
+@@ -74,6 +85,51 @@ public class BlockDispenseEvent extends BlockEvent implements Cancellable {
          this.velocity = velocity.clone();
      }
  
@@ -49,7 +50,7 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b34693
 +     *
 +     * @return dispensed item
 +     */
-+    public @NotNull ItemStack getDispensedItem() {
++    public ItemStack getDispensedItem() {
 +        return this.dispensedItem == null ? getItem() : this.dispensedItem;
 +    }
 +
@@ -58,7 +59,7 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b34693
 +     *
 +     * @param item the item being dispensed, or {@code null} to use {@link #getItem()}
 +     */
-+    public void setDispensedItem(@org.jetbrains.annotations.Nullable ItemStack item) {
++    public void setDispensedItem(@org.jspecify.annotations.Nullable ItemStack item) {
 +        this.dispensedItem = item;
 +    }
 +
@@ -72,7 +73,7 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b34693
 +     *
 +     * @return the leftover item, or {@code null} for the default
 +     */
-+    public @org.jetbrains.annotations.Nullable ItemStack getLeftoverItem() {
++    public @org.jspecify.annotations.Nullable ItemStack getLeftoverItem() {
 +        return this.leftoverItem;
 +    }
 +
@@ -82,7 +83,7 @@ index 5aea3be601216cb8076dd571bce34d3c40a8f33d..890930fcdcaee3dd54b2674261b34693
 +     *
 +     * @param leftoverItem the leftover item, {@code null} for the default, or an empty item for none
 +     */
-+    public void setLeftoverItem(@org.jetbrains.annotations.Nullable ItemStack leftoverItem) {
++    public void setLeftoverItem(@org.jspecify.annotations.Nullable ItemStack leftoverItem) {
 +        this.leftoverItem = leftoverItem;
 +    }
 +    // Kiterino end - More BlockDispenseEvent API

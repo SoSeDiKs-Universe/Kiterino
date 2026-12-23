@@ -1,0 +1,11 @@
+--- a/src/main/java/org/bukkit/potion/PotionEffectType.java
++++ b/src/main/java/org/bukkit/potion/PotionEffectType.java
+@@ -21,7 +_,7 @@
+ /**
+  * Represents a type of potion and its effect on an entity.
+  */
+-public abstract class PotionEffectType implements RegistryElement<PotionEffectType>, Keyed, Translatable, net.kyori.adventure.translation.Translatable, io.papermc.paper.world.flag.FeatureDependant { // Paper - implement Translatable & feature flag API
++public abstract class PotionEffectType implements RegistryElement.Modifiable<PotionEffectType, me.sosedik.kiterino.registry.data.MobEffectRegistryEntity, me.sosedik.kiterino.registry.data.MobEffectRegistryEntity.Builder>, Keyed, Translatable, net.kyori.adventure.translation.Translatable, io.papermc.paper.world.flag.FeatureDependant { // Paper - implement Translatable & feature flag API // Kiterino - Data-driven mob effects
+     private static final BiMap<Integer, PotionEffectType> ID_MAP = HashBiMap.create();
+ 
+     /**

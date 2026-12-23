@@ -10,7 +10,7 @@ repositories {
 
 dependencies {
     compileOnly(project(":kiterino-api"))
-    paperweight.paperDevBundle("26.3.local-SNAPSHOT", "me.sosedik.kiterino")
+    paperweight.paperDevBundle("26.4.1.local-SNAPSHOT", "me.sosedik.kiterino")
 }
 
 tasks.processResources {

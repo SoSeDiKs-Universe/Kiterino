@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -512,6 +_,27 @@
+@@ -495,6 +_,27 @@
          return true;
      }
  
@@ -28,7 +28,7 @@
      @Override
      public Collection<Player> getPlayersSeeingChunk(Chunk chunk) {
          Preconditions.checkArgument(chunk != null, "chunk cannot be null");
-@@ -2151,4 +_,11 @@
+@@ -2137,4 +_,11 @@
          return POINTERS_SUPPLIER.view(this);
      }
      // Paper end

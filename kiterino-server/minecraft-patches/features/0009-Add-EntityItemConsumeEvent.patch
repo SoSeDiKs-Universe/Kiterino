@@ -5,10 +5,10 @@ Subject: [PATCH] Add EntityItemConsumeEvent
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 025a7b0cf4db9b82973af94debd452ef75124244..159294cdeb3cac56f0fd095fc226dbe17b3adb98 100644
+index 237d5a837c2ba27021634854f0c51d6cf1775374..e23866e7c2bf4a54e71a84e8402df0a9129c446b 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4569,12 +4569,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4584,12 +4584,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                      this.startUsingItem(this.getUsedItemHand(), true); // Paper - Prevent consuming the wrong itemstack
                      // CraftBukkit start - fire PlayerItemConsumeEvent
                      ItemStack result;
@@ -23,7 +23,7 @@ index 025a7b0cf4db9b82973af94debd452ef75124244..159294cdeb3cac56f0fd095fc226dbe1
  
                          if (event.isCancelled()) {
                              net.minecraft.world.item.component.Consumable consumable = this.useItem.get(DataComponents.CONSUMABLE);
-@@ -4589,7 +4589,18 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4604,7 +4604,18 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
                          result = (craftItem.equals(event.getItem())) ? this.useItem.finishUsingItem(this.level(), this) : CraftItemStack.asNMSCopy(event.getItem()).finishUsingItem(this.level(), this);
                      } else {

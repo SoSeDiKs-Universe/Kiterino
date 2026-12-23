@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/FireBlock.java
 +++ b/net/minecraft/world/level/block/FireBlock.java
-@@ -550,5 +_,6 @@
+@@ -544,5 +_,6 @@
          fire.setFlammable(Blocks.PALE_OAK_SHELF, 30, 20);
          fire.setFlammable(Blocks.SPRUCE_SHELF, 30, 20);
          fire.setFlammable(Blocks.STRAW_BED, 30, 60);

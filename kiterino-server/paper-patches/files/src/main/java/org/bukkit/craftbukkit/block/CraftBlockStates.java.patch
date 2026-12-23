@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
-@@ -40,7 +_,7 @@
+@@ -41,7 +_,7 @@
      }
  
      @FunctionalInterface
@@ -9,7 +9,7 @@
  
          B create(World world, T blockEntity, boolean useSnapshot);
      }
-@@ -148,7 +_,7 @@
+@@ -149,7 +_,7 @@
          CraftBlockStates.FACTORIES.put(blockType, factory);
      }
  

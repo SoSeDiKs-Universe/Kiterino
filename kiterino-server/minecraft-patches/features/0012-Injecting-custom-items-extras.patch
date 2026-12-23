@@ -5,10 +5,10 @@ Subject: [PATCH] Injecting custom items extras
 
 
 diff --git a/net/minecraft/core/MappedRegistry.java b/net/minecraft/core/MappedRegistry.java
-index 6405c8c92795232fd2ac3a4d7e2fb5e460c18d02..815581ec2bd1912fde21e95928b5bda423b320ea 100644
+index cc04152753121f47df66b9b75fd87773f04a60f2..dcc3b3f4b5b3bc4fc0ff982ebc780d8e4f8265b4 100644
 --- a/net/minecraft/core/MappedRegistry.java
 +++ b/net/minecraft/core/MappedRegistry.java
-@@ -343,6 +343,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
+@@ -344,6 +344,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
          return this;
      }
  
@@ -23,10 +23,10 @@ index 6405c8c92795232fd2ac3a4d7e2fb5e460c18d02..815581ec2bd1912fde21e95928b5bda4
      public Holder.Reference<T> createIntrusiveHolder(final T value) {
          if (this.unregisteredIntrusiveHolders == null) {
 diff --git a/net/minecraft/core/Registry.java b/net/minecraft/core/Registry.java
-index 38a2f7604ce2b603ea66339675574ea9c80f46ac..364f1cb86c45b9e3957fdf75a6cea19e7f336a24 100644
+index 9c863d893bfd4da55fcca0e05b89db9d5c82642d..d0d70bccfcbe7eed1d318a16941214b006ed79a4 100644
 --- a/net/minecraft/core/Registry.java
 +++ b/net/minecraft/core/Registry.java
-@@ -127,6 +127,10 @@ public interface Registry<T> extends IdMap<T>, Keyable, HolderLookup.RegistryLoo
+@@ -136,6 +136,10 @@ public interface Registry<T> extends IdMap<T>, Keyable, HolderLookup.RegistryLoo
  
      Registry<T> freeze();
  
@@ -37,24 +37,11 @@ index 38a2f7604ce2b603ea66339675574ea9c80f46ac..364f1cb86c45b9e3957fdf75a6cea19e
      Holder.Reference<T> createIntrusiveHolder(T value);
  
      Optional<Holder.Reference<T>> get(int id);
-diff --git a/net/minecraft/world/item/ShearsItem.java b/net/minecraft/world/item/ShearsItem.java
-index 9750a2a7f6d13f93119d0c6fba0bf11064d46e55..1f20041eb2f1130885083730057d0e9a05194661 100644
---- a/net/minecraft/world/item/ShearsItem.java
-+++ b/net/minecraft/world/item/ShearsItem.java
-@@ -30,7 +30,7 @@ public class ShearsItem extends Item {
-     }
- 
-     public static Tool createToolProperties() {
--        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
-+        HolderGetter<Block> registrationLookup = BuiltInRegistries.BLOCK.isFrozen() ? BuiltInRegistries.BLOCK : BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK); // Kiterino - Injecting custom items extras
-         return new Tool(
-             List.of(
-                 Tool.Rule.minesAndDrops(HolderSet.direct(Blocks.COBWEB.builtInRegistryHolder()), 15.0F),
 diff --git a/net/minecraft/world/item/ToolMaterial.java b/net/minecraft/world/item/ToolMaterial.java
-index b4dcac7a0d4e598a10017ff370fa1b4071c74737..0fc90d4e8ef36425d282ce51525b2da120dcef2d 100644
+index 3d01445ef07f344a79942b23bbeb1755669e778e..6c85d7eac22a1b0145f33289b43005d7620561a0 100644
 --- a/net/minecraft/world/item/ToolMaterial.java
 +++ b/net/minecraft/world/item/ToolMaterial.java
-@@ -31,6 +31,11 @@ public record ToolMaterial(
+@@ -29,6 +29,11 @@ public record ToolMaterial(
      );
  
      private Item.Properties applyCommonProperties(final Item.Properties properties) {
@@ -66,21 +53,3 @@ index b4dcac7a0d4e598a10017ff370fa1b4071c74737..0fc90d4e8ef36425d282ce51525b2da1
          return properties.durability(this.durability).repairable(this.repairItems).enchantable(this.enchantmentValue);
      }
  
-@@ -41,7 +46,7 @@ public record ToolMaterial(
-         final float attackSpeedBaseline,
-         final float disableBlockingSeconds
-     ) {
--        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
-+        HolderGetter<Block> registrationLookup = BuiltInRegistries.BLOCK.isFrozen() ? BuiltInRegistries.BLOCK : BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK); // Kiterino - Injecting custom items extras
-         return this.applyCommonProperties(properties)
-             .component(
-                 DataComponents.TOOL,
-@@ -75,7 +80,7 @@ public record ToolMaterial(
-     }
- 
-     public Item.Properties applySwordProperties(final Item.Properties properties, final float attackDamageBaseline, final float attackSpeedBaseline) {
--        HolderGetter<Block> registrationLookup = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
-+        HolderGetter<Block> registrationLookup = BuiltInRegistries.BLOCK.isFrozen() ? BuiltInRegistries.BLOCK : BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK); // Kiterino - Injecting custom items extras
-         return this.applyCommonProperties(properties)
-             .component(
-                 DataComponents.TOOL,

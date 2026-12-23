@@ -5,10 +5,10 @@ Subject: [PATCH] Injecting custom items extras
 
 
 diff --git a/src/main/java/org/bukkit/Registry.java b/src/main/java/org/bukkit/Registry.java
-index 6fb4522267fc9d73f70369895374fdf4ce605ae7..71facdb88822db83f88cefdcd13792513a6b2351 100644
+index 1d1a5efad3e21f87320297efb066e2a1b266fe85..c81c15428f8e9ca5daebb1b54c6a7ebab5f42df2 100644
 --- a/src/main/java/org/bukkit/Registry.java
 +++ b/src/main/java/org/bukkit/Registry.java
-@@ -604,7 +604,7 @@ public interface Registry<T extends Keyed> extends Iterable<T> {
+@@ -605,7 +605,7 @@ public interface Registry<T extends Keyed> extends Iterable<T> {
                  }
              }
  

@@ -5,10 +5,10 @@ Subject: [PATCH] Preserve variant paintings
 
 
 diff --git a/net/minecraft/world/entity/decoration/painting/Painting.java b/net/minecraft/world/entity/decoration/painting/Painting.java
-index 937bca638dc5c1e88aa110c378b4e88ffb36f2a7..f9431d28179b6bed3f9b7154705d03a28dba4a9f 100644
+index bdec5cdd6b003ae6233378d83bb10439d1878526..053af7f35ebddc02e7ccab83c63cb4b93fcee61c 100644
 --- a/net/minecraft/world/entity/decoration/painting/Painting.java
 +++ b/net/minecraft/world/entity/decoration/painting/Painting.java
-@@ -43,6 +43,8 @@ public class Painting extends HangingEntity {
+@@ -39,6 +39,8 @@ public class Painting extends HangingEntity {
      );
      public static final float DEPTH = 0.0625F;
  
@@ -17,7 +17,7 @@ index 937bca638dc5c1e88aa110c378b4e88ffb36f2a7..f9431d28179b6bed3f9b7154705d03a2
      public Painting(final EntityType<? extends Painting> type, final Level level) {
          super(type, level);
      }
-@@ -152,6 +154,7 @@ public class Painting extends HangingEntity {
+@@ -154,6 +156,7 @@ public class Painting extends HangingEntity {
      protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
          if (type == DataComponents.PAINTING_VARIANT) {
              this.setVariant(castComponentValue(DataComponents.PAINTING_VARIANT, value));
@@ -25,7 +25,7 @@ index 937bca638dc5c1e88aa110c378b4e88ffb36f2a7..f9431d28179b6bed3f9b7154705d03a2
              return true;
          } else {
              return super.applyImplicitComponent(type, value);
-@@ -207,6 +210,7 @@ public class Painting extends HangingEntity {
+@@ -209,6 +212,7 @@ public class Painting extends HangingEntity {
          output.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
          super.addAdditionalSaveData(output);
          VariantUtils.writeVariant(output, this.getVariant());
@@ -33,7 +33,7 @@ index 937bca638dc5c1e88aa110c378b4e88ffb36f2a7..f9431d28179b6bed3f9b7154705d03a2
      }
  
      @Override
-@@ -215,6 +219,7 @@ public class Painting extends HangingEntity {
+@@ -217,6 +221,7 @@ public class Painting extends HangingEntity {
          super.readAdditionalSaveData(input);
          this.setDirection(direction);
          VariantUtils.readVariant(input, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
@@ -41,7 +41,7 @@ index 937bca638dc5c1e88aa110c378b4e88ffb36f2a7..f9431d28179b6bed3f9b7154705d03a2
      }
  
      @Override
-@@ -254,6 +259,11 @@ public class Painting extends HangingEntity {
+@@ -256,6 +261,11 @@ public class Painting extends HangingEntity {
              if (!(causedBy instanceof Player player && player.hasInfiniteMaterials())) {
                  ItemStack itemStack = new ItemStack(Items.PAINTING);
                  itemStack.set(DataComponents.CUSTOM_NAME, this.level().purpurConfig.persistentDroppableEntityDisplayNames ? this.getCustomName() : null); // Purpur - Apply display names from item forms of entities to entities and vice versa

@@ -6,10 +6,10 @@ Subject: [PATCH] Paper PR - Player standing on position API
 https://github.com/PaperMC/Paper/pull/9298
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index fe13c576b390369c50ba35a83e53734a3307cb4a..10bbe29e9676c33952214c182896d3a09c2bfca5 100644
+index 7a8babe80074f5dc74347f3a199e06707db2f2cf..1e144380a873c1fa2e93a7c326fd8f0a0d6f00b8 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -1484,6 +1484,20 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1515,6 +1515,20 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
              .removeIf(entry -> entry.getKey().namespace().equals(nameSpaced.namespace()));
      }
  

@@ -4,28 +4,20 @@ Date: Sun, 16 Nov 2025 23:45:31 +0200
 Subject: [PATCH] Extra bucketable mobs
 
 
-diff --git a/net/minecraft/core/dispenser/DispenseItemBehavior.java b/net/minecraft/core/dispenser/DispenseItemBehavior.java
-index 893301a6ac77ec422c957eb4cf67be66f9084c98..b821ad6c9e1d5f16da4cb1a53bebaf005cbdd70c 100644
---- a/net/minecraft/core/dispenser/DispenseItemBehavior.java
-+++ b/net/minecraft/core/dispenser/DispenseItemBehavior.java
-@@ -205,7 +205,8 @@ public interface DispenseItemBehavior {
-                 boolean willEmptyContentsSolidBucketItem = bucket instanceof net.minecraft.world.item.SolidBucketItem && level.isInWorldBounds(target) && state.isAir();
-                 /* Taken from BucketItem#emptyContents */
-                 boolean willEmptyBucketItem = bucket instanceof final net.minecraft.world.item.BucketItem bucketItem && bucketItem.getContent() instanceof net.minecraft.world.level.material.FlowingFluid && (state.isAir() || state.canBeReplaced(bucketItem.getContent()) || (state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlockContainer liquidBlockContainer && liquidBlockContainer.canPlaceLiquid(null, level, target, state, bucketItem.getContent())));
--                if (willEmptyContentsSolidBucketItem || willEmptyBucketItem) {
-+                boolean willPlaceCustomMob = bucket instanceof net.minecraft.world.item.MobBucketItem bucketItem && bucketItem.getContent() == net.minecraft.world.level.material.Fluids.EMPTY; // Kiterino - Extra bucketable mobs
-+                if (willEmptyContentsSolidBucketItem || willEmptyBucketItem || willPlaceCustomMob) { // Kiterino - Extra bucketable mobs
-                 // Paper end - correctly check if the bucket place will succeed
-                     org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
-                     org.bukkit.inventory.ItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(dispensed.copyWithCount(1)); // Paper - single item in event
-@@ -249,6 +250,7 @@ public interface DispenseItemBehavior {
-                 }
-             }
-         };
-+        net.minecraft.world.item.MobBucketItem.BUCKET_DISPENSE_BEHAVIOR = filledBucketBehavior; // Kiterino - Extra bucketable mobs
-         DispenserBlock.registerBehavior(Items.LAVA_BUCKET, filledBucketBehavior);
-         DispenserBlock.registerBehavior(Items.WATER_BUCKET, filledBucketBehavior);
-         DispenserBlock.registerBehavior(Items.POWDER_SNOW_BUCKET, filledBucketBehavior);
+diff --git a/net/minecraft/core/dispenser/EmptyBucketDispenseBehavior.java b/net/minecraft/core/dispenser/EmptyBucketDispenseBehavior.java
+index 83039b4ce48f4eeb12a6d9b03d3ed3f4a4b551aa..b9ec9c5c542ccc62ec129d48d1cd1cead152e8f4 100644
+--- a/net/minecraft/core/dispenser/EmptyBucketDispenseBehavior.java
++++ b/net/minecraft/core/dispenser/EmptyBucketDispenseBehavior.java
+@@ -37,7 +37,8 @@ public class EmptyBucketDispenseBehavior implements DispenseBehavior {
+                         && liquidBlockContainer.canPlaceLiquid(null, level, target, state, bucketItem.getContent().defaultFluidState())
+                 )
+             );
+-            if (willEmptyContentsSolidBucketItem || willEmptyBucketItem) {
++            boolean willPlaceCustomMob = bucket instanceof net.minecraft.world.item.MobBucketItem mobBucketItem && mobBucketItem.getContent() == net.minecraft.world.level.material.Fluids.EMPTY; // Kiterino - Extra bucketable mobs
++            if (willEmptyContentsSolidBucketItem || willEmptyBucketItem || willPlaceCustomMob) { // Kiterino - Extra bucketable mobs
+                 org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, source.pos());
+                 org.bukkit.inventory.ItemStack craftItem = org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitMirror(dispensed.copyWithCount(1)); // Paper - single item in event
+ 
 diff --git a/net/minecraft/world/entity/Bucketable.java b/net/minecraft/world/entity/Bucketable.java
 index f88d8791c3deb1ec0e022e4b422c7d73da8f1893..cdae36faccb3c2eb013c3f7ff5dd882a8c1fe817 100644
 --- a/net/minecraft/world/entity/Bucketable.java
@@ -121,10 +113,10 @@ index f88d8791c3deb1ec0e022e4b422c7d73da8f1893..cdae36faccb3c2eb013c3f7ff5dd882a
      }
  }
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 23253c4d14974d3c04415fd2cbb725dea80fbfbf..bc43c8633c54b4796855c393989182091b326b85 100644
+index b0fbc938aac7b3c263c65cc10ef040be39a4bf2a..8a3b81b194bb334d983b0888b7c10bb9948ba0c6 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -1388,6 +1388,12 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -1409,6 +1409,12 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
      }
  
      protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
@@ -138,10 +130,10 @@ index 23253c4d14974d3c04415fd2cbb725dea80fbfbf..bc43c8633c54b4796855c39398918209
      }
  
 diff --git a/net/minecraft/world/item/BucketItem.java b/net/minecraft/world/item/BucketItem.java
-index ced15bceb2a55db33c3ec0a90af90aa1923624bc..92afcbc281b956ba6e0db108830cf3b82aa4eda7 100644
+index d63243560b56502439a03f2a830ecba8361a5cc3..0de654795087a5c05a6b87fa6395d22fe82dfc8d 100644
 --- a/net/minecraft/world/item/BucketItem.java
 +++ b/net/minecraft/world/item/BucketItem.java
-@@ -66,11 +66,12 @@ public class BucketItem extends Item implements DispensibleContainerItem {
+@@ -65,11 +65,12 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                      CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, placePos, itemStack);
                  }
  
@@ -156,15 +148,14 @@ index ced15bceb2a55db33c3ec0a90af90aa1923624bc..92afcbc281b956ba6e0db108830cf3b8
                      if (blockState.getBlock() instanceof BucketPickup bucketPickupBlock) {
                          // CraftBukkit start
 diff --git a/net/minecraft/world/item/MobBucketItem.java b/net/minecraft/world/item/MobBucketItem.java
-index 85baba30fc1ec169eda549ce76fe454084f4323c..fddfbc44f9ca3de37ae36589efd1c1ba47a7c307 100644
+index 85baba30fc1ec169eda549ce76fe454084f4323c..bcc88a400b2b20d8d1647a4f94f71bafb6d4d27d 100644
 --- a/net/minecraft/world/item/MobBucketItem.java
 +++ b/net/minecraft/world/item/MobBucketItem.java
-@@ -21,6 +21,14 @@ import net.minecraft.world.phys.BlockHitResult;
+@@ -21,6 +21,13 @@ import net.minecraft.world.phys.BlockHitResult;
  import org.jspecify.annotations.Nullable;
  
  public class MobBucketItem extends BucketItem {
 +    // Kiterino start - Extra bucketable mobs
-+    public static net.minecraft.core.dispenser.DispenseItemBehavior BUCKET_DISPENSE_BEHAVIOR;
 +    public static final java.util.Map<EntityType<? extends Mob>, java.util.List<Bucketable>> EXTRA_BUCKETABLE_RULES = new java.util.HashMap<>();
 +    public MobBucketItem bucketable(Bucketable bucketable) {
 +        EXTRA_BUCKETABLE_RULES.computeIfAbsent(this.type, k -> new java.util.ArrayList<>()).add(bucketable);
@@ -174,7 +165,7 @@ index 85baba30fc1ec169eda549ce76fe454084f4323c..fddfbc44f9ca3de37ae36589efd1c1ba
      private final EntityType<? extends Mob> type;
      private final SoundEvent emptySound;
  
-@@ -45,10 +53,29 @@ public class MobBucketItem extends BucketItem {
+@@ -45,10 +52,29 @@ public class MobBucketItem extends BucketItem {
  
      private void spawn(final ServerLevel level, final ItemStack itemStack, final BlockPos spawnPos) {
          Mob mob = this.type.create(level, EntityType.createDefaultStackConfig(level, itemStack, null), spawnPos, EntitySpawnReason.BUCKET, true, false);

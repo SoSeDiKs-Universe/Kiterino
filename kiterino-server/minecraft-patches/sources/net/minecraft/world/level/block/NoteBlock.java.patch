@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/NoteBlock.java
 +++ b/net/minecraft/world/level/block/NoteBlock.java
-@@ -101,12 +_,25 @@
+@@ -102,12 +_,25 @@
      }
  
      private void playNote(final @Nullable Entity source, final BlockState state, final Level level, final BlockPos pos) {
@@ -28,7 +28,7 @@
      @Override
      protected InteractionResult useItemOn(
          final ItemStack itemStack,
-@@ -125,7 +_,15 @@
+@@ -126,7 +_,15 @@
      @Override
      protected InteractionResult useWithoutItem(BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
          if (!level.isClientSide()) {
@@ -45,7 +45,7 @@
              level.setBlockAndUpdate(pos, state);
              this.playNote(player, state, level, pos);
              player.awardStat(Stats.TUNE_NOTEBLOCK);
-@@ -150,7 +_,8 @@
+@@ -151,7 +_,8 @@
      protected boolean triggerEvent(final BlockState state, final Level level, final BlockPos pos, final int b0, final int b1) {
          NoteBlockInstrument instrument = state.getValue(INSTRUMENT);
          // Paper start - move NotePlayEvent call to fix instrument/note changes

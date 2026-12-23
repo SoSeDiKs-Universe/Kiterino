@@ -1,0 +1,11 @@
+--- a/src/main/java/org/bukkit/block/BlockType.java
++++ b/src/main/java/org/bukkit/block/BlockType.java
+@@ -138,7 +_,7 @@
+  * Represents a block type.
+  */
+ @NullMarked
+-public interface BlockType extends RegistryElement<BlockType>, Keyed, Translatable, net.kyori.adventure.translation.Translatable, io.papermc.paper.world.flag.FeatureDependant { // Paper - add translatable & feature flag API
++public interface BlockType extends RegistryElement.Modifiable<BlockType, me.sosedik.kiterino.registry.data.BlockRegistryEntity, me.sosedik.kiterino.registry.data.BlockRegistryEntity.Builder>, Keyed, Translatable, net.kyori.adventure.translation.Translatable, io.papermc.paper.world.flag.FeatureDependant { // Paper - add translatable & feature flag API // Kiterino - Data-driven blocks
+ 
+     /**
+      * Typed represents a subtype of {@link BlockType}s that have a known block

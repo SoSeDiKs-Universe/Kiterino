@@ -5,10 +5,10 @@ Subject: [PATCH] Correctly handle insta break destroy progress
 
 
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index 8f715a27bdfe22d8b894e3062bf4dbeabe30465d..59fe634524740cadc95206a9677b06fa2650516e 100644
+index 5a95d6a6369ef21c9ba1a41b550ef27de4aef051..7e4fb0c154b1bcef66c17c89d09a59cffa078800 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -353,6 +353,11 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -355,6 +355,11 @@ public abstract class BlockBehaviour implements FeatureElement {
  
      protected float getDestroyProgress(final BlockState state, final Player player, final BlockGetter level, final BlockPos pos) {
          float destroySpeed = state.getDestroySpeed(level, pos);

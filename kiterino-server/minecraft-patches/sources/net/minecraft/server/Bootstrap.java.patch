@@ -1,9 +1,9 @@
 --- a/net/minecraft/server/Bootstrap.java
 +++ b/net/minecraft/server/Bootstrap.java
-@@ -44,6 +_,12 @@
-         if (!isBootstrapped) {
+@@ -46,6 +_,12 @@
              isBootstrapped = true;
              Instant start = Instant.now();
+             SystemReport.setVersionDetails(SharedConstants.getCurrentVersion().name(), SharedConstants.getCurrentVersion().id(), "MC_DEBUG_");
 +            // Kiterino start - Init/destruct injectors
 +            if (!Boolean.getBoolean("Kiterino.testingBase")) {
 +                me.sosedik.kiterino.util.KiterinoBootstrapMaterialInjectorImpl.init(); // Kiterino - Injecting custom Materials

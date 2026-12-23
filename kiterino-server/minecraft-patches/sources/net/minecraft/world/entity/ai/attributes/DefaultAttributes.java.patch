@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java
 +++ b/net/minecraft/world/entity/ai/attributes/DefaultAttributes.java
-@@ -93,7 +_,7 @@
+@@ -94,7 +_,7 @@
  
  public class DefaultAttributes {
      private static final Logger LOGGER = LogUtils.getLogger();
@@ -9,7 +9,7 @@
          .put(EntityTypes.ALLAY, Allay.createAttributes().build())
          .put(EntityTypes.ARMADILLO, Armadillo.createAttributes().build())
          .put(EntityTypes.ARMOR_STAND, ArmorStand.createAttributes().build())
-@@ -187,7 +_,17 @@
+@@ -189,7 +_,17 @@
          .put(EntityTypes.ZOMBIE_NAUTILUS, ZombieNautilus.createAttributes().build())
          .put(EntityTypes.ZOMBIE_VILLAGER, Zombie.createAttributes().build())
          .put(EntityTypes.ZOMBIFIED_PIGLIN, ZombifiedPiglin.createAttributes().build())

@@ -12,4 +12,4 @@
 +
      private ClientboundSetEquipmentPacket(final RegistryFriendlyByteBuf input) {
          this.entity = input.readVarInt();
-         this.slots = Lists.newArrayList();
+         this.slots = new ArrayList<>();

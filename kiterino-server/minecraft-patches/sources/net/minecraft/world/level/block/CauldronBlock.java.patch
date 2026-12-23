@@ -16,8 +16,8 @@
 +
 +    // Kiterino start - Cauldrons can consume liquids
 +    @Override
-+    public boolean canPlaceLiquid(@javax.annotation.Nullable net.minecraft.world.entity.LivingEntity owner, net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {
-+        return (fluid.isSame(Fluids.WATER) || fluid.isSame(Fluids.LAVA)) && state.getFluidState().getAmount() == 0;
++    public boolean canPlaceLiquid(@javax.annotation.Nullable net.minecraft.world.entity.LivingEntity owner, net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state, net.minecraft.world.level.material.FluidState fluidState) {
++        return (fluidState.is(Fluids.WATER) || fluidState.is(Fluids.LAVA)) && state.getFluidState().getAmount() == 0;
 +    }
 +
 +    @Override
@@ -28,9 +28,9 @@
 +        }
 +
 +        BlockState newState;
-+        if (fluidState.getType().isSame(Fluids.WATER)) {
++        if (fluidState.is(Fluids.WATER)) {
 +            newState = Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, LayeredCauldronBlock.MAX_FILL_LEVEL);
-+        } else if (fluidState.getType().isSame(Fluids.LAVA)) {
++        } else if (fluidState.is(Fluids.LAVA)) {
 +            newState = Blocks.LAVA_CAULDRON.defaultBlockState();
 +        } else {
 +            return false;

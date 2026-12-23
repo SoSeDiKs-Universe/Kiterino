@@ -5,10 +5,10 @@ Subject: [PATCH] Steering possessed mounts
 
 
 diff --git a/net/minecraft/world/entity/animal/camel/Camel.java b/net/minecraft/world/entity/animal/camel/Camel.java
-index 8ecb679270b97c4b4d86794d992b5141ed423fe9..87097f6204439421618ae3c7f1b773acdb6d3352 100644
+index fb7e8f5eb7a7200eb10f72c03944e73c77545d13..3268e8db4329ff60db265d464da2220b4530c8f0 100644
 --- a/net/minecraft/world/entity/animal/camel/Camel.java
 +++ b/net/minecraft/world/entity/animal/camel/Camel.java
-@@ -204,6 +204,7 @@ public class Camel extends AbstractHorse {
+@@ -201,6 +201,7 @@ public class Camel extends AbstractHorse {
          ProfilerFiller profiler = Profiler.get();
          profiler.push("camelBrain");
          Brain<Camel> brain = this.getBrain();
@@ -16,11 +16,11 @@ index 8ecb679270b97c4b4d86794d992b5141ed423fe9..87097f6204439421618ae3c7f1b773ac
          brain.tick(level, this);
          profiler.pop();
          profiler.push("camelActivityUpdate");
-@@ -730,26 +731,45 @@ public class Camel extends AbstractHorse {
+@@ -713,26 +714,45 @@ public class Camel extends AbstractHorse {
          }
      }
  
--    private class CamelLookControl extends LookControl {
+-    private class CamelLookControl extends StandardLookControl {
 +    private class CamelLookControl extends org.purpurmc.purpur.controller.LookControllerWASD { // Kiterino - Steer unsaddled horses
          private CamelLookControl() {
              super(Camel.this);
@@ -65,7 +65,7 @@ index 8ecb679270b97c4b4d86794d992b5141ed423fe9..87097f6204439421618ae3c7f1b773ac
              if (this.operation == MoveControl.Operation.MOVE_TO
                  && !this.mob.isLeashed()
                  && this.mob.isCamelSitting()
-@@ -758,7 +778,7 @@ public class Camel extends AbstractHorse {
+@@ -741,7 +761,7 @@ public class Camel extends AbstractHorse {
                  this.mob.standUp();
              }
  
@@ -75,10 +75,10 @@ index 8ecb679270b97c4b4d86794d992b5141ed423fe9..87097f6204439421618ae3c7f1b773ac
      }
  }
 diff --git a/net/minecraft/world/entity/animal/equine/AbstractHorse.java b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-index c15c7d6f277750e5c0c0b152ace222b325847058..fd03c1162949d729ef2b9eaca177771b0f203b86 100644
+index 31498214299beba557dfb9c6a9833ed6f57fc860..a82672a4c011d428caced57ccbc7214a97bbb8c0 100644
 --- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
 +++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-@@ -1036,7 +1036,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+@@ -1026,7 +1026,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
      // Kiterino start - Indirect riders
      @Override
      protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
@@ -87,7 +87,7 @@ index c15c7d6f277750e5c0c0b152ace222b325847058..fd03c1162949d729ef2b9eaca177771b
      }
  
      @Override
-@@ -1047,8 +1047,19 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+@@ -1037,8 +1037,19 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
  
      @Override
      public @Nullable LivingEntity getControllingPassenger() {
@@ -109,10 +109,10 @@ index c15c7d6f277750e5c0c0b152ace222b325847058..fd03c1162949d729ef2b9eaca177771b
      private @Nullable Vec3 getDismountLocationInDirection(final Vec3 direction, final LivingEntity passenger) {
          double targetX = this.getX() + direction.x;
 diff --git a/net/minecraft/world/entity/animal/equine/Llama.java b/net/minecraft/world/entity/animal/equine/Llama.java
-index 3eca1a6876235739d09ca31dc84e507f05a039d7..5e239bcf4a3a1f93395c8b75dc5dbda11271a5d6 100644
+index dcd16745a308bb0b8c592291fd1cb6029548942a..a530a08d067583b7c02f700e648f9eaaea63325b 100644
 --- a/net/minecraft/world/entity/animal/equine/Llama.java
 +++ b/net/minecraft/world/entity/animal/equine/Llama.java
-@@ -124,7 +124,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+@@ -122,7 +122,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
  
      @Override
      public boolean isSaddled() {
@@ -122,7 +122,7 @@ index 3eca1a6876235739d09ca31dc84e507f05a039d7..5e239bcf4a3a1f93395c8b75dc5dbda1
  
      // Kiterino start - Indirect riders
 diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
-index 83f1fb7abd41fee1535c869842ccf6ba3c32350c..ae38232986e4c2466929e02cdc2c669f917245cb 100644
+index 61550aee39ff743bb6a2cf946c5cfbd56ebd35d2..1b57c166f411e486d973dac848a9c9ad9cebfd9f 100644
 --- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
 +++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
 @@ -174,7 +174,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
@@ -135,10 +135,10 @@ index 83f1fb7abd41fee1535c869842ccf6ba3c32350c..ae38232986e4c2466929e02cdc2c669f
  
      @Override
 diff --git a/net/minecraft/world/entity/animal/pig/Pig.java b/net/minecraft/world/entity/animal/pig/Pig.java
-index f6b51ed447db49e642c5e3015e34dcf542a090ef..e3ab3a43fca630284243291e99f3f214ec12968f 100644
+index fe88bdec68131e33d8789b20a2f635b9c6955740..adb9a2530d1f1ec9387599a163b993b31fe7027b 100644
 --- a/net/minecraft/world/entity/animal/pig/Pig.java
 +++ b/net/minecraft/world/entity/animal/pig/Pig.java
-@@ -160,7 +160,7 @@ public class Pig extends Animal implements ItemSteerable {
+@@ -159,7 +159,7 @@ public class Pig extends Animal implements ItemSteerable {
      // Kiterino start - Indirect riders
      @Override
      protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
@@ -147,7 +147,7 @@ index f6b51ed447db49e642c5e3015e34dcf542a090ef..e3ab3a43fca630284243291e99f3f214
      }
  
      @Override
-@@ -171,7 +171,7 @@ public class Pig extends Animal implements ItemSteerable {
+@@ -170,7 +170,7 @@ public class Pig extends Animal implements ItemSteerable {
  
      @Override
      public @Nullable LivingEntity getControllingPassenger() {
@@ -157,10 +157,10 @@ index f6b51ed447db49e642c5e3015e34dcf542a090ef..e3ab3a43fca630284243291e99f3f214
              : super.getControllingPassenger();
      }
 diff --git a/net/minecraft/world/entity/monster/Strider.java b/net/minecraft/world/entity/monster/Strider.java
-index 204e225bad20e448c90507705efaa3106d894392..4ce458a259607251f6fb78afaba1a3cfc7c5f3f7 100644
+index 4205fb83341079a68907644390b3d08d0f7f97ad..b6a710d8cef57bb446b9f3c019153928f0774f6e 100644
 --- a/net/minecraft/world/entity/monster/Strider.java
 +++ b/net/minecraft/world/entity/monster/Strider.java
-@@ -263,7 +263,7 @@ public class Strider extends Animal implements ItemSteerable {
+@@ -276,7 +276,7 @@ public class Strider extends Animal implements ItemSteerable {
      // Kiterino start - Indirect riders
      @Override
      protected boolean canBeSteeredByIndirectRider(final Player indirectRider) {
@@ -169,7 +169,7 @@ index 204e225bad20e448c90507705efaa3106d894392..4ce458a259607251f6fb78afaba1a3cf
      }
  
      @Override
-@@ -274,7 +274,7 @@ public class Strider extends Animal implements ItemSteerable {
+@@ -287,7 +287,7 @@ public class Strider extends Animal implements ItemSteerable {
  
      @Override
      public @Nullable LivingEntity getControllingPassenger() {

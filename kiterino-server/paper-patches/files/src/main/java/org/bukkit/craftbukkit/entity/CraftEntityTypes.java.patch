@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntityTypes.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntityTypes.java
-@@ -503,7 +_,7 @@
+@@ -507,7 +_,7 @@
          register(new EntityTypeData<>(EntityType.PLAYER, Player.class, CraftPlayer::new, null)); // Cannot spawn a player
      }
  
@@ -9,7 +9,7 @@
          EntityTypeData<?, ?> other = CraftEntityTypes.CLASS_TYPE_DATA.put(typeData.entityClass(), typeData);
          if (other != null) {
              Bukkit.getLogger().warning(String.format("Found multiple entity type data for class %s, replacing '%s' with new value '%s'", typeData.entityClass().getName(), other, typeData));
-@@ -519,15 +_,15 @@
+@@ -523,15 +_,15 @@
          return spawnData -> entityTypes.create(spawnData.minecraftWorld(), new EntitySpawnRequest(EntitySpawnReason.COMMAND, true));
      }
  
@@ -27,8 +27,8 @@
 +    public static <R extends AbstractMinecart> Function<SpawnData, R> createMinecart(net.minecraft.world.entity.EntityType<R> entityTypes) { // Kiterino - private -> public - Injecting custom entities
          return spawnData -> {
              if (spawnData.normalWorld()) {
-                 return AbstractMinecart.createMinecart(spawnData.minecraftWorld(), spawnData.x(), spawnData.y(), spawnData.z(), entityTypes, EntitySpawnReason.TRIGGERED, ItemStack.EMPTY, null);
-@@ -537,22 +_,22 @@
+                 return (R) AbstractMinecart.createMinecart(spawnData.minecraftWorld(), spawnData.x(), spawnData.y(), spawnData.z(), EntitySpawnReason.TRIGGERED, ItemStack.EMPTY, null, entityTypes);
+@@ -541,22 +_,22 @@
          };
      }
  

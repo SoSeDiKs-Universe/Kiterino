@@ -5,7 +5,7 @@ Subject: [PATCH] Expose bucket in bucket events
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index 696a4b9a742e0e4ec113b3ee57bed5443534a525..751fb9748254eebccf2219f99e6e82eba490ffac 100644
+index c652ee4f608e0e8e10977a654ec2a2565557a4d5..7ebd1e87b67a289bc8a924fa3b9f46ec159d82f9 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 @@ -584,17 +584,22 @@ public class CraftEventFactory {

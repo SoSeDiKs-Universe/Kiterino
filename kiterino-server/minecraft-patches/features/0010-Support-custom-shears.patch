@@ -5,10 +5,10 @@ Subject: [PATCH] Support custom shears
 
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index d0f90c151060448b0c6ffe55c0c58ffd41b35757..1180f9f9f7e5d34315bfacf8690153086b5c96f2 100644
+index 39a1f307bb6d0afe85e98c12cc7f27b912fad4db..30c43bae2f2becf661fa0cf4709d305472180a12 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -1860,7 +1860,7 @@ public class ServerGamePacketListenerImpl
+@@ -1855,7 +1855,7 @@ public class ServerGamePacketListenerImpl
  
      // Purpur start - Dont run with scissors!
      public boolean isScissors(ItemStack stack) {
@@ -18,10 +18,10 @@ index d0f90c151060448b0c6ffe55c0c58ffd41b35757..1180f9f9f7e5d34315bfacf869015308
          Identifier itemModelReference = stack.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
          if (itemModelReference != null && itemModelReference.equals(this.player.level().purpurConfig.dontRunWithScissorsItemModelReference)) return true;
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 5d137f1ec1f8e394f29dd2c126f5556a7d0fc851..fdd45737eecf3b078c5d67ed513312d9b1578aa7 100644
+index 69b60d18157abe11282c3ae5715bdefa970b0b9b..1c99e928ef29bc021aeab30d17608ef75106d34d 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -3347,11 +3347,11 @@ public abstract class Entity
+@@ -3365,11 +3365,11 @@ public abstract class Entity
          }
  
          ItemStack heldItem = player.getItemInHand(hand);
@@ -36,12 +36,12 @@ index 5d137f1ec1f8e394f29dd2c126f5556a7d0fc851..fdd45737eecf3b078c5d67ed513312d9
              && !player.isSecondaryUseActive()
              && target.attemptToShearEquipment(player, hand, heldItem)) {
 diff --git a/net/minecraft/world/entity/animal/cow/MushroomCow.java b/net/minecraft/world/entity/animal/cow/MushroomCow.java
-index be5425c9f48413e8b3c4fd805e0156436ca87c60..226fe48929d8c6ec074b01681b0fb365de33c05e 100644
+index bde18cc81b7195e81ddaf6e7c631174bda2849c1..e35987ca12582e2e86b7df33282922d1a34c7bc9 100644
 --- a/net/minecraft/world/entity/animal/cow/MushroomCow.java
 +++ b/net/minecraft/world/entity/animal/cow/MushroomCow.java
-@@ -185,7 +185,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
+@@ -183,7 +183,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
  
-             this.playSound(milkSound, 1.0F, 1.0F);
+             this.playSound(milkSound);
              return InteractionResult.SUCCESS;
 -        } else if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
 +        } else if (itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem && this.readyForShearing()) { // Kiterino - Support custom shears
@@ -49,10 +49,10 @@ index be5425c9f48413e8b3c4fd805e0156436ca87c60..226fe48929d8c6ec074b01681b0fb365
                  // Paper start - call PlayerShearEntityEvent
                  java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
 diff --git a/net/minecraft/world/entity/animal/golem/CopperGolem.java b/net/minecraft/world/entity/animal/golem/CopperGolem.java
-index a1efa57441a3390b3606db92ad722a86d61e4768..df8235f810cc845bbca744105be9786bba5de59e 100644
+index 0890e67b9e2530d6edc37267c3b4be96c45b966e..5eb7437b2802894ddae9742c660ea185f685063f 100644
 --- a/net/minecraft/world/entity/animal/golem/CopperGolem.java
 +++ b/net/minecraft/world/entity/animal/golem/CopperGolem.java
-@@ -276,7 +276,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
+@@ -293,7 +293,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
          }
  
          Level level = this.level();
@@ -62,7 +62,7 @@ index a1efa57441a3390b3606db92ad722a86d61e4768..df8235f810cc845bbca744105be9786b
                  // Paper start - call PlayerShearEntityEvent
                  java.util.List<ItemStack> drops = this.generateDefaultDrops(serverLevel, itemStack);
 diff --git a/net/minecraft/world/entity/animal/golem/SnowGolem.java b/net/minecraft/world/entity/animal/golem/SnowGolem.java
-index ed1f6122c8a4d25fea174aefac3db5351241237e..c189c077c787dc90942a5b3fea6737e22890934f 100644
+index b5fe10eb391ce86e6005aef6e10fd28a336c34b1..9124d7ab44e19fc3d34c6c311a5318fc32e16e58 100644
 --- a/net/minecraft/world/entity/animal/golem/SnowGolem.java
 +++ b/net/minecraft/world/entity/animal/golem/SnowGolem.java
 @@ -189,7 +189,7 @@ public class SnowGolem extends AbstractGolem implements RangedAttackMob, Shearab
@@ -75,7 +75,7 @@ index ed1f6122c8a4d25fea174aefac3db5351241237e..c189c077c787dc90942a5b3fea6737e2
                  // Paper start - call PlayerShearEntityEvent
                  java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
 diff --git a/net/minecraft/world/entity/animal/sheep/Sheep.java b/net/minecraft/world/entity/animal/sheep/Sheep.java
-index c062cff71a6d2ecc5bf9492715a6c9947b5129ea..7b40c6fa832f9a6963f1ed328ae19346f8a08524 100644
+index 09c46b91275b0f6558ee4f6d58269f148db83db4..1f6e3a1eb49acf5972bfb6a51aa0d2d6883510ed 100644
 --- a/net/minecraft/world/entity/animal/sheep/Sheep.java
 +++ b/net/minecraft/world/entity/animal/sheep/Sheep.java
 @@ -210,7 +210,7 @@ public class Sheep extends Animal implements Shearable {
@@ -88,7 +88,7 @@ index c062cff71a6d2ecc5bf9492715a6c9947b5129ea..7b40c6fa832f9a6963f1ed328ae19346
                  // Paper start - call PlayerShearEntityEvent
                  java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
 diff --git a/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java b/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java
-index ab44beed7767ebe73053df2b6ddd3b2f2fb391b6..a4ee3b76288f5fb548be51c0d886b9d706b5f0d0 100644
+index 22bf311adf66d14760dbfc59e855337b2d8ffcd4..f6c693cf56f972701842e57d7fd561cf1646984d 100644
 --- a/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java
 +++ b/net/minecraft/world/entity/decoration/LeashFenceKnotEntity.java
 @@ -77,7 +77,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
@@ -101,10 +101,10 @@ index ab44beed7767ebe73053df2b6ddd3b2f2fb391b6..a4ee3b76288f5fb548be51c0d886b9d7
              if (result instanceof InteractionResult.Success success && success.wasItemInteraction()) {
                  return result;
 diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
-index 352ac8a25e291dbe9bbb6bfaa5ad9c76801367d0..2d5fdabf81146bcbbe744bb3c1bcf02b07b5caca 100644
+index 252eeb3810e76d0261c1bb71ba26e8555e074187..552e8691b5e27e32d83410124167b96d2c0c711e 100644
 --- a/net/minecraft/world/entity/item/PrimedTnt.java
 +++ b/net/minecraft/world/entity/item/PrimedTnt.java
-@@ -261,7 +261,8 @@ public class PrimedTnt extends Entity implements TraceableEntity {
+@@ -260,7 +260,8 @@ public class PrimedTnt extends Entity implements TraceableEntity {
          if (world instanceof ServerLevel serverWorld && level().purpurConfig.shearsCanDefuseTnt) {
              final net.minecraft.world.item.ItemStack inHand = player.getItemInHand(hand);
  
@@ -115,10 +115,10 @@ index 352ac8a25e291dbe9bbb6bfaa5ad9c76801367d0..2d5fdabf81146bcbbe744bb3c1bcf02b
  
              net.minecraft.world.entity.item.ItemEntity tntItem = new net.minecraft.world.entity.item.ItemEntity(serverWorld, getX(), getY(), getZ(),
 diff --git a/net/minecraft/world/entity/monster/cubemob/SulfurCube.java b/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
-index e34de449f0133ab371c630cb2e8c5266ae5ffe50..e81806a06dfa673fd07e9b2144d0f74d66cd6c01 100644
+index a723bc70e92f0803e8183bfe5572b87b842bcaff..cb68ac7ac29bf77b9d71b28e06fa043624245be9 100644
 --- a/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
 +++ b/net/minecraft/world/entity/monster/cubemob/SulfurCube.java
-@@ -540,7 +540,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
+@@ -612,7 +612,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
              }
  
              if (!this.canExplode() || !heldItem.is(Items.FLINT_AND_STEEL) && !heldItem.is(Items.FIRE_CHARGE)) {
@@ -128,7 +128,7 @@ index e34de449f0133ab371c630cb2e8c5266ae5ffe50..e81806a06dfa673fd07e9b2144d0f74d
                          ItemStack itemStackToShear = this.getItemBySlot(EquipmentSlot.BODY);
                          // Paper start - call PlayerShearEntityEvent
 diff --git a/net/minecraft/world/entity/monster/skeleton/Bogged.java b/net/minecraft/world/entity/monster/skeleton/Bogged.java
-index cece76ba9a5c58cc811af1fec415f8e7cd81b3b3..b62119b937831e1157fdacbe04a43964ef5c6fd4 100644
+index 4789fdefbefe94e30c1330ab8290ed77f3e6bac1..5f83e02e36fd1c4b5a2a915ede8f08abbbc56322 100644
 --- a/net/minecraft/world/entity/monster/skeleton/Bogged.java
 +++ b/net/minecraft/world/entity/monster/skeleton/Bogged.java
 @@ -102,7 +102,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
@@ -141,7 +141,7 @@ index cece76ba9a5c58cc811af1fec415f8e7cd81b3b3..b62119b937831e1157fdacbe04a43964
                  // Paper start - call PlayerShearEntityEvent
                  java.util.List<ItemStack> drops = this.generateDefaultDrops(level, itemStack);
 diff --git a/net/minecraft/world/level/block/BeehiveBlock.java b/net/minecraft/world/level/block/BeehiveBlock.java
-index c381aada0bda27697b0726716151077257b45321..400913fd636d264bad8e3d2a5a315331d961172d 100644
+index 6103af6995274d7f8ecc18dfb811fdb08eae7800..5cf8fd2a3600c8f8666154acc08f75aa69fd2065 100644
 --- a/net/minecraft/world/level/block/BeehiveBlock.java
 +++ b/net/minecraft/world/level/block/BeehiveBlock.java
 @@ -156,7 +156,7 @@ public class BeehiveBlock extends BaseEntityBlock {
@@ -153,24 +153,8 @@ index c381aada0bda27697b0726716151077257b45321..400913fd636d264bad8e3d2a5a315331
                  // Paper start - Add PlayerShearBlockEvent
                  List<org.bukkit.inventory.ItemStack> drops = new java.util.ArrayList<>();
                  dropFromBlockInteractLootTable(
-diff --git a/net/minecraft/world/level/block/DispenserBlock.java b/net/minecraft/world/level/block/DispenserBlock.java
-index f777b67e0d90c1bb25c3aeef8e5b1710ab8ac96e..bf140efcf9f492c497404b2c992b680c43b7d839 100644
---- a/net/minecraft/world/level/block/DispenserBlock.java
-+++ b/net/minecraft/world/level/block/DispenserBlock.java
-@@ -112,6 +112,11 @@ public class DispenserBlock extends BaseEntityBlock {
-         }
- 
-         DispenseItemBehavior behavior = DISPENSER_REGISTRY.get(itemStack.getItem());
-+        // Kiterino start - Support custom shears
-+        if (behavior == null && itemStack.getItem() instanceof net.minecraft.world.item.ShearsItem) {
-+            behavior = DISPENSER_REGISTRY.get(net.minecraft.world.item.Items.SHEARS);
-+        }
-+        // Kiterino end - Support custom shears
-         return behavior != null ? behavior : getDefaultDispenseMethod(itemStack);
-     }
- 
 diff --git a/net/minecraft/world/level/block/PumpkinBlock.java b/net/minecraft/world/level/block/PumpkinBlock.java
-index 19ebbb507817aeb8a61004a6cae36d19330de44e..fd41048b3f43919cc8f169b1934dd37f30853d3d 100644
+index 949691c29f3766751496fb7aa12dc00d877d527d..68fbc9751867a73d52772f3e441484f57974120c 100644
 --- a/net/minecraft/world/level/block/PumpkinBlock.java
 +++ b/net/minecraft/world/level/block/PumpkinBlock.java
 @@ -35,7 +35,7 @@ public class PumpkinBlock extends Block {

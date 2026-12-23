@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -1398,7 +_,7 @@
+@@ -1394,7 +_,7 @@
          }
          // Minecraft does not currently support teleporting players between worlds with passengers.
          // It causes them to be dismounted, and causes weird behavior.
@@ -9,7 +9,7 @@
              return false;
          }
  
-@@ -1440,6 +_,18 @@
+@@ -1436,6 +_,18 @@
      @Deprecated
      @Override
      public void updateInventory() {
@@ -28,7 +28,7 @@
          this.getHandle().containerMenu.sendAllDataToRemote();
      }
  
-@@ -3506,4 +_,139 @@
+@@ -3490,4 +_,139 @@
      public PlayerPostEffects postEffects() {
          return new PaperPlayerPostEffects(this.getHandle());
      }
@@ -149,9 +149,9 @@
 +
 +        swingHand(hand);
 +        // The placing itself plays the sound to everyone but the player (as the client predicts it normally)
-+        net.minecraft.world.level.block.SoundType soundType = level.getBlockState(context.getClickedPos()).getSoundType();
++        net.minecraft.world.level.block.sounds.BlockSoundSet sounds = level.getBlockState(context.getClickedPos()).getSounds(level);
 +        BlockPos placedPos = context.getClickedPos();
-+        this.playSound(new Location(level.getWorld(), placedPos.getX() + 0.5, placedPos.getY() + 0.5, placedPos.getZ() + 0.5), org.bukkit.craftbukkit.CraftSound.minecraftToBukkit(soundType.getPlaceSound()), org.bukkit.SoundCategory.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
++        sounds.placeSound().ifPresent(placeSound -> this.playSound(new Location(level.getWorld(), placedPos.getX() + 0.5, placedPos.getY() + 0.5, placedPos.getZ() + 0.5), org.bukkit.craftbukkit.CraftSound.minecraftToBukkit(placeSound.value()), org.bukkit.SoundCategory.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
 +        if (consume && getGameMode() != GameMode.CREATIVE) {
 +            block.subtract();
 +        }

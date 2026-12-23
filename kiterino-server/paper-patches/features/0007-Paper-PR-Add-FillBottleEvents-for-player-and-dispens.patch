@@ -17,10 +17,10 @@ AreaEffectCloud.
 Co-authored-by: Dmitry Sidorov <jonmagon@gmail.com>
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index 9648501723a2626ff0676bec08d55300380c447e..00d4f0c1e2b61365caf21c9630aefa7fc3ae84bf 100644
+index 06c93cd60afe5c800cbb9000162d3571dc969deb..a888259012e9735d5d3795669d1bf42505a52a24 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -2526,4 +2526,18 @@ public class CraftEventFactory {
+@@ -2533,4 +2533,18 @@ public class CraftEventFactory {
          final EntityLandEvent event = new EntityLandEvent(entity.getBukkitEntity(), CraftBlock.at(level, pos), fallDistance);
          return event.callEvent() ? event.getFallDistance() : -1;
      }

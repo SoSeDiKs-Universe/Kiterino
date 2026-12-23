@@ -5,10 +5,10 @@ Subject: [PATCH] Rework some deprecations/javadocs
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index c29b591c459ff620557fb034340b3a0faef90090..e156474f1496f1da82af2c83a1b692650eed11b1 100644
+index 62f4e14da45eae7812ce9718b7dc2eab50552cc9..fb84cd55a946d8005d3994820278844fc6d7e687 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2720,7 +2720,7 @@ public final class Bukkit {
+@@ -2726,7 +2726,7 @@ public final class Bukkit {
       * @return the unsafe values instance
       * @see UnsafeValues
       */

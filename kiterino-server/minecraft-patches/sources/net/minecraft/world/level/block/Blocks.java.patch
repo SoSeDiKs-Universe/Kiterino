@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
-@@ -820,6 +_,7 @@
+@@ -872,6 +_,7 @@
              .requiresCorrectToolForDrops()
              .strength(4.0F)
              .pushReaction(PushReaction.POPPED)
@@ -8,32 +8,37 @@
      );
      public static final Block SHORT_GRASS = register(
          BlockItemIds.SHORT_GRASS,
-@@ -3242,7 +_,9 @@
+@@ -3118,12 +_,14 @@
      );
      public static final Block PACKED_ICE = register(
          BlockItemIds.PACKED_ICE,
 +        me.sosedik.kiterino.world.level.block.PackedIceBlock::new, // Kiterino - Melt packed ice in Nether
-         BlockBehaviour.Properties.of().mapColor(MapColor.ICE).instrument(NoteBlockInstrument.CHIME).friction(0.98F).strength(0.5F).sound(SoundType.GLASS)
+         BlockBehaviour.Properties.of()
+             .mapColor(MapColor.ICE)
+             .instrument(NoteBlockInstrument.CHIME)
+             .friction(0.98F)
+             .strength(0.5F)
+             .sound(BlockSoundSets.PACKED_ICE)
 +            .randomTicks() // Kiterino - Melt packed ice in Nether
      );
-     public static final Block SUNFLOWER = register(
-         BlockItemIds.SUNFLOWER,
-@@ -5488,12 +_,12 @@
+     public static final Block PACKED_ICE_BRICKS = register(
+         BlockItemIds.PACKED_ICE_BRICKS,
+@@ -5439,12 +_,12 @@
      public static final Block PINK_PETALS = register(
          BlockItemIds.PINK_PETALS,
          p -> new FlowerBedBlock(p, 3),
--        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED)
-+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED) // Kiterino - Replaceable petals
+-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(BlockSoundSets.PINK_PETALS).pushReaction(PushReaction.POPPED)
++        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(BlockSoundSets.PINK_PETALS).pushReaction(PushReaction.POPPED) // Kiterino - Replaceable petals
      );
      public static final Block WILDFLOWERS = register(
          BlockItemIds.WILDFLOWERS,
          p -> new FlowerBedBlock(p, 3),
--        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED)
-+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.POPPED) // Kiterino - Replaceable petals
+-        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().sound(BlockSoundSets.PINK_PETALS).pushReaction(PushReaction.POPPED)
++        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().sound(BlockSoundSets.PINK_PETALS).pushReaction(PushReaction.POPPED) // Kiterino - Replaceable petals
      );
      public static final Block LEAF_LITTER = register(
          BlockItemIds.LEAF_LITTER,
-@@ -5957,6 +_,7 @@
+@@ -5918,6 +_,7 @@
              // Make sure this stays as a method reference, else the synthetic lambda method makes this blow up
              statesToInit.parallelStream().forEach(BlockBehaviour.BlockStateBase::initCache);
              // Paper end - Perf: Optimize block state cache initialization

@@ -1,17 +1,17 @@
 --- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
 +++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-@@ -128,8 +_,8 @@
+@@ -130,8 +_,8 @@
  
      protected AbstractHorse(final EntityType<? extends AbstractHorse> type, final Level level) {
          super(type, level);
--        this.moveControl = new net.minecraft.world.entity.ai.control.MoveControl(this); // Purpur - use vanilla controller
--        this.lookControl = new net.minecraft.world.entity.ai.control.LookControl(this); // Purpur - use vanilla controller
-+        // this.moveControl = new net.minecraft.world.entity.ai.control.MoveControl(this); // Purpur - use vanilla controller // Kiterino - Allow riders to control horses without a saddle
-+        // this.lookControl = new net.minecraft.world.entity.ai.control.LookControl(this); // Purpur - use vanilla controller // Kiterino - Allow riders to control horses without a saddle
+-        this.moveControl = new net.minecraft.world.entity.ai.control.MoveControl<>(this); // Purpur - use vanilla controller
+-        this.lookControl = new net.minecraft.world.entity.ai.control.StandardLookControl(this); // Purpur - use vanilla controller
++        // this.moveControl = new net.minecraft.world.entity.ai.control.MoveControl<>(this); // Purpur - use vanilla controller // Kiterino - Allow riders to control horses without a saddle
++        // this.lookControl = new net.minecraft.world.entity.ai.control.StandardLookControl(this); // Purpur - use vanilla controller // Kiterino - Allow riders to control horses without a saddle
          this.createInventory();
      }
  
-@@ -458,7 +_,7 @@
+@@ -450,7 +_,7 @@
  
      @Override
      public void openCustomInventoryScreen(final Player player) {

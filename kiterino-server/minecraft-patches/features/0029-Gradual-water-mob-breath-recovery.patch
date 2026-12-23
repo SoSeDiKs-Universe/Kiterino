@@ -18,10 +18,10 @@ index 61919a7e354b53d1f380a59924b4168217a50291..dc15f4612c06bc6b94418332e86d35de
      }
  
 diff --git a/net/minecraft/world/entity/animal/axolotl/Axolotl.java b/net/minecraft/world/entity/animal/axolotl/Axolotl.java
-index adf937ea7225a546c3f41c37a70a4274041abe80..e746b677b080299131da5abaf7a6bda29a1244cf 100644
+index dd89abe993570e607019835aa94ecff4a7d4fb05..accfbd7bd2224cda4225dab7a0afffbddc5c3ee4 100644
 --- a/net/minecraft/world/entity/animal/axolotl/Axolotl.java
 +++ b/net/minecraft/world/entity/animal/axolotl/Axolotl.java
-@@ -326,7 +326,7 @@ public class Axolotl extends Animal implements Bucketable {
+@@ -323,7 +323,7 @@ public class Axolotl extends Animal implements Bucketable {
                  this.hurtServer(level, this.damageSources().dryOut(), 2.0F);
              }
          } else {
@@ -31,7 +31,7 @@ index adf937ea7225a546c3f41c37a70a4274041abe80..e746b677b080299131da5abaf7a6bda2
      }
  
 diff --git a/net/minecraft/world/entity/animal/dolphin/Dolphin.java b/net/minecraft/world/entity/animal/dolphin/Dolphin.java
-index 8a75f9192a9a48d4af00c111d2a36bbf3fb6e7ce..ced3742e0e8822d51d219d6e9c261b4ff4c635b0 100644
+index 1dfa13d50934377f0ba946994f1d8b6f5d001cb5..f506031327bc2332dd3d400b359ff703c2383e6b 100644
 --- a/net/minecraft/world/entity/animal/dolphin/Dolphin.java
 +++ b/net/minecraft/world/entity/animal/dolphin/Dolphin.java
 @@ -356,7 +356,7 @@ public class Dolphin extends AgeableWaterCreature {

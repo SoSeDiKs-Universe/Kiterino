@@ -6,10 +6,10 @@ Subject: [PATCH] Indirect riders
 A player riding a mob that rides another entity steers that entity as well, as long as its usual steering requirements (e.g., a saddle) are met or ignored. Vanilla rideables use their ridden movement for this, simulated server-side, as the client only controls vehicles it rides directly.
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index fdd45737eecf3b078c5d67ed513312d9b1578aa7..215b0c0da95c9632a4290b39c4c6f1e67cf8cfb9 100644
+index 1c99e928ef29bc021aeab30d17608ef75106d34d..87756bab94b4c5595e6844a2b0c08455eaf19ed8 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -3675,6 +3675,7 @@ public abstract class Entity
+@@ -3693,6 +3693,7 @@ public abstract class Entity
              this.rider = player;
          }
          // Purpur end - Ridables
@@ -17,7 +17,7 @@ index fdd45737eecf3b078c5d67ed513312d9b1578aa7..215b0c0da95c9632a4290b39c4c6f1e6
      }
  
      // Paper start - Force entity dismount during teleportation
-@@ -3721,6 +3722,7 @@ public abstract class Entity
+@@ -3739,6 +3740,7 @@ public abstract class Entity
              this.rider = null;
          }
          // Purpur end - Ridables
@@ -25,7 +25,7 @@ index fdd45737eecf3b078c5d67ed513312d9b1578aa7..215b0c0da95c9632a4290b39c4c6f1e6
  
          if (this.passengers.size() == 1 && this.passengers.get(0) == passenger) {
              this.passengers = ImmutableList.of();
-@@ -5814,8 +5816,60 @@ public abstract class Entity
+@@ -5854,8 +5856,60 @@ public abstract class Entity
  
      @Nullable
      public Player getRider() {
@@ -88,10 +88,10 @@ index fdd45737eecf3b078c5d67ed513312d9b1578aa7..215b0c0da95c9632a4290b39c4c6f1e6
      public boolean isRidable() {
          return false;
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 394ed5f3d48fcaaecaeba7c43ffca7eb65f23e91..416b6bb52d51b68a63cddd65a1ecde56120eb7b5 100644
+index 9d13887b704a52d32b679f2a2efc070bba3e8658..3735405d4532da57a03651da111f855379162078 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -3436,6 +3436,29 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3465,6 +3465,29 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          }
      }
  
@@ -121,7 +121,7 @@ index 394ed5f3d48fcaaecaeba7c43ffca7eb65f23e91..416b6bb52d51b68a63cddd65a1ecde56
      private void travelRidden(final Player controller, final Vec3 selfInput) {
          Vec3 riddenInput = this.getRiddenInput(controller, selfInput);
          this.tickRidden(controller, riddenInput);
-@@ -3948,6 +3971,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3963,6 +3986,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
          if (this.getControllingPassenger() instanceof Player controller && this.isAlive()) {
              this.travelRidden(controller, input);
@@ -133,27 +133,26 @@ index 394ed5f3d48fcaaecaeba7c43ffca7eb65f23e91..416b6bb52d51b68a63cddd65a1ecde56
              this.travel(input);
          }
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 86ededc9793bc6ceadc938e6bf17673573229360..0f61be13604e781f49696c4dc9ce500bfd9b4f55 100644
+index 943d535b2181e9f7c272d0522c23683db69e3c31..ab688caa53005c1105a840b06c9e1e9911a3dc69 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -879,9 +879,10 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -897,8 +897,9 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
          profiler.pop();
          profiler.push("controls");
          profiler.push("move");
 -        this.moveControl.tick();
+-        if (this.isLookControlActive()) {
 +        boolean indirectlyRidden = this.usesRiddenMovementForIndirectRider() && this.getIndirectRider() != null; // Kiterino - Indirect riders
 +        if (!indirectlyRidden) this.moveControl.tick(); // Kiterino - Indirect riders
-         profiler.popPush("look");
--        this.lookControl.tick();
-+        if (!indirectlyRidden) this.lookControl.tick(); // Kiterino - Indirect riders
-         profiler.popPush("jump");
-         this.jumpControl.tick();
-         profiler.pop();
++        if (!indirectlyRidden && this.isLookControlActive()) { // Kiterino - Indirect riders
+             profiler.popPush("look");
+             this.lookControl.tick();
+         }
 diff --git a/net/minecraft/world/entity/animal/equine/AbstractHorse.java b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-index 317f0a036dcf1996bea5d865bbc09538bb757933..c15c7d6f277750e5c0c0b152ace222b325847058 100644
+index c8966b9ffa7be0dd99db7622e692c9a6e058f33d..31498214299beba557dfb9c6a9833ed6f57fc860 100644
 --- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
 +++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-@@ -1033,6 +1033,18 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+@@ -1023,6 +1023,18 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
          return inventorySlot >= 0 && inventorySlot < this.inventory.getContainerSize() ? this.inventory.getSlot(inventorySlot) : super.getSlot(slot);
      }
  
@@ -173,10 +172,10 @@ index 317f0a036dcf1996bea5d865bbc09538bb757933..c15c7d6f277750e5c0c0b152ace222b3
      public @Nullable LivingEntity getControllingPassenger() {
          return this.isSaddled() && this.getFirstPassenger() instanceof Player passenger ? passenger : super.getControllingPassenger();
 diff --git a/net/minecraft/world/entity/animal/equine/Llama.java b/net/minecraft/world/entity/animal/equine/Llama.java
-index 0a9dcfcd4c200166b41ab48610f1dc0c7ca90dca..3eca1a6876235739d09ca31dc84e507f05a039d7 100644
+index 7ab493bc681d91347cca67a9111b142959b159f1..dcd16745a308bb0b8c592291fd1cb6029548942a 100644
 --- a/net/minecraft/world/entity/animal/equine/Llama.java
 +++ b/net/minecraft/world/entity/animal/equine/Llama.java
-@@ -127,6 +127,18 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+@@ -125,6 +125,18 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
          return super.isWearingBodyArmor() || this.isTamed();
      }
  
@@ -196,7 +195,7 @@ index 0a9dcfcd4c200166b41ab48610f1dc0c7ca90dca..3eca1a6876235739d09ca31dc84e507f
      @Override
      public LivingEntity getControllingPassenger() {
 diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
-index bbfe281086cd5ba23c72525ea32115f6845d3d87..8bf7d432a047e6e6b5bbca3c9a83c184a6a91721 100644
+index 17043b775b9562e4e087b782f57aae4b97a0b325..7689ad2baff26be1981f84b3a8e0c9a77b9eddd9 100644
 --- a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
 +++ b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
 @@ -385,6 +385,18 @@ public class HappyGhast extends Animal {
@@ -219,7 +218,7 @@ index bbfe281086cd5ba23c72525ea32115f6845d3d87..8bf7d432a047e6e6b5bbca3c9a83c184
      public @Nullable LivingEntity getControllingPassenger() {
          return this.isWearingBodyArmor() && !this.isOnStillTimeout() && this.getFirstPassenger() instanceof Player player
 diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
-index 515d5394fe2dad5a7fb59a8f94beb135024c3ef2..83f1fb7abd41fee1535c869842ccf6ba3c32350c 100644
+index ece979598811b8dbaee2849d675fe0252f107608..61550aee39ff743bb6a2cf946c5cfbd56ebd35d2 100644
 --- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
 +++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
 @@ -171,6 +171,18 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
@@ -242,10 +241,10 @@ index 515d5394fe2dad5a7fb59a8f94beb135024c3ef2..83f1fb7abd41fee1535c869842ccf6ba
      public @Nullable LivingEntity getControllingPassenger() {
          return this.hasSaddleEquipped() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger(); // Kiterino - Ridable nautiluses - riders without a saddle steer server-side, the client doesn't see the nautilus as saddled
 diff --git a/net/minecraft/world/entity/animal/pig/Pig.java b/net/minecraft/world/entity/animal/pig/Pig.java
-index fdb6b128bbc82ba36717afc48a06f2a9cd1ed78a..f6b51ed447db49e642c5e3015e34dcf542a090ef 100644
+index 00170df8641776f2c1b97e82dde5ab12b4a19b7e..fe88bdec68131e33d8789b20a2f635b9c6955740 100644
 --- a/net/minecraft/world/entity/animal/pig/Pig.java
 +++ b/net/minecraft/world/entity/animal/pig/Pig.java
-@@ -157,6 +157,18 @@ public class Pig extends Animal implements ItemSteerable {
+@@ -156,6 +156,18 @@ public class Pig extends Animal implements ItemSteerable {
          return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.25);
      }
  
@@ -265,10 +264,10 @@ index fdb6b128bbc82ba36717afc48a06f2a9cd1ed78a..f6b51ed447db49e642c5e3015e34dcf5
      public @Nullable LivingEntity getControllingPassenger() {
          return this.isSaddled() && this.getFirstPassenger() instanceof Player player && player.isHolding(Items.CARROT_ON_A_STICK)
 diff --git a/net/minecraft/world/entity/monster/Strider.java b/net/minecraft/world/entity/monster/Strider.java
-index 7c910f14559f08ca2c73fd224f71e9c80dc95227..204e225bad20e448c90507705efaa3106d894392 100644
+index 8778d6983a0a79062a495bd250f3d701ca7c446d..4205fb83341079a68907644390b3d08d0f7f97ad 100644
 --- a/net/minecraft/world/entity/monster/Strider.java
 +++ b/net/minecraft/world/entity/monster/Strider.java
-@@ -260,6 +260,18 @@ public class Strider extends Animal implements ItemSteerable {
+@@ -273,6 +273,18 @@ public class Strider extends Animal implements ItemSteerable {
          return level.isUnobstructed(this);
      }
  

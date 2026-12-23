@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
-@@ -1010,7 +_,7 @@
+@@ -1014,7 +_,7 @@
      @Override
      public boolean damage(int amount, boolean ignoreUnbreaking) {
          org.bukkit.inventory.meta.Damageable damageable = (org.bukkit.inventory.meta.Damageable) getItemMeta();
@@ -9,7 +9,7 @@
              int unbreaking = getEnchantLevel(Enchantment.UNBREAKING);
              int reduce = 0;
              for (int i = 0; unbreaking > 0 && i < amount; ++i) {
-@@ -1020,17 +_,18 @@
+@@ -1024,17 +_,18 @@
              }
              amount -= reduce;
              if (amount <= 0) {

@@ -5,10 +5,10 @@ Subject: [PATCH] Add EntityStartUsingItemEvent
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 39e1172b50a767edd210c60ec6d1f4b1b52dd26a..025a7b0cf4db9b82973af94debd452ef75124244 100644
+index eeefac84af0f1be452c6706c59145d4e88fd3256..237d5a837c2ba27021634854f0c51d6cf1775374 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4478,8 +4478,19 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4493,8 +4493,19 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          ItemStack itemStack = this.getItemInHand(hand);
          if ((!itemStack.isEmpty() && !this.isUsingItem()) || forceUpdate) { // Paper - Prevent consuming the wrong itemstack
              this.useItem = itemStack;

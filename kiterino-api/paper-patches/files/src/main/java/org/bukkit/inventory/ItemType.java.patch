@@ -1,0 +1,11 @@
+--- a/src/main/java/org/bukkit/inventory/ItemType.java
++++ b/src/main/java/org/bukkit/inventory/ItemType.java
+@@ -48,7 +_,7 @@
+  * Represents an item type.
+  */
+ @NullMarked
+-public interface ItemType extends RegistryElement<ItemType>, Keyed, Translatable, net.kyori.adventure.translation.Translatable, io.papermc.paper.world.flag.FeatureDependant { // Paper - add Translatable & feature flag API
++public interface ItemType extends RegistryElement.Modifiable<ItemType, me.sosedik.kiterino.registry.data.ItemRegistryEntity, me.sosedik.kiterino.registry.data.ItemRegistryEntity.Builder>, Keyed, Translatable, net.kyori.adventure.translation.Translatable, io.papermc.paper.world.flag.FeatureDependant { // Paper - add Translatable & feature flag API // Kiterino - Data-driven items
+ 
+     /**
+      * Typed represents a subtype of {@link ItemType}s that have a known item meta type

@@ -6,10 +6,10 @@ Subject: [PATCH] Ridable nautiluses
 Lets Purpur riders (e.g. set via Entity#setRider) steer unsaddled nautiluses with WASD and open their inventory, pausing the brain while ridden.
 
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index bc43c8633c54b4796855c393989182091b326b85..86ededc9793bc6ceadc938e6bf17673573229360 100644
+index 8a3b81b194bb334d983b0888b7c10bb9948ba0c6..943d535b2181e9f7c272d0522c23683db69e3c31 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -988,6 +988,15 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -1009,6 +1009,15 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
          return this.hasValidEquippableItemForSlot(EquipmentSlot.SADDLE) || hasRider(); // Kiterino - Allow riders to control mobs without a saddle
      }
  
@@ -26,7 +26,7 @@ index bc43c8633c54b4796855c393989182091b326b85..86ededc9793bc6ceadc938e6bf176735
          return this.hasValidEquippableItemForSlot(EquipmentSlot.BODY);
      }
 diff --git a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
-index b81fafedc2c6ff0e3eff12cee9c35f4a83b8682d..515d5394fe2dad5a7fb59a8f94beb135024c3ef2 100644
+index 14ffdc9fc05bceb739a0a95f0c9370d0fb14c6e2..ece979598811b8dbaee2849d675fe0252f107608 100644
 --- a/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
 +++ b/net/minecraft/world/entity/animal/nautilus/AbstractNautilus.java
 @@ -89,7 +89,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
@@ -47,7 +47,7 @@ index b81fafedc2c6ff0e3eff12cee9c35f4a83b8682d..515d5394fe2dad5a7fb59a8f94beb135
      }
  
      @Override
-@@ -507,7 +507,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+@@ -502,7 +502,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
  
      @Override
      public void openCustomInventoryScreen(final Player player) {
@@ -56,7 +56,7 @@ index b81fafedc2c6ff0e3eff12cee9c35f4a83b8682d..515d5394fe2dad5a7fb59a8f94beb135
              player.openNautilusInventory(this, this.inventory);
          }
      }
-@@ -538,4 +538,36 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
+@@ -533,4 +533,36 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
      public boolean requiresCustomPersistence() {
          return super.requiresCustomPersistence() || this.isTame();
      }
@@ -106,7 +106,7 @@ index a0c281237355b675997fc0f4445ff2bd103cc649..b7c94771f4811da81e652b007848ccfc
          profiler.pop();
          profiler.push("nautilusActivityUpdate");
 diff --git a/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java b/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
-index 9aed9eb7a7c3b3fb653d6fed5f8d79f7c32b2b94..378c720eb9c9cadd097bd584ee176720a1732893 100644
+index 2660c674e4674f2fdfae7cc79f4af53a809d10d5..98bae58b28cd82f9c15cd9b287442036fe471613 100644
 --- a/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
 +++ b/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
 @@ -102,6 +102,7 @@ public class ZombieNautilus extends AbstractNautilus {
