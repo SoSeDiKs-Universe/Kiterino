@@ -9,6 +9,7 @@ import me.sosedik.kiterino.world.block.KiterinoBlock;
 import net.kyori.adventure.key.Key;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -18,6 +19,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.craftbukkit.util.CraftMagicNumbers;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -54,7 +56,12 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
     @Override
     public void injectEnum(Material value) throws Exception {
         NamespacedKey materialKey = value.getKey();
-        Item item = BuiltInRegistries.ITEM.getValueOrThrow(ResourceKey.create(Registries.ITEM, PaperAdventure.asVanilla(materialKey)));
+        Identifier key = PaperAdventure.asVanilla(materialKey);
+        @Nullable Item item = BuiltInRegistries.ITEM.getOptional(key).orElse(null);
+        // Some blocks don't have an item, e.g. fire
+        @Nullable Block block = item == null
+            ? BuiltInRegistries.BLOCK.getValueOrThrow(ResourceKey.create(Registries.BLOCK, key))
+            : (item instanceof BlockItem blockItem ? blockItem.getBlock() : null);
 
         int ord = value.ordinal();
         growEnumMap((EnumMap<?, ?>) this.materialItemField.get(null),  ord);
@@ -63,7 +70,7 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
         this.idField.set(value, 1);
         this.legacyField.set(value, false);
         this.ctorField.set(value, org.bukkit.material.MaterialData.class.getConstructor(Material.class, byte.class));
-        if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof KiterinoBlock kiterinoBlock && kiterinoBlock.getBlockDataClasses() != null) {
+        if (block instanceof KiterinoBlock kiterinoBlock && kiterinoBlock.getBlockDataClasses() != null) {
             this.dataField.set(value, kiterinoBlock.getBlockDataClasses().first());
         } else {
             this.dataField.set(value, org.bukkit.material.MaterialData.class);
@@ -72,13 +79,15 @@ public class KiterinoBootstrapMaterialInjectorImpl extends KiterinoEnumExtender<
         this.itemTypeField.set(value, Suppliers.memoize(() -> Registry.ITEM.get(materialKey)));
         this.blockTypeField.set(value, Suppliers.memoize(() -> Registry.BLOCK.get(materialKey)));
 
-        ((Map<Material, Item>) this.materialItemField.get(null)).put(value, item);
-        ((Map<Item, Material>) this.itemMaterialField.get(null)).put(item, value);
-        if (item instanceof BlockItem blockItem) {
-            ((Map<Material, Block>) this.materialBlockField.get(null)).put(value, blockItem.getBlock());
-            ((Map<Block, Material>) this.blockMaterialField.get(null)).put(blockItem.getBlock(), value);
+        if (item != null) {
+            ((Map<Material, Item>) this.materialItemField.get(null)).put(value, item);
+            ((Map<Item, Material>) this.itemMaterialField.get(null)).put(item, value);
+        }
+        if (block != null) {
+            ((Map<Material, Block>) this.materialBlockField.get(null)).put(value, block);
+            ((Map<Block, Material>) this.blockMaterialField.get(null)).put(block, value);
 
-            if (blockItem.getBlock() instanceof KiterinoBlock kiterinoBlock)
+            if (block instanceof KiterinoBlock kiterinoBlock)
                 this.blocks.add(kiterinoBlock);
         }
 
